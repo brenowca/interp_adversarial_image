@@ -14,11 +14,34 @@ from adv_interp.utils.logging import setup_logger
 from adv_interp.utils.paths import create_run_dir
 
 
-def _load_activation_tensors(activations_dir: Path) -> List[torch.Tensor]:
+def _load_activation_tensors(activations_dir: Path, logger=None) -> List[torch.Tensor]:
+    """
+    Load activation tensors from .pt files contained in a directory or nested subdirectories.
+
+    Supports a structure like:
+      activations_dir/
+        clean/batch_0.pt
+        fgsm/batch_0.pt
+        stego/batch_0.pt
+    """
     tensors: List[torch.Tensor] = []
-    for pt_file in sorted(activations_dir.glob("*.pt")):
-        data = torch.load(pt_file, map_location="cpu")
-        tensors.append(next(iter(data.values())))
+    files = sorted(activations_dir.rglob("*.pt"))
+    if not files:
+        return tensors
+
+    parents = {}
+    for f in files:
+        parents.setdefault(f.parent, []).append(f)
+
+    if any(parent != activations_dir for parent in parents) and logger:
+        logger.warning("Detected nested activation folders; aggregating activations from %d subdirectories.", len(parents))
+
+    for parent, parent_files in sorted(parents.items()):
+        if logger:
+            logger.info("Loading activations from %s (%d files)", parent, len(parent_files))
+        for pt_file in sorted(parent_files):
+            data = torch.load(pt_file, map_location="cpu")
+            tensors.append(next(iter(data.values())))
     return tensors
 
 
@@ -34,7 +57,7 @@ def main() -> None:
     run_dir = Path(args.output) if args.output else create_run_dir(getattr(cfg, "output_root", "outputs/runs"), prefix="sae")
     logger = setup_logger(run_dir, "train_sae")
 
-    tensors = _load_activation_tensors(Path(args.activations_dir))
+    tensors = _load_activation_tensors(Path(args.activations_dir), logger=logger)
     if not tensors:
         raise RuntimeError("No activations found.")
 
