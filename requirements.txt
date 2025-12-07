@@ -1,0 +1,13 @@
+# Core
+torch>=2.1.0
+torchvision>=0.16.0
+autoattack==0.1
+numpy>=1.25.0
+pillow>=10.0.0
+pandas>=2.1.0
+
+# Optional model adapters
+timm>=0.9.8
+open_clip_torch>=2.24.0
+transformers>=4.35.0
+accelerate>=0.24.0
