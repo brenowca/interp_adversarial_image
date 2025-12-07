@@ -26,7 +26,7 @@ def main() -> None:
     parser.add_argument("--output", type=str, default=None, help="Optional output directory")
     args = parser.parse_args()
 
-    cfg = load_config(args.config, args.model_config)
+    cfg = load_config(args.config, model=args.model_config)
     run_dir = Path(args.output) if args.output else create_run_dir(getattr(cfg, "output_root", "outputs/runs"), prefix="activations")
     logger = setup_logger(run_dir, "collect_activations")
 

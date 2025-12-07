@@ -76,7 +76,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    cfg = load_config(args.config, args.model_config, args.attack_config)
+    cfg = load_config(args.config, model=args.model_config, attack=args.attack_config)
     set_seed(getattr(cfg, "seed", 0))
 
     run_dir = (

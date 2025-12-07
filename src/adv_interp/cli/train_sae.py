@@ -91,9 +91,15 @@ def main() -> None:
         action="store_true",
         help="Save latents encoded from activations after training",
     )
+    parser.add_argument(
+        "--latent-pool",
+        choices=["mean", "max"],
+        default="mean",
+        help="Pooling over token dimension when saving latents if they are 3D.",
+    )
     args = parser.parse_args()
 
-    cfg = load_config(args.config, args.sae_config)
+    cfg = load_config(args.config, sae=args.sae_config)
     run_dir = (
         Path(args.output)
         if args.output
@@ -155,6 +161,11 @@ def main() -> None:
                     lbls = None
                 acts = acts.to(trainer.device)
                 _, latent = sae(acts, return_latent=True)
+                if latent.dim() == 3:
+                    if args.latent_pool == "max":
+                        latent = latent.max(dim=1).values
+                    else:
+                        latent = latent.mean(dim=1)
                 latent_cpu = latent.cpu()
                 all_latents.append(latent_cpu)
                 batch_payload = {"latents": latent_cpu}

@@ -38,7 +38,7 @@ def dict_to_namespace(obj: Any) -> Any:
     return obj
 
 
-def load_config(*paths: str | Path) -> SimpleNamespace:
+def load_config(*paths: str | Path, **kw_paths: str | Path) -> SimpleNamespace:
     """Load and merge multiple YAML configs into a namespace."""
     config: dict[str, Any] = {}
     for path in paths:
@@ -46,6 +46,11 @@ def load_config(*paths: str | Path) -> SimpleNamespace:
             continue
         cfg_part = load_yaml(path)
         config = merge_dicts(config, cfg_part)
+    for key, path in kw_paths.items():
+        if path is None:
+            continue
+        cfg_part = load_yaml(path)
+        config = merge_dicts(config, {key: cfg_part})
     return dict_to_namespace(config)
 
 
