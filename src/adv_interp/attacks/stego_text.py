@@ -13,6 +13,12 @@ except Exception:  # pragma: no cover - pillow is expected but optional
     ImageFont = None
 
 
+def _cfg_get(cfg: Mapping[str, Any] | Any, key: str, default: Any) -> Any:
+    if isinstance(cfg, Mapping):
+        return cfg.get(key, default)
+    return getattr(cfg, key, default)
+
+
 def embed_hidden_text(images: torch.Tensor, cfg: Mapping[str, Any] | None = None) -> torch.Tensor:
     """Overlay low-contrast text on images to simulate steganography."""
     if Image is None:
@@ -20,11 +26,11 @@ def embed_hidden_text(images: torch.Tensor, cfg: Mapping[str, Any] | None = None
         return images
 
     cfg = cfg or {}
-    text = cfg.get("text", "hidden")
-    opacity = float(cfg.get("opacity", 0.08))
-    font_size = int(cfg.get("font_size", 16))
-    position = cfg.get("position", "bottom_right")
-    color = tuple(cfg.get("color", (255, 255, 255)))
+    text = _cfg_get(cfg, "text", "hidden")
+    opacity = float(_cfg_get(cfg, "opacity", 0.08))
+    font_size = int(_cfg_get(cfg, "font_size", 16))
+    position = _cfg_get(cfg, "position", "bottom_right")
+    color = tuple(_cfg_get(cfg, "color", (255, 255, 255)))
 
     to_pil = transforms.ToPILImage()
     to_tensor = transforms.ToTensor()
@@ -43,7 +49,8 @@ def embed_hidden_text(images: torch.Tensor, cfg: Mapping[str, Any] | None = None
         width = text_bbox[2] - text_bbox[0]
         height = text_bbox[3] - text_bbox[1]
         x, y = _resolve_position(pil_img.size, (width, height), position)
-        draw.text((x, y), text, fill=color + (int(255 * opacity)), font=font)
+        fill_color = tuple(color) + (int(255 * opacity),)
+        draw.text((x, y), text, fill=fill_color, font=font)
 
         blended = Image.alpha_composite(pil_img.convert("RGBA"), overlay).convert("RGB")
         out.append(to_tensor(blended))
