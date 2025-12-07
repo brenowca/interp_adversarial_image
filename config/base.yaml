@@ -7,7 +7,7 @@ dataset:
   name: cifar10
   data_dir: data/cifar10
   batch_size: 128
-  num_workers: 4
+  num_workers: 0
   image_size: 224
 
 model:
