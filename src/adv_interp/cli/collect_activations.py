@@ -30,9 +30,9 @@ def main() -> None:
     run_dir = Path(args.output) if args.output else create_run_dir(getattr(cfg, "output_root", "outputs/runs"), prefix="activations")
     logger = setup_logger(run_dir, "collect_activations")
 
-    model = load_model(cfg.model)
-    layer_names = getattr(cfg.model, "target_layers", [])
-    activations, handles = register_activation_hooks(model, layer_names)
+        model = load_model(cfg.model)
+        layer_names = getattr(cfg.model, "target_layers", [])
+        activations, handles = register_activation_hooks(model, layer_names)
 
     attacks_root = Path(args.attacks_dir)
     for attack_variant in sorted([p for p in attacks_root.iterdir() if p.is_dir()]):
@@ -41,10 +41,16 @@ def main() -> None:
         dest_dir.mkdir(parents=True, exist_ok=True)
 
         for batch_idx, batch in enumerate(_load_attack_batches(attack_variant)):
-            images = batch["images"].to(next(model.parameters()).device)
-            with torch.no_grad():
-                _ = model(images)
-            torch.save({k: v.cpu() for k, v in activations.items()}, dest_dir / f"batch_{batch_idx}.pt")
+                images = batch["images"].to(next(model.parameters()).device)
+                with torch.no_grad():
+                    _ = model(images)
+                if not activations:
+                    logger.warning("No activations captured for batch %s in %s. Check target_layers.", batch_idx, attack_variant.name)
+                # Include labels to support downstream latent encoding for detectors.
+                payload = {k: v.cpu() for k, v in activations.items()}
+                if "labels" in batch:
+                    payload["labels"] = batch["labels"].cpu()
+                torch.save(payload, dest_dir / f"batch_{batch_idx}.pt")
 
     for handle in handles:
         handle.remove()

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Dict, Iterable, List, Tuple
+import logging
 
 import torch
 from torch import Tensor, nn
@@ -22,7 +23,10 @@ def register_activation_hooks(model: nn.Module, layer_names: Iterable[str]) -> T
 
     for name in layer_names:
         layer = _get_module(model, name)
+        if layer is None and hasattr(model, "model"):
+            layer = _get_module(getattr(model, "model"), name)
         if layer is None:
+            logging.warning("Layer %s not found; skipping hook registration.", name)
             continue
 
         def _hook(module: nn.Module, _inp, output, *, layer_name: str = name):
