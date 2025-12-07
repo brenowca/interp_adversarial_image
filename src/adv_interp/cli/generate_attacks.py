@@ -81,6 +81,9 @@ def main() -> None:
             _save_tensor_batch(adv_images.cpu(), labels_cpu, run_dir / "attacks" / attack_name / f"batch_{batch_idx}.pt")
 
         stego_cfg = getattr(cfg, "stego", {})
+        # Ensure stego config is dict-like for embed_hidden_text compatibility.
+        if not isinstance(stego_cfg, dict) and hasattr(stego_cfg, "__dict__"):
+            stego_cfg = vars(stego_cfg)
         stego_images = embed_hidden_text(images_cpu, stego_cfg)
         _save_tensor_batch(stego_images, labels_cpu, run_dir / "attacks" / "stego" / f"batch_{batch_idx}.pt")
 
