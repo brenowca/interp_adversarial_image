@@ -19,7 +19,9 @@ def _cfg_get(cfg: Mapping[str, Any] | Any, key: str, default: Any) -> Any:
     return getattr(cfg, key, default)
 
 
-def embed_hidden_text(images: torch.Tensor, cfg: Mapping[str, Any] | None = None) -> torch.Tensor:
+def embed_hidden_text(
+    images: torch.Tensor, cfg: Mapping[str, Any] | None = None
+) -> torch.Tensor:
     """Overlay low-contrast text on images to simulate steganography."""
     if Image is None:
         # Fallback: return images untouched.
@@ -58,7 +60,9 @@ def embed_hidden_text(images: torch.Tensor, cfg: Mapping[str, Any] | None = None
     return torch.stack(out)
 
 
-def _resolve_position(image_size: tuple[int, int], text_size: tuple[int, int], position: str) -> tuple[int, int]:
+def _resolve_position(
+    image_size: tuple[int, int], text_size: tuple[int, int], position: str
+) -> tuple[int, int]:
     w, h = image_size
     tw, th = text_size
     position = (position or "bottom_right").lower()

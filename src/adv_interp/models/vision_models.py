@@ -29,10 +29,14 @@ class VisionModelWrapper(nn.Module):
         """Forward pass returning classification logits."""
         return self.model(images)
 
-    def forward_features(self, images: torch.Tensor, layer_name: str | None = None) -> torch.Tensor:
+    def forward_features(
+        self, images: torch.Tensor, layer_name: str | None = None
+    ) -> torch.Tensor:
         """Return activations from a specified layer (placeholder)."""
         # TODO: route through hooks or architecture-specific feature methods.
-        raise NotImplementedError("Feature extraction requires hooks or model-specific logic.")
+        raise NotImplementedError(
+            "Feature extraction requires hooks or model-specific logic."
+        )
 
 
 def _resolve_device(cfg_model: Any) -> torch.device:
@@ -54,27 +58,42 @@ def load_model(cfg_model: Any) -> VisionModelWrapper:
     if name == "vit_b16":
         if pretrained:
             # Use 224px weights by default; swap to SWAG (384px) if requested.
-            weights = models.ViT_B_16_Weights.IMAGENET1K_V1 if image_size <= 224 else models.ViT_B_16_Weights.IMAGENET1K_SWAG_E2E_V1
+            weights = (
+                models.ViT_B_16_Weights.IMAGENET1K_V1
+                if image_size <= 224
+                else models.ViT_B_16_Weights.IMAGENET1K_SWAG_E2E_V1
+            )
         else:
             weights = None
         try:
             base_model = models.vit_b_16(weights=weights)
         except Exception as exc:  # pragma: no cover - offline/permission fallback
-            warnings.warn(f"Falling back to randomly initialized ViT-B/16 (pretrained download failed: {exc})")
+            warnings.warn(
+                f"Falling back to randomly initialized ViT-B/16 (pretrained download failed: {exc})"
+            )
             base_model = models.vit_b_16(weights=None)
         # If downstream tasks have different class counts, adjust the head.
         if num_classes and getattr(base_model.heads, "head", None) is not None:
             in_features = base_model.heads.head.in_features
-            if in_features is not None and getattr(base_model.heads.head, "out_features", None) != num_classes:
+            if (
+                in_features is not None
+                and getattr(base_model.heads.head, "out_features", None) != num_classes
+            ):
                 base_model.heads.head = nn.Linear(in_features, num_classes)
     elif name == "clip_vit_b32":
         if open_clip is None:
             raise ImportError("open_clip_torch is required for CLIP models.")
         try:
-            base_model, _, _ = open_clip.create_model_and_transforms("ViT-B-32", pretrained=str(pretrained))
+            base_model, _, _ = open_clip.create_model_and_transforms(
+                "ViT-B-32", pretrained=str(pretrained)
+            )
         except Exception as exc:  # pragma: no cover
-            warnings.warn(f"Falling back to randomly initialized CLIP ViT-B/32 (download failed: {exc})")
-            base_model, _, _ = open_clip.create_model_and_transforms("ViT-B-32", pretrained=None)
+            warnings.warn(
+                f"Falling back to randomly initialized CLIP ViT-B/32 (download failed: {exc})"
+            )
+            base_model, _, _ = open_clip.create_model_and_transforms(
+                "ViT-B-32", pretrained=None
+            )
     else:
         raise ValueError(f"Unsupported model: {name}")
 

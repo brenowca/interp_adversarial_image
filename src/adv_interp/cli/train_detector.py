@@ -28,20 +28,37 @@ def _load_latents(latents_dir: Path) -> Tuple[torch.Tensor, torch.Tensor]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train detectors on SAE latents")
     parser.add_argument("--config", required=True, help="Base config path")
-    parser.add_argument("--detector-type", default="logistic", choices=["logistic", "mlp"], help="Detector architecture")
-    parser.add_argument("--latents-dir", required=True, help="Directory with SAE latents (torch saved)")
-    parser.add_argument("--output", type=str, default=None, help="Optional output directory")
+    parser.add_argument(
+        "--detector-type",
+        default="logistic",
+        choices=["logistic", "mlp"],
+        help="Detector architecture",
+    )
+    parser.add_argument(
+        "--latents-dir", required=True, help="Directory with SAE latents (torch saved)"
+    )
+    parser.add_argument(
+        "--output", type=str, default=None, help="Optional output directory"
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    run_dir = Path(args.output) if args.output else create_run_dir(getattr(cfg, "output_root", "outputs/runs"), prefix="detector")
+    run_dir = (
+        Path(args.output)
+        if args.output
+        else create_run_dir(
+            getattr(cfg, "output_root", "outputs/runs"), prefix="detector"
+        )
+    )
     logger = setup_logger(run_dir, "train_detector")
 
     latents, labels = _load_latents(Path(args.latents_dir))
     input_dim = latents.shape[-1]
 
     if args.detector_type == "mlp":
-        detector = MLPDetector(input_dim=input_dim, hidden_dim=getattr(cfg.detector, "hidden_dim", 256))
+        detector = MLPDetector(
+            input_dim=input_dim, hidden_dim=getattr(cfg.detector, "hidden_dim", 256)
+        )
     else:
         detector = LogisticDetector(input_dim=input_dim)
 
@@ -49,8 +66,12 @@ def main() -> None:
     detector.to(device)
 
     dataset = TensorDataset(latents, labels)
-    loader = DataLoader(dataset, batch_size=getattr(cfg.detector, "batch_size", 256), shuffle=True)
-    optimizer = torch.optim.Adam(detector.parameters(), lr=getattr(cfg.detector, "lr", 1e-3))
+    loader = DataLoader(
+        dataset, batch_size=getattr(cfg.detector, "batch_size", 256), shuffle=True
+    )
+    optimizer = torch.optim.Adam(
+        detector.parameters(), lr=getattr(cfg.detector, "lr", 1e-3)
+    )
 
     for epoch in range(getattr(cfg.detector, "epochs", 5)):
         for x, y in loader:

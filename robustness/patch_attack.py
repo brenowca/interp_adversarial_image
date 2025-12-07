@@ -69,7 +69,9 @@ def optimize_universal_patch(
             if cfg.targeted:
                 target = cfg.target_class
                 if target is None:
-                    raise ValueError("target_class must be set for targeted patch attack")
+                    raise ValueError(
+                        "target_class must be set for targeted patch attack"
+                    )
                 loss = -logp[:, target].mean()
             else:
                 loss = logp.gather(1, labels.view(-1, 1)).mean()
@@ -84,7 +86,9 @@ def optimize_universal_patch(
     return torch.clamp(patch.detach(), 0, 1)
 
 
-def evaluate_patch(model, dataloader, patch: torch.Tensor, random_loc: bool = True) -> float:
+def evaluate_patch(
+    model, dataloader, patch: torch.Tensor, random_loc: bool = True
+) -> float:
     """Return attack success rate (classification flipped)."""
     side = patch.shape[-1]
     total, success = 0, 0

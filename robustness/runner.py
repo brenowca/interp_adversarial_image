@@ -36,8 +36,7 @@ class ModelAdapter(Protocol):
         """Return logits or scores; images should already be on the right device."""
 
     @property
-    def num_classes(self) -> int:
-        ...
+    def num_classes(self) -> int: ...
 
 
 @dataclass
@@ -72,7 +71,12 @@ def evaluate_autoattack(
     if AutoAttack is None:
         raise ImportError("autoattack not installed. pip install autoattack")
     adv_results: List[Dict[str, Any]] = []
-    attack_params = {"norm": cfg.norm, "eps": cfg.eps, "version": "standard", "verbose": False}
+    attack_params = {
+        "norm": cfg.norm,
+        "eps": cfg.eps,
+        "version": "standard",
+        "verbose": False,
+    }
     if attack_override:
         attack_params.update(attack_override)
     adversary = AutoAttack(
@@ -82,7 +86,9 @@ def evaluate_autoattack(
     for batch_idx, (images, labels) in enumerate(dataloader):
         images = images.to(cfg.device)
         labels = labels.to(cfg.device)
-        adv_images = adversary.run_standard_evaluation(images, labels, bs=cfg.batch_size)
+        adv_images = adversary.run_standard_evaluation(
+            images, labels, bs=cfg.batch_size
+        )
 
         clean_logits = model.predict(images)
         adv_logits = model.predict(adv_images)
@@ -105,12 +111,16 @@ def evaluate_autoattack(
             }
             adv_results.append(record)
             if cfg.save_adv:
-                save_adv_example(adv_images[i], cfg.adv_dir, model.name, cfg.dataset, batch_idx, i)
+                save_adv_example(
+                    adv_images[i], cfg.adv_dir, model.name, cfg.dataset, batch_idx, i
+                )
     return adv_results
 
 
 def evaluate_corruptions(
-    model: ModelAdapter, dataloader: Iterable[Tuple[torch.Tensor, torch.Tensor]], cfg: EvalConfig
+    model: ModelAdapter,
+    dataloader: Iterable[Tuple[torch.Tensor, torch.Tensor]],
+    cfg: EvalConfig,
 ) -> List[Dict[str, Any]]:
     """For ImageNet-C style loaders that yield (image, label, corruption_name, severity)."""
     results: List[Dict[str, Any]] = []
@@ -176,7 +186,12 @@ def save_results(records: List[Dict[str, Any]], path: Path) -> None:
 
 
 def save_adv_example(
-    image: torch.Tensor, out_dir: Path, model_name: str, dataset: str, batch_idx: int, idx: int
+    image: torch.Tensor,
+    out_dir: Path,
+    model_name: str,
+    dataset: str,
+    batch_idx: int,
+    idx: int,
 ) -> None:
     try:
         from torchvision.utils import save_image
@@ -190,7 +205,9 @@ def save_adv_example(
 def run_full_eval(
     model: ModelAdapter,
     clean_ds: Dataset,
-    imagenet_c_loader: Optional[Iterable[Tuple[torch.Tensor, torch.Tensor, str, int]]] = None,
+    imagenet_c_loader: Optional[
+        Iterable[Tuple[torch.Tensor, torch.Tensor, str, int]]
+    ] = None,
     imagenet_a_loader: Optional[DataLoader] = None,
     imagenet_o_loader: Optional[DataLoader] = None,
     cfg: Optional[EvalConfig] = None,
@@ -213,15 +230,21 @@ def run_full_eval(
         all_records += evaluate_autoattack(model, clean_loader, aa_cfg)
 
     if imagenet_c_loader is not None:
-        c_cfg = EvalConfig(dataset="imagenet_c", batch_size=cfg.batch_size, device=cfg.device)
+        c_cfg = EvalConfig(
+            dataset="imagenet_c", batch_size=cfg.batch_size, device=cfg.device
+        )
         all_records += evaluate_corruptions(model, imagenet_c_loader, c_cfg)
 
     if imagenet_a_loader is not None:
-        a_cfg = EvalConfig(dataset="imagenet_a", batch_size=cfg.batch_size, device=cfg.device)
+        a_cfg = EvalConfig(
+            dataset="imagenet_a", batch_size=cfg.batch_size, device=cfg.device
+        )
         all_records += evaluate_natural_ood(model, imagenet_a_loader, a_cfg)
 
     if imagenet_o_loader is not None:
-        o_cfg = EvalConfig(dataset="imagenet_o", batch_size=cfg.batch_size, device=cfg.device)
+        o_cfg = EvalConfig(
+            dataset="imagenet_o", batch_size=cfg.batch_size, device=cfg.device
+        )
         all_records += evaluate_natural_ood(model, imagenet_o_loader, o_cfg)
 
     save_results(all_records, cfg.results_path)

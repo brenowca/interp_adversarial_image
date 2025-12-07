@@ -9,14 +9,16 @@ from torch import Tensor, nn
 
 def _get_module(model: nn.Module, layer_name: str) -> nn.Module | None:
     current: nn.Module = model
-    for attr in layer_name.split('.'):
+    for attr in layer_name.split("."):
         if not hasattr(current, attr):
             return None
         current = getattr(current, attr)
     return current
 
 
-def register_activation_hooks(model: nn.Module, layer_names: Iterable[str]) -> Tuple[Dict[str, Tensor], List[torch.utils.hooks.RemovableHandle]]:
+def register_activation_hooks(
+    model: nn.Module, layer_names: Iterable[str]
+) -> Tuple[Dict[str, Tensor], List[torch.utils.hooks.RemovableHandle]]:
     """Register forward hooks to capture activations."""
     activations: Dict[str, Tensor] = {}
     handles: List[torch.utils.hooks.RemovableHandle] = []

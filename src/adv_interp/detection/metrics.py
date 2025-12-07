@@ -10,7 +10,9 @@ except Exception:  # pragma: no cover
     sk_metrics = None
 
 
-def compute_basic_metrics(logits: torch.Tensor, labels: torch.Tensor) -> Dict[str, float]:
+def compute_basic_metrics(
+    logits: torch.Tensor, labels: torch.Tensor
+) -> Dict[str, float]:
     """Compute ROC-AUC, PR-AUC, and accuracy for detector outputs."""
     probs = torch.sigmoid(logits).detach().cpu()
     labels_cpu = labels.detach().cpu()

@@ -7,7 +7,12 @@ import matplotlib.pyplot as plt
 import torch
 
 
-def plot_activation_histograms(clean: torch.Tensor, attacked: torch.Tensor, feature_indices: Iterable[int], save_path: Optional[Path] = None):
+def plot_activation_histograms(
+    clean: torch.Tensor,
+    attacked: torch.Tensor,
+    feature_indices: Iterable[int],
+    save_path: Optional[Path] = None,
+):
     """Plot histograms for selected features."""
     num_features = len(list(feature_indices))
     fig, axes = plt.subplots(1, num_features, figsize=(4 * num_features, 3))
@@ -25,7 +30,9 @@ def plot_activation_histograms(clean: torch.Tensor, attacked: torch.Tensor, feat
     return fig
 
 
-def visualize_feature_examples(feature_idx: int, images: torch.Tensor, activations: torch.Tensor, top_k: int = 8):
+def visualize_feature_examples(
+    feature_idx: int, images: torch.Tensor, activations: torch.Tensor, top_k: int = 8
+):
     """Placeholder for visualizing top-activating images for a feature."""
     # TODO: add actual image selection and grid plotting logic.
     scores = activations[:, feature_idx]

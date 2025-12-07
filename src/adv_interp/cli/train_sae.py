@@ -14,7 +14,9 @@ from adv_interp.utils.logging import setup_logger
 from adv_interp.utils.paths import create_run_dir
 
 
-def _load_activation_tensors(activations_dir: Path, logger=None) -> tuple[List[torch.Tensor], List[torch.Tensor | None]]:
+def _load_activation_tensors(
+    activations_dir: Path, logger=None
+) -> tuple[List[torch.Tensor], List[torch.Tensor | None]]:
     """
     Load activation tensors (and optional labels) from .pt files contained in a directory or nested subdirectories.
 
@@ -35,11 +37,16 @@ def _load_activation_tensors(activations_dir: Path, logger=None) -> tuple[List[t
         parents.setdefault(f.parent, []).append(f)
 
     if any(parent != activations_dir for parent in parents) and logger:
-            logger.warning("Detected nested activation folders; aggregating activations from %d subdirectories.", len(parents))
+        logger.warning(
+            "Detected nested activation folders; aggregating activations from %d subdirectories.",
+            len(parents),
+        )
 
     for parent, parent_files in sorted(parents.items()):
         if logger:
-            logger.info("Loading activations from %s (%d files)", parent, len(parent_files))
+            logger.info(
+                "Loading activations from %s (%d files)", parent, len(parent_files)
+            )
         for pt_file in sorted(parent_files):
             data = torch.load(pt_file, map_location="cpu")
             if not isinstance(data, dict) or not data:
@@ -55,7 +62,10 @@ def _load_activation_tensors(activations_dir: Path, logger=None) -> tuple[List[t
                 break
             if act_tensor is None:
                 if logger:
-                    logger.warning("Skipping %s: no activation tensors found (only labels present?)", pt_file)
+                    logger.warning(
+                        "Skipping %s: no activation tensors found (only labels present?)",
+                        pt_file,
+                    )
                 continue
             tensors.append(act_tensor)
             labels.append(data.get("labels"))
@@ -63,19 +73,37 @@ def _load_activation_tensors(activations_dir: Path, logger=None) -> tuple[List[t
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train sparse autoencoders on activations")
+    parser = argparse.ArgumentParser(
+        description="Train sparse autoencoders on activations"
+    )
     parser.add_argument("--config", required=True, help="Base config path")
-    parser.add_argument("--sae-config", dest="sae_config", required=False, help="SAE config path")
-    parser.add_argument("--activations-dir", required=True, help="Directory with saved activations")
-    parser.add_argument("--output", type=str, default=None, help="Optional output directory")
-    parser.add_argument("--save-latents", action="store_true", help="Save latents encoded from activations after training")
+    parser.add_argument(
+        "--sae-config", dest="sae_config", required=False, help="SAE config path"
+    )
+    parser.add_argument(
+        "--activations-dir", required=True, help="Directory with saved activations"
+    )
+    parser.add_argument(
+        "--output", type=str, default=None, help="Optional output directory"
+    )
+    parser.add_argument(
+        "--save-latents",
+        action="store_true",
+        help="Save latents encoded from activations after training",
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config, args.sae_config)
-    run_dir = Path(args.output) if args.output else create_run_dir(getattr(cfg, "output_root", "outputs/runs"), prefix="sae")
+    run_dir = (
+        Path(args.output)
+        if args.output
+        else create_run_dir(getattr(cfg, "output_root", "outputs/runs"), prefix="sae")
+    )
     logger = setup_logger(run_dir, "train_sae")
 
-    tensors, labels = _load_activation_tensors(Path(args.activations_dir), logger=logger)
+    tensors, labels = _load_activation_tensors(
+        Path(args.activations_dir), logger=logger
+    )
     if not tensors:
         raise RuntimeError("No activations found.")
 
@@ -85,13 +113,19 @@ def main() -> None:
         labels_tensor = torch.cat([lbl for lbl in labels if lbl is not None], dim=0)
     input_dim = activations.shape[-1]
     sae_cfg = getattr(cfg, "sae", cfg)
-    sae = SparseAutoencoder(input_dim=input_dim, latent_dim=getattr(sae_cfg, "latent_dim", 256), sparsity_coeff=getattr(sae_cfg, "sparsity_coeff", 1e-3))
+    sae = SparseAutoencoder(
+        input_dim=input_dim,
+        latent_dim=getattr(sae_cfg, "latent_dim", 256),
+        sparsity_coeff=getattr(sae_cfg, "sparsity_coeff", 1e-3),
+    )
 
     if labels_tensor is not None:
         dataset = TensorDataset(activations, labels_tensor)
     else:
         dataset = TensorDataset(activations)
-    loader = DataLoader(dataset, batch_size=getattr(sae_cfg, "batch_size", 256), shuffle=True)
+    loader = DataLoader(
+        dataset, batch_size=getattr(sae_cfg, "batch_size", 256), shuffle=True
+    )
 
     trainer = SAETrainer(sae, sae_cfg, logger=logger)
     metrics = trainer.fit(loader)
@@ -101,6 +135,7 @@ def main() -> None:
     torch.save(sae.state_dict(), dest / "sae.pt")
     if metrics:
         import yaml
+
         with (dest / "metrics.yaml").open("w", encoding="utf-8") as f:
             yaml.safe_dump(metrics, f)
     logger.info("Saved SAE to %s", dest)

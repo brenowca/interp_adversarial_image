@@ -12,11 +12,15 @@ from adv_interp.utils.logging import setup_logger
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate detectors on held-out latents")
+    parser = argparse.ArgumentParser(
+        description="Evaluate detectors on held-out latents"
+    )
     parser.add_argument("--config", required=True, help="Base config path")
     parser.add_argument("--latents", required=True, help="Path to latents .pt file")
     parser.add_argument("--detector", required=True, help="Path to detector weights")
-    parser.add_argument("--detector-type", choices=["logistic", "mlp"], default="logistic")
+    parser.add_argument(
+        "--detector-type", choices=["logistic", "mlp"], default="logistic"
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
@@ -28,7 +32,9 @@ def main() -> None:
 
     input_dim = latents.shape[-1]
     if args.detector_type == "mlp":
-        detector = MLPDetector(input_dim=input_dim, hidden_dim=getattr(cfg.detector, "hidden_dim", 256))
+        detector = MLPDetector(
+            input_dim=input_dim, hidden_dim=getattr(cfg.detector, "hidden_dim", 256)
+        )
     else:
         detector = LogisticDetector(input_dim=input_dim)
     detector.load_state_dict(torch.load(args.detector, map_location="cpu"))

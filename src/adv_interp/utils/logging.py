@@ -11,7 +11,9 @@ def setup_logger(run_dir: Path, name: str = "main") -> logging.Logger:
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
 
-    formatter = logging.Formatter("%(asctime)s | %(levelname)s | %(name)s | %(message)s")
+    formatter = logging.Formatter(
+        "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+    )
 
     file_handler = logging.FileHandler(run_dir / f"{name}.log")
     file_handler.setFormatter(formatter)

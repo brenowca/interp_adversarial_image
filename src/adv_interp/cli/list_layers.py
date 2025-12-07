@@ -16,7 +16,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="List layer names for a configured model to help set target_layers."
     )
-    parser.add_argument("--model-config", required=True, help="Path to model YAML (e.g., config/model/vit_b16.yaml)")
+    parser.add_argument(
+        "--model-config",
+        required=True,
+        help="Path to model YAML (e.g., config/model/vit_b16.yaml)",
+    )
     parser.add_argument(
         "--contains",
         default=None,
@@ -28,7 +32,11 @@ def main() -> None:
     model = load_model(cfg)
 
     # Prefer named_modules() on the wrapped inner model when available.
-    module_iter = model.model.named_modules() if hasattr(model, "model") else model.named_modules()
+    module_iter = (
+        model.model.named_modules()
+        if hasattr(model, "model")
+        else model.named_modules()
+    )
     names = []
     for name, _ in module_iter:
         if args.contains and args.contains not in name:

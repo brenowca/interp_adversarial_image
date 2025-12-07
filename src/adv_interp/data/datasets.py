@@ -12,7 +12,9 @@ from torchvision import transforms
 
 def default_transforms(dataset_name: str, train: bool = True) -> Callable:
     """Return basic preprocessing transforms per dataset."""
-    normalize = transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+    normalize = transforms.Normalize(
+        mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]
+    )
     if dataset_name.lower() == "cifar10":
         steps = [transforms.Resize(224), transforms.ToTensor(), normalize]
         if train:
@@ -20,7 +22,9 @@ def default_transforms(dataset_name: str, train: bool = True) -> Callable:
         return transforms.Compose(steps)
 
     # TODO: customize for CLIP preprocessing or dataset-specific augmentation.
-    return transforms.Compose([transforms.Resize(224), transforms.ToTensor(), normalize])
+    return transforms.Compose(
+        [transforms.Resize(224), transforms.ToTensor(), normalize]
+    )
 
 
 def get_dataset(
@@ -50,7 +54,12 @@ def get_dataset(
 
     if dataset_name == "cifar10":
         if use_fake:
-            return torchvision.datasets.FakeData(size=fake_size, image_size=(3, 32, 32), num_classes=10, transform=transform)
+            return torchvision.datasets.FakeData(
+                size=fake_size,
+                image_size=(3, 32, 32),
+                num_classes=10,
+                transform=transform,
+            )
         is_train = split in {"train", "trainval"}
         try:
             dataset = torchvision.datasets.CIFAR10(
@@ -61,7 +70,10 @@ def get_dataset(
             )
             return dataset
         except (urllib.error.URLError, RuntimeError, OSError) as exc:
-            logging.warning("CIFAR10 download failed (%s). Falling back to FakeData. Set dataset.use_fake_data=false to disable.", exc)
+            logging.warning(
+                "CIFAR10 download failed (%s). Falling back to FakeData. Set dataset.use_fake_data=false to disable.",
+                exc,
+            )
             return torchvision.datasets.FakeData(
                 size=fake_size,
                 image_size=(3, 32, 32),

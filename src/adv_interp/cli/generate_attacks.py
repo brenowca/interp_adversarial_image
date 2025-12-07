@@ -20,7 +20,14 @@ from adv_interp.utils.seed import set_seed
 def _build_attackers(attack_cfg: Any):
     name = getattr(attack_cfg, "name", "").lower()
     if name == "fgsm":
-        return [("fgsm", lambda m, x, y: fgsm_attack(m, x, y, epsilon=getattr(attack_cfg, "epsilon", 0.007)))]
+        return [
+            (
+                "fgsm",
+                lambda m, x, y: fgsm_attack(
+                    m, x, y, epsilon=getattr(attack_cfg, "epsilon", 0.007)
+                ),
+            )
+        ]
     if name == "pgd":
         return [
             (
@@ -45,18 +52,40 @@ def _save_tensor_batch(tensor: torch.Tensor, labels: torch.Tensor, path: Path) -
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate adversarial and stego attacks")
+    parser = argparse.ArgumentParser(
+        description="Generate adversarial and stego attacks"
+    )
     parser.add_argument("--config", required=True, help="Base config path")
-    parser.add_argument("--model-config", dest="model_config", required=False, help="Model config path")
-    parser.add_argument("--attack-config", dest="attack_config", required=False, help="Attack config path")
-    parser.add_argument("--output", type=str, default=None, help="Optional output run directory")
-    parser.add_argument("--max-batches", type=int, default=2, help="Limit number of batches for quick runs")
+    parser.add_argument(
+        "--model-config", dest="model_config", required=False, help="Model config path"
+    )
+    parser.add_argument(
+        "--attack-config",
+        dest="attack_config",
+        required=False,
+        help="Attack config path",
+    )
+    parser.add_argument(
+        "--output", type=str, default=None, help="Optional output run directory"
+    )
+    parser.add_argument(
+        "--max-batches",
+        type=int,
+        default=2,
+        help="Limit number of batches for quick runs",
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config, args.model_config, args.attack_config)
     set_seed(getattr(cfg, "seed", 0))
 
-    run_dir = Path(args.output) if args.output else create_run_dir(getattr(cfg, "output_root", "outputs/runs"), prefix="attacks")
+    run_dir = (
+        Path(args.output)
+        if args.output
+        else create_run_dir(
+            getattr(cfg, "output_root", "outputs/runs"), prefix="attacks"
+        )
+    )
     logger = setup_logger(run_dir, "generate_attacks")
 
     train_loader, _ = get_dataloaders(cfg)
@@ -74,18 +103,30 @@ def main() -> None:
         images = images_cpu.to(device)
         labels = labels_cpu.to(device)
 
-        _save_tensor_batch(images_cpu, labels_cpu, run_dir / "attacks" / "clean" / f"batch_{batch_idx}.pt")
+        _save_tensor_batch(
+            images_cpu,
+            labels_cpu,
+            run_dir / "attacks" / "clean" / f"batch_{batch_idx}.pt",
+        )
 
         for attack_name, attacker in attackers:
             adv_images = attacker(model, images, labels)
-            _save_tensor_batch(adv_images.cpu(), labels_cpu, run_dir / "attacks" / attack_name / f"batch_{batch_idx}.pt")
+            _save_tensor_batch(
+                adv_images.cpu(),
+                labels_cpu,
+                run_dir / "attacks" / attack_name / f"batch_{batch_idx}.pt",
+            )
 
         stego_cfg = getattr(cfg, "stego", {})
         # Ensure stego config is dict-like for embed_hidden_text compatibility.
         if not isinstance(stego_cfg, dict) and hasattr(stego_cfg, "__dict__"):
             stego_cfg = vars(stego_cfg)
         stego_images = embed_hidden_text(images_cpu, stego_cfg)
-        _save_tensor_batch(stego_images, labels_cpu, run_dir / "attacks" / "stego" / f"batch_{batch_idx}.pt")
+        _save_tensor_batch(
+            stego_images,
+            labels_cpu,
+            run_dir / "attacks" / "stego" / f"batch_{batch_idx}.pt",
+        )
 
     logger.info("Saved attack batches to %s", run_dir)
 
