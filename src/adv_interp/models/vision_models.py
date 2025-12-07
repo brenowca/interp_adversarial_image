@@ -20,6 +20,10 @@ class VisionModelWrapper(nn.Module):
         self.model = model
         self.feature_layers = list(feature_layers or [])
 
+    def forward(self, images: torch.Tensor) -> torch.Tensor:
+        """Default forward delegates to logits for nn.Module compatibility."""
+        return self.forward_logits(images)
+
     def forward_logits(self, images: torch.Tensor) -> torch.Tensor:
         """Forward pass returning classification logits."""
         return self.model(images)

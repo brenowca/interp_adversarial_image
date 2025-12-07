@@ -62,6 +62,7 @@ def main() -> None:
     train_loader, _ = get_dataloaders(cfg)
     model = load_model(cfg.model)
     model.eval()
+    device = next(model.parameters()).device
 
     attackers = _build_attackers(getattr(cfg, "attack", {}))
     logger.info("Configured attackers: %s", [name for name, _ in attackers])
@@ -69,15 +70,19 @@ def main() -> None:
     for batch_idx, (images, labels) in enumerate(train_loader):
         if batch_idx >= args.max_batches:
             break
-        _save_tensor_batch(images, labels, run_dir / "attacks" / "clean" / f"batch_{batch_idx}.pt")
+        images_cpu, labels_cpu = images, labels
+        images = images_cpu.to(device)
+        labels = labels_cpu.to(device)
+
+        _save_tensor_batch(images_cpu, labels_cpu, run_dir / "attacks" / "clean" / f"batch_{batch_idx}.pt")
 
         for attack_name, attacker in attackers:
             adv_images = attacker(model, images, labels)
-            _save_tensor_batch(adv_images, labels, run_dir / "attacks" / attack_name / f"batch_{batch_idx}.pt")
+            _save_tensor_batch(adv_images.cpu(), labels_cpu, run_dir / "attacks" / attack_name / f"batch_{batch_idx}.pt")
 
         stego_cfg = getattr(cfg, "stego", {})
-        stego_images = embed_hidden_text(images, stego_cfg)
-        _save_tensor_batch(stego_images, labels, run_dir / "attacks" / "stego" / f"batch_{batch_idx}.pt")
+        stego_images = embed_hidden_text(images_cpu, stego_cfg)
+        _save_tensor_batch(stego_images, labels_cpu, run_dir / "attacks" / "stego" / f"batch_{batch_idx}.pt")
 
     logger.info("Saved attack batches to %s", run_dir)
 
