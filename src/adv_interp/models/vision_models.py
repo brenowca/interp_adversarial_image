@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any, Iterable
+import warnings
 
 import torch
 from torch import nn
@@ -46,15 +47,34 @@ def load_model(cfg_model: Any) -> VisionModelWrapper:
     name = getattr(cfg_model, "name", "").lower()
     pretrained = getattr(cfg_model, "pretrained", True)
     feature_layers = getattr(cfg_model, "target_layers", [])
+    image_size = getattr(cfg_model, "image_size", 224)
+    num_classes = getattr(cfg_model, "num_classes", 1000)
     device = _resolve_device(cfg_model)
 
     if name == "vit_b16":
-        weights = models.ViT_B_16_Weights.IMAGENET1K_SWAG_E2E_V1 if pretrained else None
-        base_model = models.vit_b_16(weights=weights)
+        if pretrained:
+            # Use 224px weights by default; swap to SWAG (384px) if requested.
+            weights = models.ViT_B_16_Weights.IMAGENET1K_V1 if image_size <= 224 else models.ViT_B_16_Weights.IMAGENET1K_SWAG_E2E_V1
+        else:
+            weights = None
+        try:
+            base_model = models.vit_b_16(weights=weights)
+        except Exception as exc:  # pragma: no cover - offline/permission fallback
+            warnings.warn(f"Falling back to randomly initialized ViT-B/16 (pretrained download failed: {exc})")
+            base_model = models.vit_b_16(weights=None)
+        # If downstream tasks have different class counts, adjust the head.
+        if num_classes and getattr(base_model.heads, "head", None) is not None:
+            in_features = base_model.heads.head.in_features
+            if in_features is not None and getattr(base_model.heads.head, "out_features", None) != num_classes:
+                base_model.heads.head = nn.Linear(in_features, num_classes)
     elif name == "clip_vit_b32":
         if open_clip is None:
             raise ImportError("open_clip_torch is required for CLIP models.")
-        base_model, _, _ = open_clip.create_model_and_transforms("ViT-B-32", pretrained=str(pretrained))
+        try:
+            base_model, _, _ = open_clip.create_model_and_transforms("ViT-B-32", pretrained=str(pretrained))
+        except Exception as exc:  # pragma: no cover
+            warnings.warn(f"Falling back to randomly initialized CLIP ViT-B/32 (download failed: {exc})")
+            base_model, _, _ = open_clip.create_model_and_transforms("ViT-B-32", pretrained=None)
     else:
         raise ValueError(f"Unsupported model: {name}")
 
