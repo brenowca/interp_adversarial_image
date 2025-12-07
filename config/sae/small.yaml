@@ -1,0 +1,6 @@
+latent_dim: 256
+sparsity_coeff: 0.0005
+lr: 0.001
+batch_size: 256
+epochs: 5
+weight_decay: 0.0

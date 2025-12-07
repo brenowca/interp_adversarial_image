@@ -1,0 +1,7 @@
+name: clip_vit_b32
+pretrained: openai
+num_classes: 1000
+target_layers:
+  - visual.transformer.resblocks.11.mlp
+image_size: 224
+text_prompt: "a photo of a {}"

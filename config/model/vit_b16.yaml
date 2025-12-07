@@ -1,0 +1,7 @@
+name: vit_b16
+pretrained: true
+num_classes: 10
+target_layers:
+  - encoder.layers.10.mlp
+  - encoder.layers.11.mlp
+image_size: 224

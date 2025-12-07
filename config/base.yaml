@@ -1,0 +1,40 @@
+project: adv_interpretability
+seed: 42
+device: auto
+output_root: outputs/runs
+
+dataset:
+  name: cifar10
+  data_dir: data/cifar10
+  batch_size: 128
+  num_workers: 4
+  image_size: 224
+
+model:
+  name: vit_b16
+  pretrained: true
+  num_classes: 10
+  target_layers:
+    - encoder.layers.10.mlp
+    - encoder.layers.11.mlp
+
+attack:
+  name: fgsm
+  epsilon: 0.007
+  targeted: false
+
+stego:
+  text: "hidden message"
+  opacity: 0.08
+  font_size: 14
+  position: "random"
+
+sae:
+  config: config/sae/default.yaml
+
+detector:
+  type: logistic
+  hidden_dim: 256
+
+logging:
+  level: info

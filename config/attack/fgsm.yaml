@@ -1,0 +1,3 @@
+name: fgsm
+epsilon: 0.007
+targeted: false

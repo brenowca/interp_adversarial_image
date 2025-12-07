@@ -1,0 +1,86 @@
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+from typing import Any
+
+import torch
+
+from adv_interp.attacks.fgsm import fgsm_attack
+from adv_interp.attacks.pgd import pgd_attack
+from adv_interp.attacks.stego_text import embed_hidden_text
+from adv_interp.config import load_config
+from adv_interp.data.datamodules import get_dataloaders
+from adv_interp.models.vision_models import load_model
+from adv_interp.utils.logging import setup_logger
+from adv_interp.utils.paths import create_run_dir
+from adv_interp.utils.seed import set_seed
+
+
+def _build_attackers(attack_cfg: Any):
+    name = getattr(attack_cfg, "name", "").lower()
+    if name == "fgsm":
+        return [("fgsm", lambda m, x, y: fgsm_attack(m, x, y, epsilon=getattr(attack_cfg, "epsilon", 0.007)))]
+    if name == "pgd":
+        return [
+            (
+                "pgd",
+                lambda m, x, y: pgd_attack(
+                    m,
+                    x,
+                    y,
+                    epsilon=getattr(attack_cfg, "epsilon", 0.03),
+                    steps=getattr(attack_cfg, "steps", 40),
+                    step_size=getattr(attack_cfg, "step_size", 0.01),
+                    random_start=getattr(attack_cfg, "random_start", True),
+                ),
+            )
+        ]
+    return []
+
+
+def _save_tensor_batch(tensor: torch.Tensor, labels: torch.Tensor, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"images": tensor.cpu(), "labels": labels.cpu()}, path)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate adversarial and stego attacks")
+    parser.add_argument("--config", required=True, help="Base config path")
+    parser.add_argument("--model-config", dest="model_config", required=False, help="Model config path")
+    parser.add_argument("--attack-config", dest="attack_config", required=False, help="Attack config path")
+    parser.add_argument("--output", type=str, default=None, help="Optional output run directory")
+    parser.add_argument("--max-batches", type=int, default=2, help="Limit number of batches for quick runs")
+    args = parser.parse_args()
+
+    cfg = load_config(args.config, args.model_config, args.attack_config)
+    set_seed(getattr(cfg, "seed", 0))
+
+    run_dir = Path(args.output) if args.output else create_run_dir(getattr(cfg, "output_root", "outputs/runs"), prefix="attacks")
+    logger = setup_logger(run_dir, "generate_attacks")
+
+    train_loader, _ = get_dataloaders(cfg)
+    model = load_model(cfg.model)
+    model.eval()
+
+    attackers = _build_attackers(getattr(cfg, "attack", {}))
+    logger.info("Configured attackers: %s", [name for name, _ in attackers])
+
+    for batch_idx, (images, labels) in enumerate(train_loader):
+        if batch_idx >= args.max_batches:
+            break
+        _save_tensor_batch(images, labels, run_dir / "attacks" / "clean" / f"batch_{batch_idx}.pt")
+
+        for attack_name, attacker in attackers:
+            adv_images = attacker(model, images, labels)
+            _save_tensor_batch(adv_images, labels, run_dir / "attacks" / attack_name / f"batch_{batch_idx}.pt")
+
+        stego_cfg = getattr(cfg, "stego", {})
+        stego_images = embed_hidden_text(images, stego_cfg)
+        _save_tensor_batch(stego_images, labels, run_dir / "attacks" / "stego" / f"batch_{batch_idx}.pt")
+
+    logger.info("Saved attack batches to %s", run_dir)
+
+
+if __name__ == "__main__":
+    main()

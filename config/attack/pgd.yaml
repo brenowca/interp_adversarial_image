@@ -1,0 +1,6 @@
+name: pgd
+epsilon: 0.03
+steps: 40
+step_size: 0.01
+targeted: false
+random_start: true
