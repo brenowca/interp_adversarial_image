@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import List
+from typing import List, Dict, Tuple
 
 import torch
 from torch.utils.data import DataLoader, TensorDataset
@@ -16,7 +16,7 @@ from adv_interp.utils.paths import create_run_dir
 
 def _load_activation_tensors(
     activations_dir: Path, logger=None
-) -> tuple[List[torch.Tensor], List[torch.Tensor | None]]:
+) -> Tuple[Dict[Path, List[torch.Tensor]], Dict[Path, List[torch.Tensor | None]]]:
     """
     Load activation tensors (and optional labels) from .pt files contained in a directory or nested subdirectories.
 
@@ -26,8 +26,8 @@ def _load_activation_tensors(
         fgsm/batch_0.pt
         stego/batch_0.pt
     """
-    tensors: List[torch.Tensor] = []
-    labels: List[torch.Tensor | None] = []
+    tensors: Dict[Path, List[torch.Tensor]] = {}
+    labels: Dict[Path, List[torch.Tensor | None]] = {}
     files = sorted(activations_dir.rglob("*.pt"))
     if not files:
         return tensors, labels
@@ -47,6 +47,8 @@ def _load_activation_tensors(
             logger.info(
                 "Loading activations from %s (%d files)", parent, len(parent_files)
             )
+        tensors[parent] = []
+        labels[parent] = []
         for pt_file in sorted(parent_files):
             data = torch.load(pt_file, map_location="cpu")
             if not isinstance(data, dict) or not data:
@@ -67,8 +69,8 @@ def _load_activation_tensors(
                         pt_file,
                     )
                 continue
-            tensors.append(act_tensor)
-            labels.append(data.get("labels"))
+            tensors[parent].append(act_tensor)
+            labels[parent].append(data.get("labels"))
     return tensors, labels
 
 
@@ -107,16 +109,24 @@ def main() -> None:
     )
     logger = setup_logger(run_dir, "train_sae")
 
-    tensors, labels = _load_activation_tensors(
+    tensors_by_parent, labels_by_parent = _load_activation_tensors(
         Path(args.activations_dir), logger=logger
     )
-    if not tensors:
+    if not tensors_by_parent:
         raise RuntimeError("No activations found.")
 
-    activations = torch.cat(tensors, dim=0)
-    labels_tensor = None
-    if labels and all(lbl is not None for lbl in labels):
-        labels_tensor = torch.cat([lbl for lbl in labels if lbl is not None], dim=0)
+    # Merge all activations for training.
+    all_tensors: List[torch.Tensor] = []
+    all_labels_list: List[torch.Tensor] = []
+    for parent in sorted(tensors_by_parent):
+        all_tensors.extend(tensors_by_parent[parent])
+        parent_labels = labels_by_parent[parent]
+        if parent_labels and all(lbl is not None for lbl in parent_labels):
+            all_labels_list.extend(parent_labels)
+
+    activations = torch.cat(all_tensors, dim=0)
+    labels_tensor = torch.cat(all_labels_list, dim=0) if all_labels_list else None
+
     input_dim = activations.shape[-1]
     sae_cfg = getattr(cfg, "sae", cfg)
     sae = SparseAutoencoder(
@@ -153,31 +163,44 @@ def main() -> None:
         all_latents: List[torch.Tensor] = []
         all_labels: List[torch.Tensor] = []
         with torch.no_grad():
-            for idx, batch in enumerate(loader):
-                if labels_tensor is not None:
-                    acts, lbls = batch
-                else:
-                    acts = batch[0]
-                    lbls = None
-                acts = acts.to(trainer.device)
-                _, latent = sae(acts, return_latent=True)
-                if latent.dim() == 3:
-                    if args.latent_pool == "max":
-                        latent = latent.max(dim=1).values
-                    else:
-                        latent = latent.mean(dim=1)
-                latent_cpu = latent.cpu()
-                all_latents.append(latent_cpu)
-                batch_payload = {"latents": latent_cpu}
-                if lbls is not None:
-                    batch_payload["labels"] = lbls
-                    all_labels.append(lbls)
-                torch.save(batch_payload, latents_out / f"batch_{idx}.pt")
+            # Save latents per parent folder to preserve clean/attack separation.
+            for parent in sorted(tensors_by_parent):
+                parent_latents_dir = latents_out / parent.name
+                parent_latents_dir.mkdir(parents=True, exist_ok=True)
+                parent_tensors = tensors_by_parent[parent]
+                parent_labels = labels_by_parent[parent]
+                parent_ds: List[torch.Tensor] = []
+                parent_lbls: List[torch.Tensor] = []
+                for idx, acts in enumerate(parent_tensors):
+                    acts = acts.to(trainer.device)
+                    _, latent = sae(acts, return_latent=True)
+                    if latent.dim() == 3:
+                        if args.latent_pool == "max":
+                            latent = latent.max(dim=1).values
+                        else:
+                            latent = latent.mean(dim=1)
+                    latent_cpu = latent.cpu()
+                    payload = {"latents": latent_cpu}
+                    if parent_labels and parent_labels[idx] is not None:
+                        payload["labels"] = parent_labels[idx]
+                        parent_lbls.append(parent_labels[idx])
+                    torch.save(payload, parent_latents_dir / f"batch_{idx}.pt")
+                    parent_ds.append(latent_cpu)
+                if parent_ds:
+                    agg = {"latents": torch.cat(parent_ds, dim=0)}
+                    if parent_lbls:
+                        agg["labels"] = torch.cat(parent_lbls, dim=0)
+                    torch.save(agg, parent_latents_dir / "latents_all.pt")
+                    all_latents.append(agg["latents"])
+                    if "labels" in agg:
+                        all_labels.append(agg["labels"])
+
+        # Also save merged latents for convenience.
         if all_latents:
-            agg = {"latents": torch.cat(all_latents, dim=0)}
+            merged = {"latents": torch.cat(all_latents, dim=0)}
             if all_labels:
-                agg["labels"] = torch.cat(all_labels, dim=0)
-            torch.save(agg, latents_out / "latents_all.pt")
+                merged["labels"] = torch.cat(all_labels, dim=0)
+            torch.save(merged, latents_out / "latents_all.pt")
         logger.info("Saved latents to %s", latents_out)
 
 

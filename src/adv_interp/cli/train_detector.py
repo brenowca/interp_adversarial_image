@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Tuple, Iterable
 
 import torch
 from torch.nn import functional as F
@@ -15,13 +15,31 @@ from adv_interp.utils.logging import setup_logger
 from adv_interp.utils.paths import create_run_dir
 
 
-def _load_latents(latents_dir: Path) -> Tuple[torch.Tensor, torch.Tensor]:
+def _infer_labels_from_path(path: Path, length: int, clean_tokens: Iterable[str]) -> torch.Tensor:
+    name = path.parent.name.lower()
+    is_clean = any(tok in name for tok in clean_tokens)
+    value = 0 if is_clean else 1
+    return torch.full((length,), value, dtype=torch.float32)
+
+
+def _load_latents(latents_dir: Path, clean_tokens: Iterable[str]) -> Tuple[torch.Tensor, torch.Tensor]:
     latents: List[torch.Tensor] = []
     labels: List[torch.Tensor] = []
-    for pt_file in sorted(latents_dir.glob("*.pt")):
+    pt_files = sorted(latents_dir.rglob("*.pt"))
+    for pt_file in pt_files:
         data = torch.load(pt_file, map_location="cpu")
-        latents.append(data["latents"])
-        labels.append(data["labels"])
+        if "latents" not in data:
+            continue
+        lat = data["latents"]
+        latents.append(lat)
+
+        if "labels" in data and data["labels"].ndim == 1 and data["labels"].unique().numel() <= 2:
+            labels.append(data["labels"].float())
+        else:
+            labels.append(_infer_labels_from_path(pt_file, lat.shape[0], clean_tokens))
+
+    if not latents or not labels:
+        raise RuntimeError(f"No latents/labels found in {latents_dir}")
     return torch.cat(latents, dim=0), torch.cat(labels, dim=0)
 
 
@@ -40,6 +58,12 @@ def main() -> None:
     parser.add_argument(
         "--output", type=str, default=None, help="Optional output directory"
     )
+    parser.add_argument(
+        "--clean-substrings",
+        type=str,
+        default="clean",
+        help="Comma-separated substrings that indicate clean samples when inferring labels from folder names.",
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
@@ -52,7 +76,8 @@ def main() -> None:
     )
     logger = setup_logger(run_dir, "train_detector")
 
-    latents, labels = _load_latents(Path(args.latents_dir))
+    clean_tokens = [tok.strip().lower() for tok in args.clean_substrings.split(",") if tok.strip()]
+    latents, labels = _load_latents(Path(args.latents_dir), clean_tokens)
     input_dim = latents.shape[-1]
 
     if args.detector_type == "mlp":
