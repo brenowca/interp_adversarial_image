@@ -30,9 +30,9 @@ def main() -> None:
     run_dir = Path(args.output) if args.output else create_run_dir(getattr(cfg, "output_root", "outputs/runs"), prefix="activations")
     logger = setup_logger(run_dir, "collect_activations")
 
-        model = load_model(cfg.model)
-        layer_names = getattr(cfg.model, "target_layers", [])
-        activations, handles = register_activation_hooks(model, layer_names)
+    model = load_model(cfg.model)
+    layer_names = getattr(cfg.model, "target_layers", [])
+    activations, handles = register_activation_hooks(model, layer_names)
 
     attacks_root = Path(args.attacks_dir)
     for attack_variant in sorted([p for p in attacks_root.iterdir() if p.is_dir()]):
