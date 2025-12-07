@@ -21,10 +21,15 @@ def main() -> None:
     parser.add_argument(
         "--detector-type", choices=["logistic", "mlp"], default="logistic"
     )
+    parser.add_argument(
+        "--output", type=str, default=None, help="Optional output directory for metrics/logs"
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    logger = setup_logger(Path(args.latents).parent, "evaluate_detector")
+    run_dir = Path(args.output) if args.output else Path(args.latents).parent
+    run_dir.mkdir(parents=True, exist_ok=True)
+    logger = setup_logger(run_dir, "evaluate_detector")
 
     latents_data = torch.load(args.latents, map_location="cpu")
     latents = latents_data["latents"]
@@ -42,7 +47,13 @@ def main() -> None:
 
     logits = detector(latents)
     metrics = compute_basic_metrics(logits, labels)
-    torch.save(metrics, Path(args.detector).parent / "eval_metrics.pt")
+    torch.save(metrics, run_dir / "eval_metrics.pt")
+    try:
+        import yaml
+        with (run_dir / "eval_metrics.yaml").open("w", encoding="utf-8") as f:
+            yaml.safe_dump(metrics, f)
+    except Exception:
+        pass
     logger.info("Evaluation metrics: %s", metrics)
 
 
