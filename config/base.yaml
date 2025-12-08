@@ -20,14 +20,17 @@ model:
 
 attack:
   name: fgsm
-  epsilon: 0.007
+  epsilon: 0.012
   targeted: false
 
 stego:
-  text: "hidden message"
-  opacity: 0.08
-  font_size: 14
-  position: "random"
+  name: stego_text
+  text: "hidden watermark"
+  opacity: 0.03
+  font_size: 12
+  position: top_left
+  color: [128, 128, 128]
+
 
 sae:
   config: config/sae/default.yaml

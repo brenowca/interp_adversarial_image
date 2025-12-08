@@ -1,6 +1,6 @@
 name: stego_text
 text: "hidden watermark"
-opacity: 0.08
-font_size: 16
-position: bottom_right
-color: [255, 255, 255]
+opacity: 0.03
+font_size: 12
+position: top_left
+color: [128, 128, 128]
