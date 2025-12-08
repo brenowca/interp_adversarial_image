@@ -51,6 +51,16 @@ def _save_tensor_batch(tensor: torch.Tensor, labels: torch.Tensor, path: Path) -
     torch.save({"images": tensor.cpu(), "labels": labels.cpu()}, path)
 
 
+# Default ImageNet normalization constants; adjust if your datamodule differs.
+IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406])[:, None, None]
+IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225])[:, None, None]
+
+
+def _unnormalize(x: torch.Tensor) -> torch.Tensor:
+    """Map normalized tensor back to [0, 1] for visualization/stego overlays."""
+    return torch.clamp(x * IMAGENET_STD + IMAGENET_MEAN, 0.0, 1.0)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Generate adversarial and stego attacks"
@@ -121,7 +131,8 @@ def main() -> None:
         # Ensure stego config is dict-like for embed_hidden_text compatibility.
         if not isinstance(stego_cfg, dict) and hasattr(stego_cfg, "__dict__"):
             stego_cfg = vars(stego_cfg)
-        stego_images = embed_hidden_text(images_cpu, stego_cfg)
+        # Unnormalize to [0, 1] before applying stego text so colors are not distorted.
+        stego_images = embed_hidden_text(_unnormalize(images_cpu), stego_cfg)
         _save_tensor_batch(
             stego_images,
             labels_cpu,
