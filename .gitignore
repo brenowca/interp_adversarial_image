@@ -17,3 +17,5 @@ outputs/**
 !outputs/.gitkeep
 !outputs/runs/.gitkeep
 !outputs/figures/.gitkeep
+*.png
+*.pdf
