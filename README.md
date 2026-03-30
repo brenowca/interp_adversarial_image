@@ -106,6 +106,9 @@ python -m adv_interp.cli.evaluate_detector \
 
 Attack configs live in `config/attack/*.yaml` and are merged with the base config at runtime.
 
+- **Benign perturbations (`attacks/benign_perturbations.py`)**  
+  Non-adversarial image perturbations for validation experiments: Gaussian noise, Gaussian blur, JPEG compression, random pixel dropout. Used to test if detector responds specifically to adversariality vs any image change.
+
 ## Running examples
 ```bash
 # Generate FGSM attacks with ViT-B/16
@@ -127,7 +130,50 @@ python -m adv_interp.cli.train_sae \
   --activations-dir outputs/runs/<run_id>/activations/fgsm
 ```
 
+## Methodological Validation Experiments
+
+To validate that the detector captures genuine adversarial introspection rather than trivial change detection, we implement two critical validation experiments:
+
+### Magnitude Sweep Experiment
+**Objective:** Test if detector responds to adversariality vs magnitude of change.
+
+```bash
+# Run automated magnitude sweep across multiple FGSM epsilon values
+./scripts/magnitude_sweep.sh
+
+# Analyze results  
+jupyter notebook notebooks/07_magnitude_validation.ipynb
+```
+
+**Validation criteria:**
+- ✅ **Genuine detection:** High detector AUC (~0.99) across all epsilon values, low correlation with attack strength
+- ❌ **Trivial detection:** Detector AUC correlates with epsilon strength (stronger attacks → higher AUC)
+
+### Benign Perturbations Experiment  
+**Objective:** Test if detector specifically detects adversariality vs any perturbation.
+
+```bash
+# Run automated benign perturbations experiment
+./scripts/benign_perturbations.sh
+
+# Analyze results
+jupyter notebook notebooks/08_benign_perturbations.ipynb  
+```
+
+**Validation criteria:**
+- ✅ **Genuine detection:** High AUC for adversarial, low AUC for benign perturbations (large gap >0.3)
+- ❌ **Trivial detection:** High AUC for both adversarial and benign perturbations (small gap <0.1)
+
+### Supported Benign Perturbations
+- **Gaussian noise:** Random noise addition (σ=0.1)
+- **Gaussian blur:** Image blurring (kernel=5, σ=1.0)  
+- **JPEG compression:** Compression artifacts (quality=50)
+- **Random dropout:** Random pixel removal (p=0.1)
+
+Configuration examples in `config/attack/benign_*.yaml`.
+
 ## Notes and tips
 - Prefer GPU for attack generation, activation collection, and training scripts; CPU is fine for notebooks/plots or tiny smoke tests.
 - Adjust datasets/models via YAML under `config/`. Add new attack/model/detector variants by extending the corresponding modules and configs.
 - Outputs under `outputs/runs/` are timestamped; figures can be stored in `outputs/figures/`.
+- **Run validation experiments** before drawing conclusions about adversarial introspection capabilities.

@@ -1,0 +1,4 @@
+name: benign
+perturbation_type: jpeg_compression
+perturbation_cfg:
+  quality: 50

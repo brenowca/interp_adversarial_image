@@ -9,6 +9,7 @@ import torch
 from adv_interp.attacks.fgsm import fgsm_attack
 from adv_interp.attacks.pgd import pgd_attack
 from adv_interp.attacks.stego_text import embed_hidden_text
+from adv_interp.attacks.benign_perturbations import apply_benign_perturbation
 from adv_interp.config import load_config
 from adv_interp.data.datamodules import get_dataloaders
 from adv_interp.models.vision_models import load_model
@@ -40,6 +41,21 @@ def _build_attackers(attack_cfg: Any):
                     steps=getattr(attack_cfg, "steps", 40),
                     step_size=getattr(attack_cfg, "step_size", 0.01),
                     random_start=getattr(attack_cfg, "random_start", True),
+                ),
+            )
+        ]
+    if name == "benign":
+        # Support multiple benign perturbations
+        perturbation_type = getattr(attack_cfg, "perturbation_type", "gaussian_noise")
+        perturbation_cfg = getattr(attack_cfg, "perturbation_cfg", {})
+        if not isinstance(perturbation_cfg, dict) and hasattr(perturbation_cfg, "__dict__"):
+            perturbation_cfg = vars(perturbation_cfg)
+        
+        return [
+            (
+                f"benign_{perturbation_type}",
+                lambda m, x, y: apply_benign_perturbation(
+                    _unnormalize(x), perturbation_type, perturbation_cfg
                 ),
             )
         ]

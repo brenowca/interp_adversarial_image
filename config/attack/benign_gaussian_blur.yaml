@@ -1,0 +1,5 @@
+name: benign
+perturbation_type: gaussian_blur
+perturbation_cfg:
+  kernel_size: 5
+  sigma: 1.0

@@ -1,0 +1,4 @@
+name: benign
+perturbation_type: gaussian_noise
+perturbation_cfg:
+  sigma: 0.1
