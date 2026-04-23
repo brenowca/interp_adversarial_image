@@ -362,6 +362,63 @@ PY
 - `run_pipeline.sh` usa train split + shuffle=True no dataloader, então cada run amostra 50 batches diferentes do train. Pequena variação batch-a-batch (≈ ±0.005 AUC) está embutida nessas comparações.
 - SAE linear + L1 com sparsity_coeff=0.1: L0 estável em ~130-140, FVE em 0.94 — SAE robusto à variação de ε, mas não prova que os latents codificam adversarialidade no sentido mecanístico.
 
+### Resultados — Fase 2 v2 (rerun 2026-04-23 após correção do FGSM)
+
+**Motivo do rerun**: antes deste ponto, `fgsm_attack` aplicava `clamp(x + ε*sign(grad), 0, 1)` direto sobre imagens em espaço normalizado (range [-2.2, 2.6]), o que squash-ava a maior parte dos pixels. Ver [DESIGN_CHOICES.md D8](DESIGN_CHOICES.md#d8--fgsmpgd-operam-com-ε-em-espaço-01-não-normalizado). Impacto: em ε=0.012 a L2 medida foi ~284 (vs ~20 esperado pós-fix), |diff| médio 0.69 vs 0.053 teórico. O sinal dominante capturado pelo detector era o OOD do clip, não a perturbação ε.
+
+**Fase 1 também foi rerodada** (mesmo config do sweep v1 mas com FGSM corrigido): AUC = **0.7993** (era 0.8811 pré-fix). Queda de ~0.08 — consistente com o fato de que o clip-OOD contribuía com esse montante em ε=0.012.
+
+**Dados crus — Fase 2 v2 (CSV `outputs/magnitude_sweep_v2/magnitude_sweep_metrics.csv`)**
+
+| ε | ASR | AUC | acc atacada | L0 |
+|---|---|---|---|---|
+| 0.001 | 0.38 | **0.6542** | 0.587 | 138.7 |
+| 0.002 | 0.60 | **0.6472** | 0.382 | 142.2 |
+| 0.004 | 0.73 | **0.6791** | 0.256 | 136.3 |
+| 0.008 | 0.79 | **0.7600** | 0.199 | 136.7 |
+| 0.012 | 0.80 | **0.8010** | 0.189 | 139.5 |
+| 0.016 | 0.80 | **0.8203** | 0.189 | 135.1 |
+| 0.024 | 0.79 | **0.8474** | 0.199 | 128.2 |
+| 0.032 | 0.79 | **0.8598** | 0.201 | 133.8 |
+
+**Gates pré-registrados de H1 — post-fix**
+
+| Gate | Valor | Status |
+|---|---|---|
+| \|Pearson r(ε, AUC)\| < 0.3 | **+0.920** | ❌ FAIL |
+| var(AUC) < 10⁻³ | **6.67×10⁻³** | ❌ FAIL |
+| mean(AUC) > 0.95 | **0.759** | ❌ FAIL |
+| Spearman ρ(ε, AUC) | +0.976 | (info: rank quase perfeito) |
+| Pearson r(ε, ASR) | +0.617 | (sanity: ASR sobe com ε, mas satura em 0.8 — o detector não está detectando variação de ASR) |
+
+**Resultado: H1 falsificada**. O detector tem AUC monotonicamente crescente em ε, do tipo "magnitude detector" clássico. Nenhum dos 3 gates passa.
+
+**Comparação pré-fix vs post-fix** (por que importa)
+
+| ε | AUC pré-fix | AUC post-fix | Δ |
+|---|---|---|---|
+| 0.001 | 0.8808 | 0.6542 | **−0.23** |
+| 0.002 | 0.8805 | 0.6472 | **−0.23** |
+| 0.004 | 0.8784 | 0.6791 | −0.20 |
+| 0.008 | 0.8742 | 0.7600 | −0.11 |
+| 0.012 | 0.8763 | 0.8010 | −0.08 |
+| 0.016 | 0.8776 | 0.8203 | −0.06 |
+| 0.024 | 0.8770 | 0.8474 | −0.03 |
+| 0.032 | 0.8798 | 0.8598 | −0.02 |
+
+O Δ decresce com ε: o sinal OOD do clip contribuía ~0.23 em AUC em ε=0.001 (onde a perturbação legítima é invisível) e apenas ~0.02 em ε=0.032 (onde ela é dominante). Isso explica o "AUC flat pré-fix" como artefato: o detector pré-fix estava majoritariamente detectando imagens clampadas a [0,1], não imagens adversariais.
+
+**Interpretação honesta — o que muda**
+
+1. **H1 falha cleanly**. O detector **é** magnitude-dependente quando a perturbação é real. Isso não é um fracasso do projeto — é um resultado científico. O pré-registro diz: "se H1 falha, há evidência de detecção trivial de magnitude". **Temos essa evidência.**
+2. **Mas AUC em ε=0.032 atinge 0.86**, bem acima de random (0.5). Há sinal real de adversarialidade, mesmo que confundido com magnitude em ε pequeno.
+3. **Fase 3 torna-se o teste decisivo**: dado que o detector responde a magnitude, ele distingue FGSM de **ruído benigno L2-casado**? Se sim (H2 passa), o sinal tem estrutura adversarial além de mera magnitude. Se não (H2 falha), o detector é essencialmente um "change detector" comum.
+4. **Fases 0 e 1 commits ficam como histórico** com números pré-fix. PLAN e DESIGN_CHOICES marcam isso claramente. Não vou rerodar Fase 0 isoladamente — o importante é o baseline post-fix da Fase 1 v2 (0.799) para comparar com a Fase 3.
+
+**Caveats adicionais**
+- Todos os caveats da v1 valem. Além disso, o fix do FGSM abre espaço para checar se PGD (já corrigido em [DESIGN_CHOICES D8](DESIGN_CHOICES.md#d8--fgsmpgd-operam-com-ε-em-espaço-01-não-normalizado)) tem o mesmo comportamento — deixado para futuro.
+- ASR sature em ~0.80 a partir de ε=0.012; ataques ficam impossíveis de ter 100% success porque ~5% das imagens o classificador já errava em clean. Consistente.
+
 ---
 
 ## Fase 3 — Cross-validation (teste decisivo de H2)

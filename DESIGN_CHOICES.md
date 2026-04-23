@@ -192,3 +192,120 @@ Dataset primário do projeto é CIFAR-10 (10 classes, 50k train / 10k test, redi
 
 ### Gatilhos de revisão
 - Se crítica sobre generalização aparecer, adicionar ImageNet-10 como validação secundária (já existe [config/data/imagenet10.yaml](config/data/imagenet10.yaml)).
+
+---
+
+## D8 — FGSM/PGD operam com ε em espaço [0,1] (não normalizado)
+
+**Data**: 2026-04-23
+**Status**: adotada (corrigida durante Fase 2)
+
+### Decisão
+As rotinas de ataque (`fgsm_attack`, `pgd_attack`) recebem imagens em espaço normalizado ImageNet (como vêm do dataloader), mas **desnormalizam para [0,1]** antes de aplicar a perturbação, clipam em [0,1], e **renormalizam** antes de retornar. ε e step_size são interpretados em unidades do espaço [0,1] (convenção padrão da literatura FGSM/PGD).
+
+### Alternativas consideradas
+- **Operar inteiramente em espaço normalizado**: ε seria em unidades "normalizadas" (diferente por canal devido aos std ImageNet distintos), não corresponde à convenção de papers.
+- **Pipeline em [0,1] puro** (data loader sem normalize; modelo aplica normalize interno): mudaria demais o código existente.
+
+### Motivação
+Bug encontrado na Fase 2: a implementação original aplicava `clamp(x + ε*sign(grad), 0, 1)` **direto sobre imagens normalizadas** (range [-2.2, 2.6]). O clip pra [0,1] squash-ava a maior parte dos pixels, fazendo o "ataque" ser dominado pelo distorção do clip, não pela perturbação ε. Em ε=0.012 a L2 medida foi ~284 (vs ~20 esperado em normspace, ou ~4.7 em [0,1]) — |diff| médio por pixel era 0.69 em vez de 0.053. A Fase 2 pré-fix reportou "AUC flat em ε" — artefato: a detectabilidade vinha majoritariamente do sinal OOD do clip, que é ε-independente, não da adversarialidade.
+
+Após o fix:
+- L2 por imagem em ε=0.012 cai de ~284 → ~20.5 (norm space) / ~4.7 ([0,1] space).
+- |diff| médio por pixel = 0.053 (= 0.012/avg_std) — como previsto teoricamente.
+- Curva AUC-vs-ε sai de "flat ~0.88" para "crescente 0.65→0.80+" — H1 falha honestamente, o que é o resultado cientificamente correto.
+
+### Trade-offs aceitos
+- Qualquer comparação com números pré-fix (Fase 0 baseline 0.898, Fase 1 clean_only 0.881, Fase 2 pré-fix sweep) é **inválida** para inferência sobre H1/H2. Documentado nos resultados da Fase 2.
+- Stego-text (`stego_text.py`) e perturbações benignas (`benign_perturbations.py`) já usam `_unnormalize` em `generate_attacks.py` antes de aplicar, então estão corretas — não precisam do mesmo fix.
+- A convenção agora é: **pipeline data flow em normalized space; attacks desnormalizam internamente**. Mudar para um pipeline "pure [0,1]" ficaria mais limpo mas exige refator maior.
+
+### Gatilhos de revisão
+- Adicionar um teste unitário em `tests/` medindo L2 de FGSM e PGD por imagem — garantir L2 < 1.5×(ε×sqrt(N_pixels)/avg_std) para pegar regressões.
+- Se um dia mudarmos para usar um dataloader sem Normalize (ou que retorna imagens em [0,1]), revisitar: nesse caso as rotinas não precisam do unnormalize/renormalize.
+
+---
+
+## D9 — Batch size 32 + num_workers 4 no pipeline base
+
+**Data**: 2026-04-23
+**Status**: adotada (corrigida durante Fase 0 T0.4)
+
+### Decisão
+`config/base.yaml` usa `batch_size: 32` e `num_workers: 4` no bloco `dataset`. Valida para todos os CLIs downstream que consomem o mesmo config.
+
+### Alternativas consideradas
+- batch 128 (original do base.yaml): OOM em `generate_attacks` com FGSM pois backward sobre o input dobra memória vs forward-only. Na GTX 1060 de 6GB, bate OOM tentando alocar ~222 MB adicionais.
+- batch 64: cabe, mas ~50% mais lento por step em wall-time no probe (backbone frozen).
+- num_workers 0 (original): dataloader bloqueia a GPU durante I/O + upscale 32→224 (transform PIL CPU-bound).
+
+### Motivação
+- GTX 1060 6GB + ViT-B/16 224px + FGSM backward = cap efetivo em batch ≤ ~48.
+- CIFAR-10 32×32 → 224×224 via PIL é CPU-bound; 4 workers saturam o pipeline.
+- batch 32 é conservador, deixa ~3 GB livres — margem pra Fases futuras que podem adicionar algo (adaptive attacks, bigger SAE, etc.).
+
+### Trade-offs aceitos
+- Sweeps mais lentos (~5 min por pipeline × 8 ε = 40 min total; com batch 128 seria ~3×).
+- Detector treina em N=50×32=1600 samples/variante em vez de 50×128=6400. AUC absoluto sofre; o shape da curva AUC-vs-ε é o que importa para H1/H2.
+
+### Gatilhos de revisão
+- Se migrarmos para GPU maior (24 GB+): voltar a batch 128 ou 256, MAX_BATCHES cai proporcional.
+- Se num_workers>4 virar gargalo de RAM: voltar para 2.
+
+---
+
+## D10 — SAE sparsity_coeff = 0.1 como default
+
+**Data**: 2026-04-23
+**Status**: adotada (Fase 1 empírica)
+
+### Decisão
+`config/sae/default.yaml` usa `sparsity_coeff: 0.1`. Override por CLI via `--sparsity-coeff`.
+
+### Alternativas consideradas
+- 0.001 (original): produz L0 ~364/1024 = 35% ativos — SAE essencialmente denso. Falha o gate T1.3 (L0 < 20%) definido no PLAN.md.
+- 0.01: L0 ~309, ainda muito denso.
+- 0.05: L0 ~205, no limite do gate.
+- **0.1**: L0 ~130 (~13%), FVE 0.94, dead 3-4% — passa todos os gates de T1.3.
+- 0.3+: não testado no sweep, mas provável que colapse FVE.
+
+### Motivação
+Com `latent_dim=1024` e `input_dim=768` (overcomplete 33%), e L1 penalty como única pressão de esparsidade, coeficientes pequenos (1e-3) dão um SAE essencialmente identidade. A "sparsity" reportada durante treino era ~1e-4, peso efetivo na loss ~1e-7 — dominado pelo recon. O fit empírico mostrou que coef > 0.05 é necessário para L0 cair abaixo do gate.
+
+### Trade-offs aceitos
+- FVE cai levemente (0.944 → 0.939). Aceitável.
+- Coef 0.1 é forte o bastante pra fazer o SAE "pagar" pelos ativos, mas não tão forte que colapse para ~10 ativos. Sweet spot empírico.
+- L0 = 130 ainda não é "monossêmico" no sentido de Bricken 2023 (onde L0 << 50 em escalas maiores). Para ablação séria precisa de TopK ou JumpReLU (fora do escopo da Fase 1).
+
+### Gatilhos de revisão
+- Se T1.3 falhar em dados novos (outro dataset, outro modelo): re-sweepar.
+- Se o detector não treinar bem sobre latents com L0 ~130: talvez precise de L0 menor (coef maior, aceitando perda de FVE).
+
+---
+
+## D11 — MAX_BATCHES=50 como default de pipeline-run
+
+**Data**: 2026-04-23
+**Status**: adotada
+
+### Decisão
+`scripts/run_pipeline.sh` e `scripts/magnitude_sweep.sh` usam `MAX_BATCHES=50` por default via env var. Combinado com `batch_size=32`, isto dá **1600 amostras por variante** (clean/fgsm/stego), **4800 amostras totais** por detector.
+
+### Alternativas consideradas
+- MAX_BATCHES=2 (default do CLI `generate_attacks`): smoke-test rápido (~5s por stage), mas detector recebe 64 amostras/variante e produz AUC de ruído (vi AUC=0.22 / 0.32 em smokes pré-fix).
+- MAX_BATCHES=N (CIFAR-10 completo): N_max = 50000/32 ≈ 1562 batches. Um sweep de 8 ε's com esse N levaria ~20 horas.
+- MAX_BATCHES=200 (~6400/variante): melhor AUC absoluta, mas 4× o tempo. Mitigado: se o shape da curva AUC-vs-ε se mantém em 50 e 200, 50 é suficiente pra H1/H2.
+
+### Motivação
+- 1600/variante já dá detector logístico treinável em 1024-d latents sem overfitting extremo.
+- Sweep de 8 ε's termina em ~40 min, cabe numa sessão interativa.
+- Override explícito via env (`MAX_BATCHES=200 bash ...`) pra quando precisar mais poder estatístico.
+- Default do CLI `generate_attacks --max-batches` continua 2 (debug-friendly sozinho); só os scripts elevam para 50.
+
+### Trade-offs aceitos
+- AUC absoluto mais baixo (ex: 0.80 em Fase 1 v2 pode ser 0.85+ com MAX_BATCHES=200). O **shape da curva** (H1) e o **gap entre adv vs benigno** (H2) são os que importam — ambos são comparações relativas dentro do mesmo MAX_BATCHES.
+- Um seed só. Para replicar estatisticamente, repetir sweep com SEED=1, SEED=2, etc. Fica para o gate de publicação.
+
+### Gatilhos de revisão
+- Se resultados finais passarem todos os gates: rodar uma replicação com MAX_BATCHES=200 + 3 seeds antes de qualquer divulgação externa.
+- Se Fase 3 (H2) der gap ambíguo (e.g. 0.2-0.3): aumentar MAX_BATCHES para reduzir variância, antes de declarar H2 falha.
