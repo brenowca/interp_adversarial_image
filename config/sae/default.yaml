@@ -1,5 +1,9 @@
 latent_dim: 1024
-sparsity_coeff: 0.001
+# Fase 1 tuned: coef=0.001 produces L0~364 (35% active, too dense). Sweep
+# {1e-2, 5e-2, 1e-1} on fase0 activations: 0.1 gives L0~130 (12.7% active)
+# with FVE still 0.938 and 3% dead features — passes all Fase 1 T1.3 gates.
+# Raise further to ~0.3 if stricter sparsity is needed and recon can absorb it.
+sparsity_coeff: 0.1
 lr: 0.001
 batch_size: 256
 epochs: 10

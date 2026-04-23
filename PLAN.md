@@ -163,12 +163,18 @@ Objetivo: garantir que o SAE não "vê" ataques durante seu próprio treino.
 ### Testes de conclusão — Fase 1
 
 **T1.1 — SAE treinado só em clean (verificável por log)**
+`train_sae.py` emite uma linha explícita de auditoria com a lista de parents usados no fit
+("Training SAE on activations from [...] (mode=...). Excluded parents: [...]"). A linha
+*inclui* os nomes dos atacantes excluídos, então o grep precisa isolar a parte "Training
+... from [...]" antes de procurar termos proibidos.
 ```bash
-grep -E "Loading activations from .*(clean|fgsm|stego)" \
-  outputs/runs/*/sae/train_sae.log | tee /tmp/sae_sources.txt
-grep -E "(fgsm|stego)" /tmp/sae_sources.txt && { echo "FAIL: SAE viu ataque"; exit 1; } || echo OK
+grep "Training SAE on activations from" outputs/runs/*/sae/train_sae.log \
+  | sed 's/ Excluded parents.*//' | tee /tmp/sae_training_sources.txt
+grep -qE "fgsm|pgd|stego|benign" /tmp/sae_training_sources.txt \
+  && echo "FAIL: SAE viu ataque em treino" || echo "OK — training mostra só clean"
 ```
-Com `--train-on clean_only` (default), nenhuma linha deve conter `fgsm` ou `stego`.
+Com `--train-on clean_only` (default), a parte antes de "Excluded parents" deve conter
+apenas nomes de clean.
 
 **T1.2 — Flag `--train-on` existe e ambos os modos rodam**
 ```bash
@@ -196,6 +202,44 @@ assert h["dead_feature_fraction"] < 0.30, f"dead features: {h['dead_feature_frac
 print("OK", h)
 PY
 ```
+
+### Resultados — Fase 1 (execução 2026-04-23)
+
+**Alterações em código**
+- `src/adv_interp/cli/train_sae.py`: adicionadas flags `--train-on {clean_only, all}` (default `clean_only`), `--clean-substrings` (default `["clean"]`), `--sparsity-coeff` (override do config). Nova linha de log de auditoria antes do fit: `Training SAE on activations from [...] (mode=...). Excluded parents: [...]`. Após o fit, escreve `sae_health.json` com `reconstruction_mse`, `identity_baseline_mse`, `reconstruction_fve`, `L0_mean`, `dead_feature_fraction`, `train_mode`, `training_parents`.
+- `config/sae/default.yaml`: `sparsity_coeff` 0.001 → 0.1 após mini-sweep em {1e-3, 1e-2, 5e-2, 1e-1}: coef 0.001 produz L0~364 (falha gate 205), coef 0.1 produz L0~130 com FVE ainda 0.94.
+
+**T1.1 — SAE não viu ataque em treino** ✅ PASS
+- Linha de auditoria: `Training SAE on activations from ['clean'] (mode=clean_only). Excluded parents: ['fgsm', 'stego']`.
+- Teste originalmente falhou em falso positivo: o grep casava "fgsm"/"stego" na lista de excluídos. Corrigido no teste (ver acima) com `sed 's/ Excluded parents.*//'` antes do grep.
+
+**T1.2 — Flag e ambos os modos** ✅ PASS
+- `--train-on` presente no --help.
+- `outputs/runs/sae_fase1_clean_only/sae/sae.pt` e `outputs/runs/sae_fase1_all/sae/sae.pt` existem (criados durante sanity do refactor).
+
+**T1.3 — Saúde do SAE** ✅ PASS (todos os 3 gates)
+- `sae_fase1/sae/sae_health.json`:
+  - reconstruction_mse = 0.00946 (gate: < identity_baseline 0.1539 × 0.5 = 0.077)
+  - reconstruction_fve = 0.939
+  - L0_mean = **140.2** (gate: < 1024 × 0.2 = 204.8)
+  - dead_feature_fraction = **0.041** (gate: < 0.30)
+
+**Resultado primário — queda de AUC por remoção de leakage**
+
+| | roc_auc | pr_auc | accuracy |
+|---|---|---|---|
+| Fase 0 (SAE misto — leakage) | **0.8979** | 0.9716 | 0.8086 |
+| Fase 1 (SAE só em clean) | **0.8811** | 0.9650 | 0.7887 |
+| Δ | −0.0168 | −0.0067 | −0.0199 |
+
+Interpretação: o leakage contribuía ~1.7 pp de AUC. A maior parte do sinal sobrevive quando o SAE nunca viu ataques. Isso é evidência preliminar (em um único ε, um único split) de que os latents de um SAE treinado em clean já contêm estrutura discriminativa para adversariais — que é exatamente a premissa das Fases 2 e 3.
+
+**Decisões tomadas durante execução**
+- `sparsity_coeff=0.1` como default global no `config/sae/default.yaml`. Registrado no comentário do próprio arquivo para evitar regressão silenciosa.
+- `sae_health.json` usa `reconstruction_fve = 1 - recon_mse / var(x)` como métrica intuitiva complementar; não entra no gate mas ajuda a ler resultados.
+- Linha de log "Training SAE..." engloba inclusão e exclusão juntas (uma linha por fit, grep-friendly); o teste T1.1 precisa isolar a parte `from [...]` antes da palavra `Excluded`.
+
+### Fase 2 — Redesenhar sweep de magnitude
 
 Objetivo: testar H1 no regime onde ela é não-trivial.
 

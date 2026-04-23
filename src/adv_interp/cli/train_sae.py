@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 from typing import List, Dict, Tuple
 
@@ -99,6 +100,32 @@ def main() -> None:
         default="mean",
         help="Pooling over token dimension when saving latents if they are 3D.",
     )
+    parser.add_argument(
+        "--train-on",
+        choices=["clean_only", "all"],
+        default="clean_only",
+        help=(
+            "Which activation sources the SAE is trained on. 'clean_only' (default) "
+            "trains only on parents whose name matches --clean-substrings; latents are "
+            "still encoded for every parent. 'all' reproduces the legacy mixed-training "
+            "behavior and is only for ablation. See DESIGN_CHOICES.md D2."
+        ),
+    )
+    parser.add_argument(
+        "--clean-substrings",
+        nargs="+",
+        default=["clean"],
+        help="Parent-directory name substrings that identify clean activations.",
+    )
+    parser.add_argument(
+        "--sparsity-coeff",
+        type=float,
+        default=None,
+        help=(
+            "Override L1 sparsity coefficient from the SAE config. Useful for "
+            "tuning L0 without editing config files."
+        ),
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config, sae=args.sae_config)
@@ -115,10 +142,37 @@ def main() -> None:
     if not tensors_by_parent:
         raise RuntimeError("No activations found.")
 
-    # Merge all activations for training.
+    # Pick which parents contribute to SAE training. In clean_only mode, the SAE
+    # never sees attacks during its own fit — the logistic detector later sees
+    # attack latents produced by a frozen, attack-blind encoder. See DESIGN_CHOICES D2.
+    def _is_clean(parent: Path) -> bool:
+        return any(sub in parent.name for sub in args.clean_substrings)
+
+    all_parents_sorted = sorted(tensors_by_parent)
+    if args.train_on == "clean_only":
+        training_parents = [p for p in all_parents_sorted if _is_clean(p)]
+        excluded = [p for p in all_parents_sorted if not _is_clean(p)]
+        if not training_parents:
+            raise RuntimeError(
+                f"--train-on clean_only but no parent name matched substrings "
+                f"{args.clean_substrings}. Parents found: {[p.name for p in all_parents_sorted]}"
+            )
+    else:
+        training_parents = all_parents_sorted
+        excluded = []
+
+    # Explicit single log line for audit (Fase 1 T1.1): SAE sees only clean sources.
+    logger.info(
+        "Training SAE on activations from %s (mode=%s). Excluded parents: %s",
+        [p.name for p in training_parents],
+        args.train_on,
+        [p.name for p in excluded],
+    )
+
+    # Merge training activations only.
     all_tensors: List[torch.Tensor] = []
     all_labels_list: List[torch.Tensor] = []
-    for parent in sorted(tensors_by_parent):
+    for parent in training_parents:
         all_tensors.extend(tensors_by_parent[parent])
         parent_labels = labels_by_parent[parent]
         if parent_labels and all(lbl is not None for lbl in parent_labels):
@@ -129,10 +183,20 @@ def main() -> None:
 
     input_dim = activations.shape[-1]
     sae_cfg = getattr(cfg, "sae", cfg)
+    effective_sparsity = (
+        args.sparsity_coeff
+        if args.sparsity_coeff is not None
+        else getattr(sae_cfg, "sparsity_coeff", 1e-3)
+    )
     sae = SparseAutoencoder(
         input_dim=input_dim,
         latent_dim=getattr(sae_cfg, "latent_dim", 256),
-        sparsity_coeff=getattr(sae_cfg, "sparsity_coeff", 1e-3),
+        sparsity_coeff=effective_sparsity,
+    )
+    logger.info(
+        "SAE config: input_dim=%d latent_dim=%d sparsity_coeff=%g (source=%s)",
+        input_dim, getattr(sae_cfg, "latent_dim", 256), effective_sparsity,
+        "cli" if args.sparsity_coeff is not None else "config",
     )
 
     if labels_tensor is not None:
@@ -154,6 +218,53 @@ def main() -> None:
 
         with (dest / "metrics.yaml").open("w", encoding="utf-8") as f:
             yaml.safe_dump(metrics, f)
+
+    # SAE health report (Fase 1 T1.3). Computed on the same training activations
+    # since we only care about capacity/sparsity of the learned code, not
+    # generalization; an overcomplete SAE that fails health here is a clear signal.
+    sae.eval()
+    with torch.no_grad():
+        sample = activations
+        if sample.dim() == 3:
+            sample = sample.reshape(-1, sample.shape[-1])
+        # Use up to 50k vectors for the health pass to bound memory.
+        if sample.shape[0] > 50_000:
+            idx = torch.randperm(sample.shape[0])[:50_000]
+            sample = sample[idx]
+        sample = sample.to(trainer.device)
+        recon, latent = sae(sample, return_latent=True)
+        recon_mse = float(((recon - sample) ** 2).mean().item())
+        identity_baseline_mse = float(sample.var(dim=0, unbiased=False).mean().item())
+        recon_fve = float(1.0 - recon_mse / max(identity_baseline_mse, 1e-12))
+        # L0 = average number of latent dims with |activation| > eps per sample.
+        active_mask = latent.abs() > 1e-6
+        l0_mean = float(active_mask.float().sum(dim=1).mean().item())
+        # Dead features = latents that never activate across the sample.
+        dead_mask = ~active_mask.any(dim=0)
+        dead_fraction = float(dead_mask.float().mean().item())
+
+    health = {
+        "reconstruction_mse": recon_mse,
+        "identity_baseline_mse": identity_baseline_mse,
+        "reconstruction_fve": recon_fve,
+        "L0_mean": l0_mean,
+        "dead_feature_fraction": dead_fraction,
+        "latent_dim": latent.shape[-1],
+        "input_dim": sample.shape[-1],
+        "n_samples_evaluated": int(sample.shape[0]),
+        "train_mode": args.train_on,
+        "training_parents": [p.name for p in training_parents],
+    }
+    with (dest / "sae_health.json").open("w", encoding="utf-8") as f:
+        json.dump(health, f, indent=2)
+    logger.info(
+        "SAE health: recon_mse=%.4g baseline=%.4g FVE=%.3f L0=%.1f dead=%.1f%%",
+        recon_mse,
+        identity_baseline_mse,
+        recon_fve,
+        l0_mean,
+        100 * dead_fraction,
+    )
     logger.info("Saved SAE to %s", dest)
 
     if args.save_latents:
