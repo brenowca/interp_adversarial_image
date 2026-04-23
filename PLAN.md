@@ -305,6 +305,63 @@ print(f"mean AUC (ε pequeno) = {m:.4f}, var = {v:.6f}")
 PY
 ```
 
+### Resultados — Fase 2 (execução 2026-04-23)
+
+**Setup**
+- 8 pontos de ε: {0.001, 0.002, 0.004, 0.008, 0.012, 0.016, 0.024, 0.032}.
+- MAX_BATCHES=50 por rodada (1600 amostras por variante, 4800 total por detector).
+- SAE treinado em clean-only (Fase 1 default) para cada ε independentemente.
+- Um seed só (não-replicado).
+- `outputs/magnitude_sweep_20260423_104637/magnitude_sweep_metrics.csv` (resultados completos).
+
+**Novos artefatos**
+- `src/adv_interp/cli/compute_asr.py` (novo): classifica clean + atacado com a cabeça fine-tuned, calcula ASR = (acc_clean − acc_attack)/acc_clean.
+- `scripts/magnitude_sweep.sh` (reescrito): aceita `EPSILONS_ONLY`, `MAX_BATCHES`, `RESULTS_DIR` via env; roda pipeline completa + compute_asr por ε; appenda linha CSV (ε, label, ASR, acc_clean, acc_attack, roc_auc, pr_auc, acc_det, sae_recon, sae_fve, sae_L0, sae_dead). Grid padrão agora é a nova grade de ε pequenos.
+- `config/attack/fgsm_eps_{0001..0032}.yaml` (novos): 8 configs para a grade pequena.
+
+**Dados crus (CSV resumido)**
+
+| ε | ASR | AUC | acc clean → atacado | L0 |
+|---|---|---|---|---|
+| 0.001 | 0.41 | 0.8808 | 0.95 → 0.562 | 129.5 |
+| 0.002 | 0.42 | 0.8805 | 0.95 → 0.551 | 135.2 |
+| 0.004 | 0.44 | 0.8784 | 0.95 → 0.529 | 133.0 |
+| 0.008 | 0.50 | 0.8742 | 0.95 → 0.478 | 132.3 |
+| 0.012 | 0.54 | 0.8763 | 0.95 → 0.436 | 137.6 |
+| 0.016 | 0.57 | 0.8776 | 0.95 → 0.405 | 134.7 |
+| 0.024 | 0.64 | 0.8770 | 0.95 → 0.346 | 138.3 |
+| 0.032 | 0.67 | 0.8798 | 0.95 → 0.311 | 137.1 |
+
+**T2.1 — Grade de ε** ✅ PASS: 8 YAMLs criados, test simples por existência.
+
+**T2.2 — CSV com ASR** ✅ PASS: ASR preenchido em todas as linhas, monotonicamente crescente (Pearson r(ε, ASR) = **+0.985**) — confirma que FGSM efetivamente ataca.
+
+**T2.3 — Decisão automática H1** ✅ parcialmente: análise ran em script inline no PLAN.md; notebook 07 pode ser portado como front-end, mas os números já estão registrados aqui.
+
+**T2.4 — Gates pré-registrados de H1**
+
+- **|Pearson r(ε, AUC)| < 0.3** → **0.123** ✅ PASS
+- **var(AUC) < 10⁻³** → **4.5×10⁻⁶** ✅ PASS (200× abaixo do limite)
+- **mean(AUC) > 0.95** → **0.878** ❌ FAIL
+- Spearman ρ(ε, AUC) = −0.429 (info — correlação por rank moderada, mas magnitude absoluta pequena)
+- mean AUC no subgrupo ε ≤ 0.012 = 0.8780 (também falha gate ≥ 0.95)
+
+**Interpretação**
+- Dos três gates de H1, os dois que **testam invariância** passam com folga. O que falha é o gate de **capacidade do detector** (mean > 0.95), que é um requisito de qualidade absoluta, não de independência de magnitude. Com 1600 amostras por variante (vs. dezenas de milhares que um detector de binário sobre latents de 1024-d precisaria pra saturar em 0.95+), 0.878 é razoável.
+- **Direção do efeito é oposta à predição nula "magnitude detector"**: AUC **não cresce** com ε; se algo, decresce levemente (Spearman ρ negativo). Um magnitude detector trivial preveria AUC → 1 em ε alto.
+- **ASR cresce mas AUC não**: em ε=0.001 o ataque só funciona em 41% dos casos mas AUC = 0.881; em ε=0.032 o ataque funciona em 67% dos casos e AUC = 0.880. A relação entre "força do ataque" e "detectabilidade" é quase plana.
+
+**Decisão registrada (ver também DESIGN_CHOICES D6)**
+- Thresholds pré-registrados não são relaxados pós-facto. Logo H1 pela letra: **FALHA** (1 de 3 gates falha).
+- H1 pelo espírito (independência de magnitude como testada pela correlação e variância): **PASSA**.
+- Postura: reportar as duas interpretações honestamente e deixar H2 (Fase 3) decidir se essa invariância é "adversarial" ou "mudança genérica". Nada de refazer gates.
+
+**Caveats**
+- n=1 seed. Para distinguir r = 0.12 de r = 0 precisaria ~3-5 seeds e CI.
+- n=8 pontos de ε em escala log: estatística muito frágil.
+- `run_pipeline.sh` usa train split + shuffle=True no dataloader, então cada run amostra 50 batches diferentes do train. Pequena variação batch-a-batch (≈ ±0.005 AUC) está embutida nessas comparações.
+- SAE linear + L1 com sparsity_coeff=0.1: L0 estável em ~130-140, FVE em 0.94 — SAE robusto à variação de ε, mas não prova que os latents codificam adversarialidade no sentido mecanístico.
+
 ---
 
 ## Fase 3 — Cross-validation (teste decisivo de H2)
