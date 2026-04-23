@@ -31,8 +31,23 @@ def main() -> None:
     logger = setup_logger(run_dir, "collect_activations")
 
     model = load_model(cfg.model)
-    layer_names = getattr(cfg.model, "target_layers", [])
+    layer_names = list(getattr(cfg.model, "target_layers", []) or [])
+    if not layer_names:
+        raise RuntimeError(
+            "No target_layers configured. Set cfg.model.target_layers before collecting activations."
+        )
     activations, handles = register_activation_hooks(model, layer_names)
+    if not handles:
+        raise RuntimeError(
+            f"register_activation_hooks did not install any hook for layers {layer_names}. "
+            "Check that the layer names match the model architecture (use adv_interp.cli.list_layers)."
+        )
+    if len(handles) != len(layer_names):
+        logger.warning(
+            "Only %d/%d target_layers matched the model; continuing with %d hooks.",
+            len(handles), len(layer_names), len(handles),
+        )
+    logger.info("Registered %d hooks for layers: %s", len(handles), layer_names)
 
     attacks_root = Path(args.attacks_dir)
     for attack_variant in sorted([p for p in attacks_root.iterdir() if p.is_dir()]):
@@ -41,16 +56,34 @@ def main() -> None:
         dest_dir.mkdir(parents=True, exist_ok=True)
 
         for batch_idx, batch in enumerate(_load_attack_batches(attack_variant)):
-                images = batch["images"].to(next(model.parameters()).device)
-                with torch.no_grad():
-                    _ = model(images)
-                if not activations:
-                    logger.warning("No activations captured for batch %s in %s. Check target_layers.", batch_idx, attack_variant.name)
-                # Include labels to support downstream latent encoding for detectors.
-                payload = {k: v.cpu() for k, v in activations.items()}
-                if "labels" in batch:
-                    payload["labels"] = batch["labels"].cpu()
-                torch.save(payload, dest_dir / f"batch_{batch_idx}.pt")
+            images = batch["images"].to(next(model.parameters()).device)
+            # Reset the shared activations dict so we never serialize stale tensors
+            # from a previous batch if a hook failed to fire on this one.
+            activations.clear()
+            with torch.no_grad():
+                _ = model(images)
+            if not activations:
+                raise RuntimeError(
+                    f"No activations captured for batch {batch_idx} in {attack_variant.name}. "
+                    f"Expected hooks for layers {layer_names} to populate the activations dict."
+                )
+            # Sanity: every captured tensor must be at least 2D (batch dim + features).
+            for k, v in activations.items():
+                if not hasattr(v, "ndim") or v.ndim < 2:
+                    raise RuntimeError(
+                        f"Activation for layer '{k}' has unexpected shape {getattr(v, 'shape', v)}."
+                    )
+            # Include labels to support downstream latent encoding for detectors.
+            payload = {k: v.cpu() for k, v in activations.items()}
+            if "labels" in batch:
+                payload["labels"] = batch["labels"].cpu()
+            out_path = dest_dir / f"batch_{batch_idx}.pt"
+            torch.save(payload, out_path)
+            logger.info(
+                "Saved %s with keys=%s",
+                out_path,
+                {k: tuple(v.shape) if hasattr(v, "shape") else type(v).__name__ for k, v in payload.items()},
+            )
 
     for handle in handles:
         handle.remove()

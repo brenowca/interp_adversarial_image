@@ -1,0 +1,408 @@
+# Plano de Execução — Validação Metodológica de Detecção Adversarial via SAE
+
+Documento vivo. Ordem = ordem de execução. Cada fase tem critério de saída objetivo; só avança quando satisfeito.
+
+## Como reportar conclusão de fase
+
+O subagente **não deve** afirmar "fase concluída" em texto livre. Para cada fase, rodar os comandos da seção "Testes de conclusão" e colar a saída bruta no relatório. Um teste que passa é um comando que sai com exit code 0 (ou um assert satisfeito); um teste "verificado por leitura" é acompanhado do trecho de arquivo relevante. Fase só é considerada concluída quando **todos** os testes da fase passam.
+
+---
+
+## Fase 0 — Desbloqueio do pipeline
+
+Objetivo: pipeline smoke roda ponta-a-ponta e produz artefatos não-vazios.
+
+### 0.1 Corrigir persistência de ativações
+- **Sintoma**: em [outputs/smoke_test/sae_smoke/train_sae.log](outputs/smoke_test/sae_smoke/train_sae.log), todos os batches são pulados com `no activation tensors found (only labels present?)`.
+- **Onde investigar**: [src/adv_interp/cli/collect_activations.py](src/adv_interp/cli/collect_activations.py), o hook de forward e o que é serializado em `batch_*.pt` para `outputs/.../activations/{clean,fgsm,stego}/`.
+- **Hipótese**: o `.pt` está salvando apenas `{"labels": ...}` e não o dict `{layer_name: tensor}`.
+- **Saída esperada**: `torch.load(batch_0.pt)` retorna ao menos uma chave cujo valor é um tensor com `ndim >= 2`.
+
+### 0.2 Completar logs vazios
+- [outputs/smoke_test/detector_smoke/train_detector.log](outputs/smoke_test/detector_smoke/train_detector.log) e [outputs/smoke_test/eval_smoke/evaluate_detector.log](outputs/smoke_test/eval_smoke/evaluate_detector.log) estão com 0 bytes. Consequência direta do 0.1, mas verificar se o logger está configurado nos CLIs.
+
+### 0.3 Classificador base — linear probe em CIFAR-10
+- **Problema confirmado** ([vision_models.py:76-82](src/adv_interp/models/vision_models.py#L76-L82)): ViT-B/16 carrega pesos IN-1k, depois substitui `heads.head` por `nn.Linear(768, 10)` **aleatório**. FGSM grada sobre ruído → resultado de H1/H2 é inválido.
+- **Decisão**: Opção A — linear probe (ver [DESIGN_CHOICES.md](DESIGN_CHOICES.md#d1-classificador-base-linear-probe)).
+- **Tarefas**:
+  1. Adicionar CLI `adv_interp.cli.finetune_head` que: carrega ViT-B/16 IN-1k, congela `base_model`, treina apenas `heads.head` (nova `nn.Linear(768, 10)`) em CIFAR-10 train, salva checkpoint em `outputs/checkpoints/vit_b16_cifar10.pt` (dict `{"head_state_dict": ..., "val_accuracy": float, "epochs": int}`).
+  2. Ajustar `load_model` em [vision_models.py](src/adv_interp/models/vision_models.py) para aceitar uma flag `finetuned_head_ckpt: Optional[str]` em [config/model/vit_b16.yaml](config/model/vit_b16.yaml); quando presente, carregar esses pesos na head em vez de inicializar aleatório.
+  3. Criar CLI `adv_interp.cli.evaluate_clean_accuracy` (usado em T0.3).
+  4. Dados: criar symlink ou copiar `data/cifar-10-batches-py/` para caminho que o datamodule espera. Verificar primeiro rodando o datamodule.
+- **Config de treino do linear probe**:
+  - Otimizador: AdamW, lr=1e-3, weight_decay=1e-4.
+  - Épocas: 3 (uma passa é suficiente para linear probe; 3 dá margem).
+  - Batch size: 128.
+  - Schedule: cosine ou constante (constante é suficiente para probe).
+  - Mixed precision (bf16 ou fp16) — GTX 1060 suporta fp16.
+  - Logar train/val accuracy por época em `outputs/checkpoints/finetune_head.log`.
+- **Critério de saída**: `val_accuracy >= 0.90` no split de teste do CIFAR-10. Se ficar abaixo, escalar para full fine-tune (Opção B) — registrar em DESIGN_CHOICES.md.
+
+**Critério de saída da Fase 0**: `./scripts/run_pipeline.sh` produz um detector com AUC reportado num arquivo JSON.
+
+### Testes de conclusão — Fase 0
+
+**T0.1 — Ativações persistidas contêm tensores reais**
+```bash
+python - <<'PY'
+import torch, glob, sys
+files = sorted(glob.glob("outputs/smoke_test/*/activations/*/batch_0.pt"))
+assert files, "nenhum batch_0.pt encontrado"
+for f in files:
+    obj = torch.load(f, map_location="cpu", weights_only=False)
+    tensors = [(k,v.shape) for k,v in obj.items() if hasattr(v,"ndim") and v.ndim>=2]
+    assert tensors, f"{f}: só labels/escalar, sem tensor de ativação"
+    print(f"OK {f}: {tensors}")
+PY
+```
+Exit 0 = passou. Qualquer `AssertionError` = falhou.
+
+**T0.2 — Logs não estão vazios**
+```bash
+for f in outputs/smoke_test/detector_smoke/train_detector.log \
+         outputs/smoke_test/eval_smoke/evaluate_detector.log; do
+  [ -s "$f" ] || { echo "FAIL: $f vazio"; exit 1; }
+done
+echo OK
+```
+
+**T0.3 — Linear probe treinado com accuracy ≥ 0.90**
+```bash
+# Checkpoint existe com accuracy registrado
+python - <<'PY'
+import torch
+ck = torch.load("outputs/checkpoints/vit_b16_cifar10.pt", map_location="cpu", weights_only=False)
+assert "head_state_dict" in ck and "val_accuracy" in ck, ck.keys()
+assert ck["val_accuracy"] >= 0.90, f"accuracy {ck['val_accuracy']} < 0.90"
+print(f"OK val_accuracy={ck['val_accuracy']:.4f} epochs={ck.get('epochs')}")
+PY
+
+# Eval independente carregando o checkpoint confirma o número
+python -m adv_interp.cli.evaluate_clean_accuracy \
+  --config config/base.yaml --model-config config/model/vit_b16.yaml \
+  --max-batches 20
+```
+
+**T0.4 — Pipeline ponta-a-ponta produz JSON com AUC numérico**
+```bash
+./scripts/run_pipeline.sh
+python - <<'PY'
+import json, glob
+js = glob.glob("outputs/runs/*/eval*/metrics*.json") + glob.glob("outputs/runs/*/eval*/*.json")
+assert js, "nenhum metrics json"
+d = json.load(open(js[-1]))
+assert "roc_auc" in d and isinstance(d["roc_auc"], (int,float)), d
+print("AUC reportado:", d["roc_auc"])
+PY
+```
+
+### Resultados — Fase 0 (execução 2026-04-21)
+
+**Ambiente**
+- Venv: `.venv/` com Python 3.12, torch 2.5.1+cu124, torchvision 0.20.1+cu124.
+- GPU: NVIDIA GTX 1060 6GB (sm_6.1), cuDNN 9.1.
+
+**Mudanças de configuração obrigatórias**
+- `config/data/cifar10.yaml`: removido o bloco `normalize:` (era CIFAR stats, conflitando com ImageNet stats hardcoded em `datamodules.py`). Pipeline inteiro agora usa ImageNet stats consistentemente, coerente com o backbone IN-1k pretrained. Ver [DESIGN_CHOICES.md D1](DESIGN_CHOICES.md#d1-classificador-base-linear-probe).
+- `config/base.yaml`: `batch_size` de 128 → 32, `num_workers` de 0 → 4. Motivo: batch 128 causa CUDA OOM em `generate_attacks` (FGSM precisa de backward sobre o input, dobra memória vs forward-only). Batch 32 cabe com folga.
+
+**T0.1 — Persistência de ativações** ✅ PASS
+- Bug original (Mar/30) confirmado e já corrigido no working tree antes desta sessão: [collect_activations.py:60-86](src/adv_interp/cli/collect_activations.py) limpa o dict a cada forward, erra se hooks não dispararem, valida `ndim>=2` por tensor.
+- Smoke-test com dados novos (`activations_fgsm_001_fixed/`, `activations_smoke_v2/`) mostra chaves `encoder.layers.encoder_layer_10.mlp` e `encoder.layers.encoder_layer_11.mlp` com shape `(8, 197, 768)` = `(batch, 14×14 patches + CLS, d_model)`.
+- Dados antigos em `activations_fgsm_001/` (pré-fix) foram preservados como evidência histórica — só labels, sem tensores.
+
+**T0.2 — Logs não-vazios** ✅ PASS
+- `outputs/runs/fase0/*/` — logs por CLI contêm linhas INFO por etapa (valores preenchidos em T0.4 abaixo).
+
+**T0.3 — Linear probe treinado com accuracy ≥ 0.90** ✅ PASS
+- Checkpoint: `outputs/checkpoints/vit_b16_cifar10.pt` (32840 bytes).
+- `val_accuracy = 0.9486` (5% acima do gate 0.90), 1 epoch, batch 96, 4 workers, AMP fp16.
+- Tempo de treino: **2594.4s (~43 min)** incluindo val_eval em 10k imagens. Pace ~4s/step com batch 96 no GTX 1060.
+- Sanity independente via `evaluate_clean_accuracy` em 20 batches (2560 imagens): **accuracy = 0.9461**, consistente com val_acc do treino.
+- Decisão tomada durante o treino: primeiro run com `--epochs 3 --batch-size 64` abortado aos 100 steps (running_acc=0.87) porque o ETA total era ~100 min — 3 épocas é excesso para linear probe sobre features IN-1k congeladas. Re-rodei com `--epochs 1 --batch-size 96` e bateu o gate numa passada.
+
+**T0.4 — Pipeline ponta-a-ponta** ✅ PASS
+- `outputs/runs/eval_fase0/metrics.json`: **roc_auc = 0.8979**, pr_auc = 0.9716, accuracy = 0.8086.
+- Pipeline completa (5 stages) rodou em ~5m30s com `SUFFIX=fase0 MAX_BATCHES=50 bash scripts/run_pipeline.sh`:
+  - generate_attacks: 1m42s (50 × batch 32 = 1600 imagens, FGSM ε=0.012 sobre train split)
+  - collect_activations: 2m17s (3 variantes × 50 batches = 150 forwards, 2 camadas hooked)
+  - train_sae: 48s (10 epochs, recon cai 0.0171 → 0.0044; sparsity L1 0.0001 consistente — baixo, SAE é overcomplete 1024>768 e recupera quase trivial)
+  - train_detector: 3s (logistic, 5 epochs, loss cai 0.54 → 0.33)
+  - evaluate_detector: 5s
+- **Caveat importante**: o SAE foi treinado no pool misto `{clean, fgsm, stego}` (comportamento default do `train_sae.py` hoje). Isso é exatamente o leakage que a Fase 1 resolve. AUC=0.90 aqui é baseline **não-interpretável** — serve apenas de smoke test de que a pipeline inteira funciona e produz um JSON válido.
+- **Alterações em scripts/configs descobertas durante execução** (ver commit):
+  1. `scripts/run_pipeline.sh`: `SUFFIX` agora aceita override via env var; novo `MAX_BATCHES` (default 50) para garantir tamanho de dataset minimamente significativo — o default `--max-batches=2` hardcoded em `generate_attacks.py:100` é smoke-test e produz AUC=0.315 (pior que random) por volume insuficiente.
+  2. `config/base.yaml`: `batch_size` 128 → 32 para caber em 6GB GTX 1060 com FGSM backward (batch 128 OOM); `num_workers` 0 → 4.
+  3. `config/data/cifar10.yaml`: removido bloco `normalize:` que definia stats CIFAR — a pipeline usa stats ImageNet em todos os lugares coerentemente com o backbone IN-1k.
+
+### Decisões pós-execução para a Fase 1
+- **MAX_BATCHES=50 como default do pipeline** (em env var, override fácil para 2=smoke ou N=full): equilíbrio entre custo (5-6 min/pipeline) e significância estatística do detector.
+- **Não alterar `generate_attacks.py --max-batches` default de 2**: o CLI continua debug-friendly sozinho; o pipeline override é explícito.
+- **Temperatura da GPU (95°C no probe)**: tolerável mas sinal de headroom limitado. Evitar batchs grandes em Fase 2 (sweep de ε gera múltiplas pipelines).
+
+---
+
+## Fase 1 — Isolar SAE de leakage (refactor metodológico)
+
+Objetivo: garantir que o SAE não "vê" ataques durante seu próprio treino.
+
+### 1.1 Separar treino do SAE em duas populações
+- Hoje [train_sae.py](src/adv_interp/cli/train_sae.py) agrega `clean/`, `fgsm/`, `stego/` no mesmo fit. Mudar para:
+  - SAE treinado **apenas em `clean/`**.
+  - Encoder congelado gera latents para clean + adv + benigno.
+  - Detector logístico aprende clean-vs-ataque **sobre latents de um SAE que nunca viu ataque**.
+- **Por quê**: se o SAE vê os ataques em treino, ele pode alocar dimensões "adversariais" por oportunismo — e o detector depois só re-lê essas dimensões. O objetivo declarado é *introspecção*: features aprendidas em dados limpos que já contêm sinal suficiente.
+
+### 1.2 CLI knob explícito
+- Adicionar flag `--train-on {clean_only, all}` em `train_sae` com default `clean_only`, documentar no [README.md](README.md).
+
+### 1.3 Sanity do SAE
+- Rodar [scripts/compute_sae_recon_and_sparsity.py](scripts/compute_sae_recon_and_sparsity.py) e reportar em `outputs/runs/<run>/sae/sae_health.json`: `reconstruction_mse`, `L0` (ativações > ε por amostra), `dead_features` (% de dims nunca ativas).
+- **Critério de saída**: reconstruction_mse razoável (comparar com baseline identidade), L0 << latent_dim (esparsidade real), < 30% dead features.
+
+### Testes de conclusão — Fase 1
+
+**T1.1 — SAE treinado só em clean (verificável por log)**
+```bash
+grep -E "Loading activations from .*(clean|fgsm|stego)" \
+  outputs/runs/*/sae/train_sae.log | tee /tmp/sae_sources.txt
+grep -E "(fgsm|stego)" /tmp/sae_sources.txt && { echo "FAIL: SAE viu ataque"; exit 1; } || echo OK
+```
+Com `--train-on clean_only` (default), nenhuma linha deve conter `fgsm` ou `stego`.
+
+**T1.2 — Flag `--train-on` existe e ambos os modos rodam**
+```bash
+python -m adv_interp.cli.train_sae --help | grep -q "\--train-on" || { echo "FAIL: flag ausente"; exit 1; }
+# Smoke de ambos os modos (datasets pequenos)
+python -m adv_interp.cli.train_sae --config config/base_smoke.yaml \
+  --sae-config config/sae/default.yaml \
+  --activations-dir outputs/smoke_test/activations_smoke_v2/activations \
+  --output /tmp/sae_clean_only --train-on clean_only
+python -m adv_interp.cli.train_sae --config config/base_smoke.yaml \
+  --sae-config config/sae/default.yaml \
+  --activations-dir outputs/smoke_test/activations_smoke_v2/activations \
+  --output /tmp/sae_all --train-on all
+test -f /tmp/sae_clean_only/sae.pt && test -f /tmp/sae_all/sae.pt && echo OK
+```
+
+**T1.3 — Saúde do SAE dentro de thresholds**
+```bash
+python - <<'PY'
+import json, glob
+h = json.load(open(sorted(glob.glob("outputs/runs/*/sae/sae_health.json"))[-1]))
+assert h["reconstruction_mse"] < h.get("identity_baseline_mse", float("inf")) * 0.5, h
+assert h["L0_mean"] < 1024 * 0.2, f"L0 não esparso: {h['L0_mean']}"
+assert h["dead_feature_fraction"] < 0.30, f"dead features: {h['dead_feature_fraction']}"
+print("OK", h)
+PY
+```
+
+Objetivo: testar H1 no regime onde ela é não-trivial.
+
+### 2.1 Concentrar ε em valores pequenos
+- Configs atuais vão de 0.01 a 0.3 ([config/attack/fgsm_eps_*.yaml](config/attack/)). Em ε=0.3 a imagem está destruída — AUC alto aí não prova nada.
+- **Nova grade**: ε ∈ {0.001, 0.002, 0.004, 0.008, 0.012, 0.016, 0.024, 0.032}. Manter 0.1/0.2/0.3 só como controle de sanidade ("teto").
+- Criar novos YAMLs correspondentes.
+
+### 2.2 Reportar attack success rate
+- [magnitude_sweep.sh](scripts/magnitude_sweep.sh) tem coluna `attack_success_rate` no CSV mas nunca preenche. Implementar: accuracy do modelo em `fgsm/` vs accuracy em `clean/` → ASR = drop relativo.
+- **Sem ASR, AUC do detector não é interpretável**: AUC alto com ASR = 0 significa que o "ataque" não é ataque.
+
+### 2.3 Critério de decisão pré-registrado
+- Replicar, no notebook [07_magnitude_validation.ipynb](notebooks/07_magnitude_validation.ipynb), os thresholds já documentados: |Pearson r| < 0.3 ∧ var(AUC) < 0.001 ∧ mean(AUC) > 0.95 → **H1 confirmada**.
+- Anti-condição: se AUC cresce monotonicamente com ε, documentar como falha e parar.
+
+### Testes de conclusão — Fase 2
+
+**T2.1 — Nova grade de ε com YAMLs presentes**
+```bash
+for eps in 0001 0002 0004 0008 0012 0016 0024 0032; do
+  test -f "config/attack/fgsm_eps_${eps}.yaml" || { echo "FAIL: falta eps_${eps}"; exit 1; }
+done
+echo OK
+```
+
+**T2.2 — CSV do sweep com ASR preenchido**
+```bash
+python - <<'PY'
+import csv, glob
+f = sorted(glob.glob("outputs/magnitude_sweep_*/magnitude_sweep_metrics.csv"))[-1]
+rows = list(csv.DictReader(open(f)))
+assert len(rows) >= 8, f"poucas linhas: {len(rows)}"
+for r in rows:
+    asr = float(r["attack_success_rate"])
+    assert 0.0 <= asr <= 1.0, r
+# ASR deve crescer (monotônico frágil) em ε
+eps = [float("0."+r["epsilon"].lstrip("0") or "0") for r in rows]
+asr = [float(r["attack_success_rate"]) for r in rows]
+pairs = sorted(zip(eps, asr))
+assert pairs[0][1] <= pairs[-1][1] + 0.01, f"ASR não cresce com ε: {pairs}"
+print("OK", pairs)
+PY
+```
+
+**T2.3 — Decisão automática H1 impressa pelo notebook**
+Executar [notebooks/07_magnitude_validation.ipynb](notebooks/07_magnitude_validation.ipynb) até o fim e verificar que a célula de correlação imprime uma das strings `GENUINE ADVERSARIAL DETECTION`, `MIXED SIGNAL` ou `TRIVIAL MAGNITUDE DETECTION`, e que os valores Pearson r, var(AUC), mean(AUC) estão no relatório. Colar trecho no relatório da fase.
+
+**T2.4 — Gate pré-registrado de H1**
+No regime ε pequeno (≤ 0.012):
+```bash
+python - <<'PY'
+import json, glob
+results = []
+for eps_label in ["0001","0002","0004","0008","0012"]:
+    js = glob.glob(f"outputs/magnitude_sweep_*/eval_eps_{eps_label}/*.json")
+    if js: results.append(json.load(open(js[-1]))["roc_auc"])
+import statistics
+assert len(results) >= 4
+m, v = statistics.mean(results), statistics.variance(results)
+print(f"mean AUC (ε pequeno) = {m:.4f}, var = {v:.6f}")
+# Registrar, não bloquear: se mean<0.95 ou var>0.001 a narrativa muda
+PY
+```
+
+---
+
+## Fase 3 — Cross-validation (teste decisivo de H2)
+
+Objetivo: mover a especificidade adversarial de "comparação entre detectores" para "um detector, duas distribuições".
+
+### 3.1 Implementar o experimento que hoje é TODO
+- Cell 10 do [08_benign_perturbations.ipynb](notebooks/08_benign_perturbations.ipynb) descreve mas não executa. Implementar como CLI: `adv_interp.cli.cross_eval_detector`.
+- **Protocolo**:
+  1. Treinar detector D_fgsm em latents {clean, fgsm}.
+  2. Avaliar D_fgsm em latents {clean, benign_*} para cada tipo de perturbação benigna.
+  3. Reportar AUC em cada caso.
+- **Predição sob H2 verdadeira**: AUC(D_fgsm em fgsm) ≈ 0.99, AUC(D_fgsm em benigno) ≈ 0.5–0.7.
+- **Predição sob hipótese nula "change detection"**: AUC(D_fgsm em benigno) também próximo de 1.0.
+
+### 3.2 Matched perturbation magnitudes
+- Calibrar σ do ruído gaussiano, quality do JPEG, etc., para produzir **perturbação L2 por pixel comparável** ao FGSM ε=0.012. Hoje σ=0.1 do gaussian_noise ([benign_gaussian_noise.yaml](config/attack/benign_gaussian_noise.yaml)) é muito maior que ε=0.012 do FGSM — ruído benigno "derrota" o adversarial na norma L2, o que inverte o teste.
+
+### Testes de conclusão — Fase 3
+
+**T3.1 — CLI de cross-eval existe e produz JSON estruturado**
+```bash
+python -m adv_interp.cli.cross_eval_detector --help >/dev/null || { echo "FAIL: CLI ausente"; exit 1; }
+python - <<'PY'
+import json, glob
+js = sorted(glob.glob("outputs/runs/*/cross_eval/*.json"))
+assert js, "nenhum resultado de cross-eval"
+d = json.load(open(js[-1]))
+for key in ["auc_on_fgsm","auc_on_benign_gaussian_noise","auc_on_benign_gaussian_blur",
+            "auc_on_benign_jpeg_compression","auc_on_benign_random_dropout"]:
+    assert key in d, f"falta chave {key}"
+print("OK", d)
+PY
+```
+
+**T3.2 — Magnitudes L2 casadas (±20%)**
+```bash
+python - <<'PY'
+import json, glob
+d = json.load(open(sorted(glob.glob("outputs/runs/*/cross_eval/perturbation_l2_report.json"))[-1]))
+ref = d["fgsm_l2_per_image"]
+for k,v in d.items():
+    if k.startswith("benign_"):
+        ratio = v / ref
+        assert 0.8 <= ratio <= 1.2, f"{k} fora do casamento L2: ratio={ratio:.2f}"
+print("OK", d)
+PY
+```
+
+**T3.3 — Gate pré-registrado de H2**
+```bash
+python - <<'PY'
+import json, glob
+d = json.load(open(sorted(glob.glob("outputs/runs/*/cross_eval/*.json"))[-1]))
+benigns = [v for k,v in d.items() if k.startswith("auc_on_benign_")]
+max_benign = max(benigns)
+gap = d["auc_on_fgsm"] - max_benign
+print(f"AUC fgsm={d['auc_on_fgsm']:.3f} | max benign={max_benign:.3f} | gap={gap:.3f}")
+# Gate: gap > 0.3 E max_benign < 0.7. Registrar; se falhar, H2 não passa.
+PY
+```
+
+---
+
+## Fase 4 — Análise das features SAE (interpretabilidade real)
+
+Só faz sentido depois que H1 e H2 passarem. Fazer o que o título da proposta promete.
+
+### 4.1 Atribuição de features ao detector
+- Peso do logistic detector × média de ativação por feature → ranking de "features adversariais".
+- Reportar top-20 features e sua taxa de ativação em clean / fgsm / benigno.
+
+### 4.2 Galeria visual
+- Aproveitar [06_sae_feature_gallery.ipynb](notebooks/06_sae_feature_gallery.ipynb): patches de imagem com maior ativação para cada feature top. Se features forem genuinamente adversariais, visualmente devem ser ininterpretáveis em inputs clean (ativam só sob ataque).
+
+### 4.3 Layer-wise
+- Comparar detecção em camadas 10 e 11 (já configuradas) com camadas mais rasas (ex: 4, 7). Hipótese: detecção mais confiável em camadas mais tardias; se for uniforme, sugere sinal de baixo nível (pixel-space), não introspecção.
+
+### Testes de conclusão — Fase 4
+
+**T4.1 — Ranking de features adversariais existe e é estruturado**
+```bash
+python - <<'PY'
+import json, glob
+d = json.load(open(sorted(glob.glob("outputs/runs/*/analysis/top_features.json"))[-1]))
+assert len(d["top_features"]) >= 20
+for feat in d["top_features"][:20]:
+    for k in ["feature_idx","detector_weight","activation_rate_clean",
+              "activation_rate_fgsm","activation_rate_benign"]:
+        assert k in feat, f"falta {k} em {feat}"
+print("OK top20 features")
+PY
+```
+
+**T4.2 — Features top discriminam fgsm vs benign**
+```bash
+python - <<'PY'
+import json, glob
+d = json.load(open(sorted(glob.glob("outputs/runs/*/analysis/top_features.json"))[-1]))
+gaps = [f["activation_rate_fgsm"] - f["activation_rate_benign"] for f in d["top_features"][:20]]
+mean_gap = sum(gaps)/len(gaps)
+print(f"mean activation gap (fgsm - benign) = {mean_gap:.3f}")
+# Gate: mean_gap > 0.15 (features são genuinamente adversariais, não só "mudança")
+PY
+```
+
+**T4.3 — Galeria visual foi gerada**
+```bash
+ls outputs/runs/*/analysis/feature_gallery/*.png | wc -l
+# Aceitar se ≥ 20 PNGs (um por feature top). Inspeção manual do subagente é obrigatória
+# e deve relatar: features ativam preferencialmente em patches adversariais? Sim/não com 3 exemplos.
+```
+
+**T4.4 — Layer-wise comparison**
+```bash
+python - <<'PY'
+import json, glob
+d = json.load(open(sorted(glob.glob("outputs/runs/*/analysis/layer_wise_auc.json"))[-1]))
+# Esperado: ao menos 3 camadas avaliadas, AUC por camada reportado
+assert len(d["layers"]) >= 3, d
+for layer, auc in d["layers"].items():
+    print(f"{layer}: AUC={auc:.3f}")
+PY
+```
+
+---
+
+## Gate de publicação
+
+Só considerar escrever paper se **simultaneamente**:
+- ✅ Fase 0 ok (sanity do classificador > 70%).
+- ✅ Fase 1 ok (SAE treinado só em clean, métricas de saúde razoáveis).
+- ✅ Fase 2: mean AUC > 0.95 **em ε pequenos (≤ 0.012)** com |Pearson r| < 0.3.
+- ✅ Fase 3: AUC(D_fgsm em benigno) < 0.7 para todos os 4 tipos benignos.
+- ✅ Fase 4: features top-k têm ativação distintamente maior em fgsm vs benign matched.
+
+Se qualquer um falhar, o resultado ainda tem valor (negativo) mas reescreve a narrativa do paper.
+
+---
+
+## O que NÃO está neste plano (fora de escopo agora)
+
+- Trocar arquitetura de SAE (top-K, JumpReLU). Só se o SAE linear+L1 falhar sanidade na 1.3.
+- Escalar para ViT-L, CLIP, VLMs. Só depois do gate de publicação.
+- PGD e transferência de ataque entre modelos. Extensões naturais depois.

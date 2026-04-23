@@ -6,8 +6,10 @@ output_root: outputs/runs
 dataset:
   name: cifar10
   data_dir: data/cifar10
-  batch_size: 128
-  num_workers: 0
+  # batch_size=32 fits a GTX 1060 6GB for FGSM backward on ViT-B/16 (224px).
+  # With 128 we OOM during generate_attacks. Downstream CLIs honor the same value.
+  batch_size: 32
+  num_workers: 4
   image_size: 224
 
 model:
@@ -15,8 +17,8 @@ model:
   pretrained: true
   num_classes: 10
   target_layers:
-    - encoder.layers.10.mlp
-    - encoder.layers.11.mlp
+    - encoder.layers.encoder_layer_10.mlp
+    - encoder.layers.encoder_layer_11.mlp
 
 attack:
   name: fgsm

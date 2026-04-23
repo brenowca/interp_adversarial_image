@@ -103,6 +103,11 @@ def main() -> None:
     else:
         metrics = compute_basic_metrics(logits, labels)
     torch.save(metrics, run_dir / "eval_metrics.pt")
+    # Always persist metrics as JSON too (consumed by pipeline tests and notebooks).
+    import json
+    metrics_serializable = {k: (float(v) if v is not None else None) for k, v in metrics.items()}
+    with (run_dir / "metrics.json").open("w", encoding="utf-8") as f:
+        json.dump(metrics_serializable, f, indent=2)
     try:
         import yaml
         with (run_dir / "eval_metrics.yaml").open("w", encoding="utf-8") as f:

@@ -4,6 +4,6 @@ num_classes: 10
 batch_size: 128
 num_workers: 4
 image_size: 224
-normalize:
-  mean: [0.4914, 0.4822, 0.4465]
-  std: [0.2470, 0.2435, 0.2616]
+# Normalization is intentionally NOT set here. The ViT-B/16 backbone is IN-1k
+# pretrained, so the pipeline (datamodules.py, finetune_head.py fallback) uses
+# ImageNet stats throughout. See DESIGN_CHOICES.md D1 / D7.

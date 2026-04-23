@@ -1,0 +1,15 @@
+# Smoke test config - minimal settings for CPU testing
+dataset:
+  name: cifar10
+  split: test
+  num_samples: 50  # tiny dataset for smoke test
+  batch_size: 8
+  num_workers: 0
+
+training:
+  epochs: 2  # minimal training
+  learning_rate: 0.001
+  device: cpu
+
+output:
+  base_dir: outputs/smoke_test

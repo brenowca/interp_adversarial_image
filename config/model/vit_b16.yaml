@@ -5,3 +5,6 @@ target_layers:
   - encoder.layers.encoder_layer_10.mlp
   - encoder.layers.encoder_layer_11.mlp
 image_size: 224
+# Phase 0.3: load CIFAR-10 linear-probe head instead of random init.
+# See DESIGN_CHOICES.md §D1. Produced by `adv_interp.cli.finetune_head`.
+finetuned_head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt

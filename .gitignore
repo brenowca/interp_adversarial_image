@@ -19,3 +19,7 @@ outputs/**
 !outputs/figures/.gitkeep
 *.png
 *.pdf
+
+# Raw CIFAR-10 dataset (170 MB tarball + extracted batches); re-downloadable via torchvision.
+# Leading slash = anchor at repo root (don't ignore config/data/).
+/data/
