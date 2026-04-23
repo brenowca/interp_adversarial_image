@@ -74,7 +74,19 @@ IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225])[:, None, None]
 
 def _unnormalize(x: torch.Tensor) -> torch.Tensor:
     """Map normalized tensor back to [0, 1] for visualization/stego overlays."""
-    return torch.clamp(x * IMAGENET_STD + IMAGENET_MEAN, 0.0, 1.0)
+    mean = IMAGENET_MEAN.to(x.device, dtype=x.dtype)
+    std = IMAGENET_STD.to(x.device, dtype=x.dtype)
+    return torch.clamp(x * std + mean, 0.0, 1.0)
+
+
+def _renormalize(x01: torch.Tensor) -> torch.Tensor:
+    """Inverse of _unnormalize. Images in [0,1] → ImageNet-normalized space, so
+    that downstream `collect_activations` can feed them to a model that expects
+    normalized inputs. Benign perturbations and stego overlays operate in [0,1];
+    the result must be renormalized before being saved as an "attack batch"."""
+    mean = IMAGENET_MEAN.to(x01.device, dtype=x01.dtype)
+    std = IMAGENET_STD.to(x01.device, dtype=x01.dtype)
+    return (x01 - mean) / std
 
 
 def main() -> None:
@@ -137,6 +149,13 @@ def main() -> None:
 
         for attack_name, attacker in attackers:
             adv_images = attacker(model, images, labels)
+            # Benign perturbations in _build_attackers take [0,1] images and return
+            # [0,1] outputs (noise/blur/JPEG/dropout all make sense in pixel space).
+            # We renormalize before saving so downstream stages see the same
+            # ImageNet-normalized space the model was trained on. FGSM/PGD already
+            # return normalized outputs (see src/adv_interp/attacks/fgsm.py).
+            if attack_name.startswith("benign"):
+                adv_images = _renormalize(adv_images)
             _save_tensor_batch(
                 adv_images.cpu(),
                 labels_cpu,
@@ -147,8 +166,10 @@ def main() -> None:
         # Ensure stego config is dict-like for embed_hidden_text compatibility.
         if not isinstance(stego_cfg, dict) and hasattr(stego_cfg, "__dict__"):
             stego_cfg = vars(stego_cfg)
-        # Unnormalize to [0, 1] before applying stego text so colors are not distorted.
+        # Unnormalize to [0, 1] before applying stego text so colors are not distorted,
+        # then renormalize so saved tensors live in the same space as clean/fgsm.
         stego_images = embed_hidden_text(_unnormalize(images_cpu), stego_cfg)
+        stego_images = _renormalize(stego_images)
         _save_tensor_batch(
             stego_images,
             labels_cpu,

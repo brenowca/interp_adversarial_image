@@ -1,4 +1,6 @@
+# Calibrated for L2≈20.5/image in normalized space (matches FGSM ε=0.012).
+# p=0.0005 → ~75 of 150k pixels zeroed per image; visually imperceptible.
 name: benign
 perturbation_type: random_dropout
 perturbation_cfg:
-  p: 0.1
+  p: 0.0005

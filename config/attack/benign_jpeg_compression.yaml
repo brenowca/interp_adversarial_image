@@ -1,4 +1,5 @@
+# Calibrated for L2≈20.9/image in normalized space (matches FGSM ε=0.012).
 name: benign
 perturbation_type: jpeg_compression
 perturbation_cfg:
-  quality: 50
+  quality: 30

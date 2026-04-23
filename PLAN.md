@@ -481,6 +481,65 @@ print(f"AUC fgsm={d['auc_on_fgsm']:.3f} | max benign={max_benign:.3f} | gap={gap
 PY
 ```
 
+### Resultados — Fase 3 (execução 2026-04-23)
+
+**Setup**
+- Detector FGSM de referência: `outputs/runs/detector_fase1_v2/detector.pt` (treinado em Fase 1 v2 post-fix, AUC 0.7993 em FGSM ε=0.012).
+- SAE de referência: `outputs/runs/sae_fase1_v2/sae/sae.pt` (clean-only, L0 ~140).
+- 4 benignos com params calibrados para L2 ±20% do FGSM target (20.5):
+  - gaussian_noise σ=0.01 → L2 = 17.08
+  - gaussian_blur k=11 σ=3.0 → L2 = 20.49
+  - jpeg_compression q=30 → L2 = 20.90
+  - random_dropout p=0.0005 → L2 = 19.97
+- Todos os 4 dentro de [16.4, 24.6]. Calibração bem-sucedida.
+
+**Novos artefatos**
+- `src/adv_interp/cli/encode_latents.py`: encoda ativações através de um SAE já treinado (state_dict loaded; sem retreinar). Essencial para cross-eval reusar o SAE da Fase 1 em ativações benignas.
+- `src/adv_interp/cli/generate_attacks.py`: adiciona `_renormalize` simétrico ao `_unnormalize`. Benignos e stego agora são salvos em espaço normalizado, igual a FGSM. Sem essa correção benignos chegariam no collect_activations em [0,1] (mesmo problema do bug do FGSM).
+- `scripts/cross_validation.sh`: orquestrador — por benigno, roda generate_attacks, **deleta stego** (que generate_attacks emite sempre), collect, encode com SAE existente, evaluate com detector existente, computa L2. Agrega em `cross_eval_report.json`.
+- `config/attack/benign_{gaussian_noise,gaussian_blur,jpeg_compression,random_dropout}.yaml`: reescritos com params calibrados.
+
+**T3.1 — CLI cross-eval produz JSON estruturado** ✅ PASS
+- `outputs/cross_validation_20260423_201111/cross_eval_report.json` tem todas as 5 chaves esperadas (auc_on_fgsm, auc_on_benign_*).
+
+**T3.2 — Magnitudes L2 casadas ±20%** ✅ PASS
+- Target FGSM = 20.51. Ratios: noise 0.83, blur 1.00, jpeg 1.02, dropout 0.97. Todos em [0.8, 1.2].
+
+**T3.3 — Gate pré-registrado de H2** ❌ FAIL
+
+| Métrica | Valor | Gate | Status |
+|---|---|---|---|
+| auc_on_fgsm | **0.7993** | — | ref |
+| auc_on_benign_gaussian_noise | 0.6233 | — | |
+| auc_on_benign_gaussian_blur | **0.6829** | — | max |
+| auc_on_benign_jpeg_compression | 0.6559 | — | |
+| auc_on_benign_random_dropout | 0.6788 | — | |
+| gap (fgsm − max_benign) | **0.1164** | > 0.3 | ❌ FAIL |
+| max_benign | 0.6829 | < 0.7 | ✅ PASS (por pouco) |
+| **H2_pass** | **False** | (AND) | ❌ |
+
+**Interpretação (honesta, não-ambígua)**
+
+O detector treinado em `(clean, fgsm)` **não é adversarial-específico** pelo gate pré-registrado. Entretanto, há sinal diferencial: a AUC no FGSM (0.80) é claramente maior que nos benignos (média ~0.66), um gap de ~0.14. Três leituras possíveis:
+
+1. **Interpretação nula "change detector"**: se o detector só respondesse a qualquer perturbação (independente de natureza), todos os benignos L2-casados dariam AUC ~0.80 também. Não é o caso — benignos ficam em 0.62–0.68, notavelmente abaixo. **Essa interpretação é parcialmente refutada.**
+2. **Interpretação forte "adversarial detector"**: se o detector respondesse APENAS a adversarialidade, benignos L2-casados dariam AUC ~0.50 (random). Não é o caso — benignos ficam em 0.62–0.68, claramente acima de random. **Essa interpretação é refutada.**
+3. **Interpretação intermediária — a mais consistente com os dados**: o detector responde a uma **mistura** de (a) magnitude/OOD da perturbação e (b) estrutura específica da perturbação gradiente-guiada do FGSM. A parte (a) é o que faz ele subir até 0.66 nos benignos. A parte (b) é o que faz ele subir adicionalmente até 0.80 no FGSM. Os 0.12 pp de diferença são pequenos mas reais.
+
+**Contexto com H1** (Fase 2 v2):
+- H1 falsificada: AUC cresce claramente com ε (r=+0.92). O detector é parcialmente magnitude-dependente.
+- H2 falsificada (strict gate): detector responde a benignos acima do random. Mas há gap de 0.12 pp entre FGSM e benigno.
+- **Juntos**: o "sinal adversarial" capturado é real mas pequeno. A maior parte da detectabilidade vem de "perturbação-qualquer-que-seja-desde-que-tenha-L2-X". Exatamente o tipo de falha que Xu et al. (Feature Squeezing) e Carlini & Wagner antecipavam como padrão em detectores baseados em ativação.
+
+**Decisões preservadas (DESIGN_CHOICES D6 — pré-registro)**
+- Não relaxar o gate pós-facto. H2 falha pelo gate declarado, **e pronto**. O relatório fica como resultado honesto.
+- Continuaremos para Fase 4 (análise interpretável das features do detector) apenas se houver apetite para documentar um resultado negativo forte. O gate de publicação da seção final diz "só publicar se H1 E H2 passarem" — agora com ambas falhas, o projeto pivota para "paper negativo + lições metodológicas" ou "explorar variantes (SAE TopK, outras camadas, multi-seed) antes de declarar game over".
+
+**Caveats**
+- n=1 seed. Com 50 batches / 32 samples = 1600 amostras por variante, o erro padrão da AUC é da ordem de ~0.015-0.02. A diferença gap=0.12 é **estatisticamente significativa** (muito além de 2σ) mas não próxima do threshold pré-registrado 0.3.
+- Detector é regressão logística simples. Uma MLP ou detector não-linear poderia aumentar o gap — mas é também mais susceptível a overfit em 1600 amostras.
+- O SAE é treinado uma vez em clean-only (Fase 1 v2). Um SAE maior / TopK / treinado em mais dados poderia expor features mais adversarial-específicas.
+
 ---
 
 ## Fase 4 — Análise das features SAE (interpretabilidade real)

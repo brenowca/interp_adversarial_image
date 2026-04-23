@@ -1,4 +1,5 @@
+# Calibrated for L2≈20.5/image in normalized space (matches FGSM ε=0.012). See Fase 3 / PLAN.md.
 name: benign
 perturbation_type: gaussian_noise
 perturbation_cfg:
-  sigma: 0.1
+  sigma: 0.01

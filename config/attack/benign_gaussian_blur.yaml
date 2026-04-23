@@ -1,5 +1,6 @@
+# Calibrated for L2≈20.8/image in normalized space (matches FGSM ε=0.012).
 name: benign
 perturbation_type: gaussian_blur
 perturbation_cfg:
-  kernel_size: 5
-  sigma: 1.0
+  kernel_size: 11
+  sigma: 3.0
