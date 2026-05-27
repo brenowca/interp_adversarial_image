@@ -1,0 +1,169 @@
+# Research Log
+
+Registro cronológico de avanços, achados e interpretações. Separado de `PLAN.md` (prescritivo, evolui por fase) e de `DESIGN_CHOICES.md` (decisões pontuais com rationale). Este log existe para preservar a **narrativa** do projeto: o que aprendemos, quando, e o que mudou de leitura.
+
+Convenção: entradas em ordem cronológica inversa (mais recente no topo). Datas em ISO. Cada entrada é auto-contida — o leitor não precisa rolar até o final pra entender o contexto.
+
+---
+
+## 2026-04-24 — Fechamento interpretativo das Fases 0–3
+
+### Estado consolidado
+
+Pipeline limpo e 4 fases rodadas end-to-end com bugs críticos corrigidos. Artefatos canônicos:
+
+- Classificador: `outputs/checkpoints/vit_b16_cifar10.pt` (linear probe, val_acc 0.9486).
+- SAE clean-only: `outputs/runs/sae_fase1_v2/sae/sae.pt` (L0=140, FVE=0.94, dead=4%).
+- Detector FGSM: `outputs/runs/detector_fase1_v2/detector.pt` (AUC 0.7993 em FGSM ε=0.012).
+- Sweep de ε (pós-fix): `outputs/magnitude_sweep_v2/magnitude_sweep_metrics.csv`.
+- Cross-validation H2: `outputs/cross_validation_20260423_201111/cross_eval_report.json`.
+
+### H1 — "detector não é magnitude detector": falsificada
+
+Gates pré-registrados após fix do FGSM:
+
+| Gate | Valor | Status |
+|---|---|---|
+| \|Pearson r(ε, AUC)\| < 0.3 | +0.920 | ❌ |
+| var(AUC) < 10⁻³ | 6.7×10⁻³ | ❌ |
+| mean(AUC) > 0.95 | 0.759 | ❌ |
+
+AUC varre 0.65 → 0.86 conforme ε vai de 0.001 a 0.032 (Spearman ρ=+0.98). Padrão de magnitude detector clássico. A versão pré-fix desse sweep dava AUC ~0.88 plana — aparente sucesso da H1 — mas era artefato do bug do clip (ver próxima entrada).
+
+### H2 — "detector é adversarial-específico": falsificada pelo gate; existe gap pequeno
+
+Benignos calibrados para L2 ±20% do FGSM ε=0.012 (target 20.5):
+
+| Distribuição | AUC | L2 |
+|---|---|---|
+| FGSM ε=0.012 | **0.799** | 20.51 |
+| gaussian_blur (k=11, σ=3.0) | 0.683 | 20.49 |
+| random_dropout (p=0.0005) | 0.679 | 19.97 |
+| jpeg q=30 | 0.656 | 20.90 |
+| gaussian_noise σ=0.01 | 0.623 | 17.08 |
+| **gap (FGSM − max_benigno)** | **0.116** | — |
+
+Gate pré-registrado: gap > 0.3 **e** max_benign < 0.7. Passa só o segundo (0.683 < 0.7). Gap de 0.12 pp é estatisticamente significativo (SE ~0.015–0.02 com 1600 amostras) mas bem abaixo do threshold.
+
+### Leitura conjunta H1 ∧ H2
+
+Duas leituras fortes que os dados **descartam**:
+
+- **Change detector puro**: previa benignos L2-casados em AUC ≈ 0.80. Observado 0.62–0.68. Refutada.
+- **Adversarial detector puro**: previa benignos em AUC ≈ 0.50. Observado 0.62–0.68. Refutada.
+
+Leitura consistente com os dados:
+
+- **Mistura**: o detector captura (a) "há perturbação no manifold das ativações" + (b) "gradiente-assinado tem estrutura específica". (a) responde por 0.62–0.68 nos benignos; (b) pelo acréscimo até 0.80 em FGSM.
+
+Ou seja: a proposta original ("SAE expõe features adversarial-específicas") **não se sustenta no rigor dos gates**, mas também não desaba no nulo trivial "tudo é magnitude". O sinal genuinamente introspectivo existe, é pequeno (~0.12 pp), e não alcança o limiar que justifica a narrativa do título.
+
+### Caveats de escopo (modulam força, não reviram conclusão)
+
+- 1 seed; 1600 amostras/variante; 1 camada (`mlp_11`); 1 arquitetura de SAE (linear + L1); 1 detector (logística); 1 ε de treino (0.012).
+- Classificador é linear probe (backbone IN-1k congelado). Invariâncias do pretraining dominam.
+- Cenários que **testariam hipóteses adjacentes** (não "salvariam" H1/H2): SAE TopK/JumpReLU; detector não-linear; múltiplos seeds com CI; sweep de camadas.
+
+### Status de publicação
+
+Gate do PLAN.md §"Gate de publicação" exige H1 **e** H2 aprovadas. Nenhuma aprovada. Caminho natural: **paper de resultado negativo + lições metodológicas**, com bug do clip como case-study de pitfall em detecção adversarial baseada em ativação.
+
+---
+
+## 2026-04-23 — Bug crítico do clip (OOD artifact) descoberto ao calibrar Fase 3
+
+### Achado
+
+Durante calibração do ruído benigno para casar L2 com FGSM ε=0.012, medi a L2 do próprio FGSM: **~284 por imagem**, em vez dos ~20 esperados pela aritmética de ε=0.012 em 3×224×224 pixels. Inconsistência gritante.
+
+### Root cause
+
+Em `src/adv_interp/attacks/fgsm.py` (pré-fix):
+
+```python
+adv_images = images + epsilon * grad_sign
+adv_images = torch.clamp(adv_images, 0.0, 1.0)  # ← errado aqui
+```
+
+`images` chegava nesse ponto ImageNet-normalizado, com range real ≈ [−2.12, 2.64]. O clamp para [0, 1] era aplicado no espaço errado:
+
+- Pixels em −2.12 viravam 0.0 (deslocamento ~2.1).
+- Pixels em 2.64 viravam 1.0 (deslocamento ~1.6).
+
+A imagem "adversarial" saía do manifold ImageNet-normalizado e ocupava [0, 1] no espaço normalizado — equivalente, em pixel, a uma imagem quase toda cinza-claro. Em termos estatísticos: input esperado tinha mean ≈ 0, std ≈ 1; adversarial pós-clamp tinha mean ≈ 0.5, std ≈ 0.3. Distribuições totalmente diferentes. Isso é o **OOD do clip**: um out-of-distribution artificial gerado pelo clamp no espaço errado, que o detector aprendeu a ler.
+
+Mesmo bug em `pgd.py`.
+
+### Por que isso inflou AUC da versão pré-fix
+
+O detector não estava aprendendo "FGSM vs clean". Estava aprendendo "espremido-para-[0,1]-no-espaço-normalizado vs clean". Dois regimes trivialmente separáveis em qualquer camada intermediária do ViT.
+
+Evidência quantitativa — Δ (AUC_pré-fix − AUC_post-fix) por ε:
+
+| ε | AUC pré-fix | AUC post-fix | Δ |
+|---|---|---|---|
+| 0.001 | 0.881 | 0.654 | **−0.23** |
+| 0.002 | 0.880 | 0.647 | **−0.23** |
+| 0.008 | 0.874 | 0.760 | −0.11 |
+| 0.012 | 0.876 | 0.801 | −0.08 |
+| 0.032 | 0.880 | 0.860 | −0.02 |
+
+Δ decresce com ε — o artefato do clip contribuía ~0.23 em AUC quando a perturbação legítima era invisível (ε=0.001) e apenas ~0.02 quando ela dominava (ε=0.032). Isso explica por que a versão pré-fix do sweep tinha AUC **plana em 0.88** (falsa confirmação de H1): o sinal dominante era o OOD do clip, não ε.
+
+### Fix
+
+Desnormalizar → clipar em [0,1] → renormalizar. Em `src/adv_interp/attacks/fgsm.py` (pós-fix):
+
+```python
+x01 = images.detach() * std_t + mean_t
+x01_adv = torch.clamp(x01 + epsilon * grad_sign, 0.0, 1.0)
+adv_images = (x01_adv - mean_t) / std_t
+```
+
+Clipe acontece no espaço onde faz sentido físico (pixel [0,1]); entrada da rede volta ao espaço normalizado. L2 pós-fix em ε=0.012: 20.51, consistente com teoria.
+
+Fix análogo em `pgd.py`. Benignos e stego em `generate_attacks.py` também precisaram de `_renormalize` pós-perturbação pelo mesmo motivo.
+
+### Lição metodológica
+
+Em detecção adversarial baseada em ativação, **qualquer manipulação de input fora do manifold de pretraining gera OOD massivo em camadas intermediárias**. Antes de reportar AUC, medir L2 da perturbação e comparar com teoria. Sanity check barato que mataria este bug em minutos.
+
+Pitfall candidato a ir no paper como case study.
+
+### Impacto no plano
+
+- Fase 2 rerodada como "v2". Resultado honesto: H1 falsificada.
+- Fase 1 rerodada como "v2". AUC caiu 0.881 → 0.799 (o leakage da F0 e o OOD do clip estavam ambos ativos no número de 0.90 da F0).
+- Fase 0 preservada como histórico (sem rerun isolado); o baseline canônico pós-fix é F1v2.
+- Bug permitiu reinterpretar todos os resultados anteriores: a "aparente invariância de AUC em ε" era artefato, não evidência de H1.
+
+---
+
+## 2026-04-21 — Pipeline desbloqueado, Fase 0 concluída
+
+### Contexto inicial
+
+Projeto herdado com pipeline quebrado: `collect_activations` salvava apenas labels, logs vazios em múltiplas CLIs, classificador ViT com head aleatória (FGSM gradava sobre ruído). Sem linear probe treinado, não havia ataque adversarial legítimo.
+
+### Decisões-chave tomadas nesta fase
+
+- **Opção A (linear probe)** em vez de full fine-tune. Frozen backbone ViT-B/16 IN-1k + head `nn.Linear(768, 10)` treinada em CIFAR-10. Rationale: adversarial *sobre features de um modelo pretrained estável* é o regime interpretável; full fine-tune contaminaria as features. Ver DESIGN_CHOICES D1.
+- **ImageNet normalization end-to-end**. Removido bloco `normalize:` de `config/data/cifar10.yaml` (que tinha stats CIFAR). Backbone foi treinado com stats IN-1k; manter consistência simplifica debugging.
+- **Batch size 32, num_workers 4** em `config/base.yaml`. Motivo: FGSM precisa de backward sobre input, dobra memória vs forward-only. Batch 128 estourou 6GB na GTX 1060.
+
+### Resultados
+
+- Linear probe: val_acc 0.9486 em 1 epoch, batch 96, AMP fp16, ~43 min. 3 épocas era overkill.
+- Pipeline ponta-a-ponta: `roc_auc = 0.8979`, mas com SAE treinado em mix `{clean, fgsm, stego}` — número não-interpretável, serviu só como smoke test.
+
+### Lições
+
+- Smoke test de pipeline **não é** smoke test de metodologia. AUC 0.90 da Fase 0 foi otimisticamente lido como "boas notícias" e só a Fase 1 revelou que ~1.7 pp vinham de leakage direto — e o bug do clip só foi flagrado na Fase 3. Em retrospecto, sanity checks baratos (medir L2 da perturbação, auditar fontes do treino do SAE) deveriam estar no smoke test, não só no gate final.
+
+---
+
+## 2026-04-20 — Início do projeto
+
+Análise inicial da proposta e montagem do PLAN.md com 4 fases e gates pré-registrados. Consulta à literatura (RELATED_WORK.md) posicionou o método em relação a Xu et al. (Feature Squeezing), Carlini & Wagner, Bricken et al. (SAE interpretability), entre outros. Proposta original: "SAE treinado em clean-only expõe features adversarial-específicas cuja detecção (i) é independente de ε [H1] e (ii) se mantém específica a adversariais vs benignos L2-casados [H2]".
+
+Decisão metodológica fundamental: **gates pré-registrados** para H1 e H2, com anti-condições explícitas e proibição de relaxamento pós-facto. Essa disciplina foi o que permitiu, meses depois, ler honestamente o resultado negativo em vez de narrar sucesso.
