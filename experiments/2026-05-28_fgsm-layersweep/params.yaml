@@ -1,0 +1,48 @@
+# Hiperparâmetros do experimento. Lido por slurm-submit-ml e parameter-sweep.
+
+slurm:
+  partition: tupi,cidia
+  gpus: 1
+  cpus_per_task: 8
+  mem: 32G
+  time: "01:00:00"
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_repo_sha: d3c0ade8ffef5c68d853b407a7437b5c90c0d7de
+  pipeline_script: scripts/run_pipeline.sh
+  max_batches: 50
+
+model:
+  config: config/model/vit_b16.yaml
+  head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt
+
+attack:
+  config: config/attack/fgsm.yaml
+  epsilon: 0.012
+
+sae:
+  config: config/sae/default.yaml
+  health_gates:
+    l0_max_fraction: 0.2
+    fve_min: 0.9
+    dead_features_max: 0.3
+
+detector:
+  type: logistic
+  clean_substrings: clean
+
+data:
+  input_root: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/data
+  output_root: outputs
+
+# Seed fixa — varying axis is the layer
+seed: 42
+
+# Layers swept — single target_layer per array task
+target_layers:
+  - encoder.layers.encoder_layer_0.mlp
+  - encoder.layers.encoder_layer_3.mlp
+  - encoder.layers.encoder_layer_6.mlp
+  - encoder.layers.encoder_layer_9.mlp
+  - encoder.layers.encoder_layer_11.mlp

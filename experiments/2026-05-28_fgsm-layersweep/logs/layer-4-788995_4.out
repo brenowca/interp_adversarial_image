@@ -1,0 +1,27 @@
+===[16:17:40] node=cidia array=788995 task=4 layer=encoder.layers.encoder_layer_11.mlp
+name, memory.total [MiB]
+NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+===[16:17:40] git worktree add /scratch/bwsrdcarvalho//worktree-788995-4 @ d3c0ade8ffef5c68d853b407a7437b5c90c0d7de
+HEAD is now at d3c0ade docs(CLUSTER_NOTES): track post-experiment commits pending push
+===[16:17:40] rewriting /scratch/bwsrdcarvalho//worktree-788995-4/config/model/vit_b16.yaml target_layers → [encoder.layers.encoder_layer_11.mlp]
+  new target_layers = ['encoder.layers.encoder_layer_11.mlp']
+target_layers:
+- encoder.layers.encoder_layer_11.mlp
+===[16:17:40] symlinking data + head ckpt
+===[16:17:40] activate venv: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/.venv
+  CUDA OK: NVIDIA GeForce RTX 2080 Ti torch 2.5.1+cu121
+===[16:17:43] stage 1/5: generate_attacks
+Files already downloaded and verified
+Files already downloaded and verified
+===[16:19:34] stage 2/5: collect_activations
+===[16:21:49] stage 3/5: train_sae
+===[16:22:08] stage 4/5: train_detector
+===[16:22:15] stage 5/5: evaluate_detector
+===[16:22:18] metrics for layer=encoder.layers.encoder_layer_11.mlp:
+{
+  "roc_auc": 0.5468169921875,
+  "pr_auc": 0.796593888956219,
+  "accuracy": 0.7777777910232544
+}
+===[16:22:18] DONE layer=encoder.layers.encoder_layer_11.mlp

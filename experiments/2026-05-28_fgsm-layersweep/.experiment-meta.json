@@ -1,0 +1,43 @@
+{
+  "slug": "fgsm-layersweep",
+  "created_at": "2026-05-28T15:56:31-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "d3c0ade8ffef5c68d853b407a7437b5c90c0d7de",
+  "source_repo_dirty": false,
+  "output_dir": "outputs",
+  "preregistered_decision": "D3.b sweep camadas (PLAN.md / active-experiments.md parking lot)",
+  "convention": "experiments-inside-source-repo (2026-05-28)",
+  "submitted_jobs": [
+    {
+      "jobid": "788995",
+      "submitted_at": "2026-05-28T15:58:00-03:00",
+      "completed_at": "2026-05-28T16:22:20-03:00",
+      "kind": "array[0-4]",
+      "layers": ["encoder.layers.encoder_layer_0.mlp", "encoder.layers.encoder_layer_3.mlp", "encoder.layers.encoder_layer_6.mlp", "encoder.layers.encoder_layer_9.mlp", "encoder.layers.encoder_layer_11.mlp"],
+      "partition_requested": "tupi,cidia",
+      "partition_actual": "cidia (all 5 tasks, serial — node-exclusive policy)",
+      "sbatch": "sbatch/array.sh",
+      "all_states": ["COMPLETED", "COMPLETED", "COMPLETED", "COMPLETED", "COMPLETED"],
+      "all_exit_codes": ["0:0", "0:0", "0:0", "0:0", "0:0"],
+      "elapsed_per_task": ["00:04:15", "00:04:24", "00:04:45", "00:04:23", "00:04:39"],
+      "per_layer_metrics": {
+        "mlp_0":  {"auc": 0.6799, "pr_auc": 0.880, "fve": 0.752, "l0": 106.5, "dead": 0.383, "sae_health_passed": false},
+        "mlp_3":  {"auc": 0.7203, "pr_auc": 0.916, "fve": 0.788, "l0": 207.5, "dead": 0.013, "sae_health_passed": false},
+        "mlp_6":  {"auc": 0.7172, "pr_auc": 0.915, "fve": 0.720, "l0": 261.9, "dead": 0.001, "sae_health_passed": false},
+        "mlp_9":  {"auc": 0.6707, "pr_auc": 0.883, "fve": 0.698, "l0": 161.9, "dead": 0.030, "sae_health_passed": false},
+        "mlp_11": {"auc": 0.5468, "pr_auc": 0.797, "fve": 0.948, "l0": 118.3, "dead": 0.282, "sae_health_passed": true}
+      },
+      "sae_health_summary": "4/5 layers failed SAE health gates (FVE<0.9 in all 4 failing, plus L0>205 in mlp_3/6 and dead>30% in mlp_0). Only mlp_11 passed all gates.",
+      "auc_min_max": [0.5468, 0.7203],
+      "comparison_with_multiseed_seed42": "fgsm-multiseed-mlp11 with seed=42 and target_layers=[mlp_10, mlp_11] had AUC=0.6361; here mlp_11 alone has AUC=0.5468. Delta = 0.089."
+    }
+  ],
+  "notes": [
+    "Compare com 2026-05-28_fgsm-multiseed-mlp11 (mesmo source_repo SHA d3c0ade).",
+    "Seed fixa em 42; eixo de variação = camada alvo do SAE.",
+    "Pre-reqs reutilizados (mesmo source_repo): .venv (cu121), data/cifar10, outputs/checkpoints/vit_b16_cifar10.pt"
+  ]
+}
