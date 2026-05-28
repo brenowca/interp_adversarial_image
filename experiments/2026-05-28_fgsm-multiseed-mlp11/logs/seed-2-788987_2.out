@@ -1,0 +1,25 @@
+===[14:41:22] node=cidia array=788987 task=2 seed=44
+name, memory.total [MiB]
+NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+===[14:41:22] git worktree add /scratch/bwsrdcarvalho//worktree-788987-2 @ ea79f361b247856d1cb7c65d3d0e38981f31cde8
+HEAD is now at ea79f36 docs: add CLUSTER_NOTES.md for operational tracking
+===[14:41:23] override seed in /scratch/bwsrdcarvalho//worktree-788987-2/config/base.yaml: 44
+seed: 44
+===[14:41:23] symlinking data + head ckpt from source_repo into worktree
+===[14:41:23] activate venv: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/.venv
+  CUDA OK: NVIDIA GeForce RTX 2080 Ti torch 2.5.1+cu121
+===[14:41:29] stage 1/5: generate_attacks
+Files already downloaded and verified
+Files already downloaded and verified
+===[14:43:27] stage 2/5: collect_activations
+===[14:46:37] stage 3/5: train_sae
+===[14:47:04] stage 4/5: train_detector
+===[14:47:36] stage 5/5: evaluate_detector
+===[14:47:40] metrics for seed=44:
+{
+  "roc_auc": 0.6596247767857142,
+  "pr_auc": 0.8773099773027828,
+  "accuracy": 0.7777777910232544
+}
+===[14:47:40] DONE seed=44

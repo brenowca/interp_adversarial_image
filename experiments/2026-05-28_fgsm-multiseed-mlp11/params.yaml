@@ -1,0 +1,45 @@
+# Hiperparâmetros do experimento. Lido por slurm-submit-ml e parameter-sweep.
+# Tudo aqui é livre — apenas a seção `slurm:` é convencionada.
+
+slurm:
+  partition: tupi,cidia   # multi-partition: SLURM dispatcha pro primeiro livre
+  gpus: 1
+  cpus_per_task: 8
+  mem: 32G
+  time: "01:00:00"        # ~25 min smoke @ MAX_BATCHES=50 + margem; uma seed
+  # Array job: parameter-sweep vai gerar 5 tasks (1 por seed)
+
+experiment:
+  # Referência ao pipeline do projeto
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  pipeline_script: scripts/run_pipeline.sh   # invocado com SUFFIX=seed${SEED}
+  max_batches: 50         # piso seguro; default 2 produz AUC≈0.315 (anti-pattern)
+
+model:
+  config: config/model/vit_b16.yaml
+  head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt   # produzido pelo smoke 2026-05-28
+  target_layer: encoder_layer_11.mlp                   # mlp_11 SÓ (não 10+11)
+
+attack:
+  config: config/attack/fgsm.yaml
+  epsilon: 0.012                                       # matched-L2 anchor
+
+sae:
+  config: config/sae/default.yaml                      # vanilla, clean-only
+  health_gates:
+    l0_max_fraction: 0.2                               # L0 < latent_dim * 0.2
+    fve_min: 0.9
+    dead_features_max: 0.3
+
+detector:
+  type: logistic
+  clean_substrings: clean
+
+data:
+  input_root: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/data
+  # output_root: outputs do experimento (este dir/outputs/), não confundir com outputs/ do repo
+  output_root: outputs
+  checkpoint_root: checkpoints
+
+# Seeds — 5 sementes pra estimar erro de medida (D3.b)
+seeds: [42, 43, 44, 45, 46]
