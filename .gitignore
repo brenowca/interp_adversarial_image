@@ -11,15 +11,28 @@ __pycache__/
 dist/
 build/
 *.egg-info/
-logs/
+
+# Root-level workspace dirs (anchored — `experiments/<slug>/{logs,outputs}` are
+# governed by the experiment rules at the bottom of this file).
+/logs/
+/outputs/**
+!/outputs/.gitkeep
+!/outputs/runs/.gitkeep
+!/outputs/figures/.gitkeep
+
 *.log
-outputs/**
-!outputs/.gitkeep
-!outputs/runs/.gitkeep
-!outputs/figures/.gitkeep
 *.png
 *.pdf
 
 # Raw CIFAR-10 dataset (170 MB tarball + extracted batches); re-downloadable via torchvision.
-# Leading slash = anchor at repo root (don't ignore config/data/).
 /data/
+
+# ─── Experiment heavy outputs ──────────────────────────────────────────────────
+# Convention 2026-05-28: experiments live as `experiments/<date>_<slug>/` inside
+# this repo. The directories below are big (GB scale) and fully reproducible from
+# the source_repo SHA + seed recorded in .experiment-meta.json — gitignore them.
+# Small artifacts under each experiment (README, params.yaml, .experiment-meta.json,
+# sbatch/, logs/, metrics.json, detector.pt, sae.pt) stay tracked.
+experiments/*/outputs/runs/attacks_*/
+experiments/*/outputs/runs/activations_*/
+experiments/*/outputs/runs/sae_*/latents/
