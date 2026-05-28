@@ -13,6 +13,9 @@ decisions to discuss with advisors, re-submissions etc). Convention from
   desbloqueou o smoke setup no PCAD (job 788874 → 788975 OK).
 
 - [ ] `git push` dos commits locais — agente não pushuga (CLAUDE.md guardrail 1).
-  Commits a push:
+  Commits a push (do mais antigo pro mais recente):
   - `d432816` env: drop unused autoattack pin from requirements.txt
-  - (próximo) docs: add CLUSTER_NOTES.md for operational tracking
+  - `ea79f36` docs: add CLUSTER_NOTES.md for operational tracking
+  - `537bd21` chore(gitignore): anchor root rules and add experiments/ heavy paths
+  - `170fada` exp(2026-05-28_fgsm-multiseed-mlp11): D3.b multi-seed FGSM
+  - (próximo) docs(CLUSTER_NOTES): update push pending list
