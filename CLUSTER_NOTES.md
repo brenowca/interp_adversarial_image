@@ -18,4 +18,6 @@ decisions to discuss with advisors, re-submissions etc). Convention from
   - `ea79f36` docs: add CLUSTER_NOTES.md for operational tracking
   - `537bd21` chore(gitignore): anchor root rules and add experiments/ heavy paths
   - `170fada` exp(2026-05-28_fgsm-multiseed-mlp11): D3.b multi-seed FGSM
+  - `d3c0ade` docs(CLUSTER_NOTES): track post-experiment commits pending push
+  - `8403e04` exp(2026-05-28_fgsm-layersweep): D3.b sweep over 5 layers
   - (próximo) docs(CLUSTER_NOTES): update push pending list
