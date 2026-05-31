@@ -1,0 +1,22 @@
+===[18:49:25] node=cidia job=789022
+name, memory.total [MiB]
+NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+===[18:49:25] git worktree add /scratch/bwsrdcarvalho//worktree-789022 @ 19190fa4570fc984502b4e18ac0c1a9e4edec135
+HEAD is now at 19190fa docs(CLUSTER_NOTES): track layersweep commit pending push
+===[18:49:26] activate venv: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/.venv
+  CUDA: True NVIDIA GeForce RTX 2080 Ti
+===[18:49:28] upstream latents: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp11/latents
+/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp11/latents/clean
+/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp11/latents/fgsm
+/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp11/latents/stego
+===[18:49:28] stage 4: train_detector --detector-type mlp (hidden_dim=256)
+===[18:49:36] stage 5: evaluate_detector --detector-type mlp
+===[18:49:40] metrics:
+{
+  "roc_auc": 0.6844511160714286,
+  "pr_auc": 0.8940034863071764,
+  "accuracy": 0.7777777910232544
+}
+===[18:49:40] compare with linear baseline (AUC=0.5468 in 2026-05-28_fgsm-layersweep/outputs/runs/eval_mlp11/metrics.json)
+===[18:49:40] DONE

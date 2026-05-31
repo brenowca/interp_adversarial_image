@@ -1,0 +1,48 @@
+{
+  "slug": "mlp-detector-mlp11",
+  "created_at": "2026-05-28T18:33:14-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "19190fa4570fc984502b4e18ac0c1a9e4edec135",
+  "source_repo_dirty": false,
+  "output_dir": "outputs",
+  "preregistered_decision": "D3.b MLP detector (PLAN.md / active-experiments.md parking lot)",
+  "convention": "experiments-inside-source-repo (2026-05-28)",
+  "upstream": {
+    "experiment": "experiments/2026-05-28_fgsm-layersweep",
+    "sae_dir": "experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp11",
+    "latents_dir": "experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp11/latents",
+    "rationale": "Reuses SAE latents from layer-sweep mlp_11 (the only SAE that passed all health gates). Only stages 4-5 of the pipeline run here (train_detector + evaluate_detector). Single-variable comparison vs logistic baseline (AUC=0.5468)."
+  },
+  "submitted_jobs": [
+    {
+      "jobid": "789022",
+      "submitted_at": "2026-05-28T18:33:50-03:00",
+      "started_at": "2026-05-28T18:49:24-03:00",
+      "completed_at": "2026-05-28T18:49:40-03:00",
+      "kind": "single",
+      "partition_requested": "tupi,cidia",
+      "partition_actual": "cidia",
+      "sbatch": "sbatch/job.sh",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:16",
+      "metrics": {
+        "detector_type": "mlp",
+        "hidden_dim": 256,
+        "roc_auc": 0.6845,
+        "pr_auc": 0.8940,
+        "accuracy": 0.7778
+      },
+      "comparison": {
+        "linear_baseline_auc": 0.5468,
+        "linear_baseline_source": "experiments/2026-05-28_fgsm-layersweep/outputs/runs/eval_mlp11/metrics.json",
+        "delta_auc": 0.1377,
+        "same_latents": true
+      }
+    }
+  ],
+  "notes": []
+}
