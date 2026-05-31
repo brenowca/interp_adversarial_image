@@ -7,8 +7,7 @@ target_layers:
   - encoder.layers.encoder_layer_22.mlp
   - encoder.layers.encoder_layer_23.mlp
 image_size: 224
-# NOTE (2026-05-31): no `finetuned_head_ckpt` set yet — `adv_interp.cli.finetune_head`
-# is hardcoded to ViT-B/16. For the initial ViT-L smoke we accept a random
-# linear head (FGSM grads on noise) — smoke validates pipeline plumbing only,
-# per SMOKE_PLAYBOOK §2.3 caveat. Add `outputs/checkpoints/vit_l16_cifar10.pt`
-# once finetune_head is generalized or a parallel ViT-L head trainer is added.
+# Linear-probe head trained 2026-05-31 by `adv_interp.cli.finetune_head_vit_l`
+# (val_acc=0.9548 over 3 epochs, AdamW lr=1e-3, batch=128). See DESIGN_CHOICES.md
+# §D1 for motivation (parallels ViT-B/16's setup).
+finetuned_head_ckpt: outputs/checkpoints/vit_l16_cifar10.pt
