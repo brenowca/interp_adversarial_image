@@ -1,0 +1,30 @@
+# Smoke ViT-L: plumbing test only, no scientific value (random head).
+
+slurm:
+  partition: tupi          # 4090 (24GB) needed; cidia 2080 Ti (11GB) likely OOM with ViT-L
+  gpus: 1
+  cpus_per_task: 8
+  mem: 32G
+  time: "00:30:00"
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_repo_sha: 8b6dcb3a6b4317da33ddcb074631f074a74afbdb
+  max_batches: 2           # smoke: validate plumbing, not science
+  batch_size_override: 8   # safety margin vs ViT-B/16's 32
+
+model:
+  config: config/model/vit_l16.yaml
+  # No head_ckpt — vit_l16.yaml omits finetuned_head_ckpt → random Linear(1024, 10).
+
+attack:
+  config: config/attack/fgsm.yaml
+  epsilon: 0.012
+
+sae:
+  config: config/sae/default.yaml
+
+detector:
+  type: logistic
+
+seed: 42

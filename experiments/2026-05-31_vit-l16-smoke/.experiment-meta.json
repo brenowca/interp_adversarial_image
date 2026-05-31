@@ -1,0 +1,53 @@
+{
+  "slug": "vit-l16-smoke",
+  "created_at": "2026-05-31T14:18:02-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "8b6dcb3a6b4317da33ddcb074631f074a74afbdb",
+  "source_repo_dirty": false,
+  "output_dir": "outputs",
+  "kind": "smoke",
+  "preregistered_decision": "Plumbing hedge before full D3.b ViT-Large (6-8 GPU-h)",
+  "convention": "experiments-inside-source-repo (2026-05-28)",
+  "validates": [
+    "vit_l16 branch in vision_models.py::load_model resolves the model",
+    "Pipeline accepts 1024-dim activations (vs 768 for ViT-B/16)",
+    "encoder.layers.encoder_layer_{22,23}.mlp paths exist in the model",
+    "ViT-L FGSM backward fits in 4090 (24GB) at batch_size=8"
+  ],
+  "does_not_validate": [
+    "Methodological soundness of FGSM with random head (per SMOKE_PLAYBOOK §2.3 [real])",
+    "Default batch_size=32 of base.yaml — override to 8 for ViT-L safety"
+  ],
+  "submitted_jobs": [
+    {
+      "jobid": "790788",
+      "submitted_at": "2026-05-31T14:20:00-03:00",
+      "started_at": "2026-05-31T14:27:15-03:00",
+      "completed_at": "2026-05-31T14:28:50-03:00",
+      "kind": "single",
+      "partition_requested": "tupi",
+      "partition_actual": "tupi3",
+      "sbatch": "sbatch/job.sh",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:01:35",
+      "plumbing_checks_passed": [
+        "load_model(vit_l16) resolves torchvision pretrained weights",
+        "FGSM backward on ViT-L fits in 4090 (24GB) at batch_size=8",
+        "Pipeline accepts 1024-dim activations end-to-end",
+        "Layers encoder.layers.encoder_layer_{22,23}.mlp are hookable",
+        "All 5 pipeline stages exit 0"
+      ],
+      "metrics_meaningless_by_design": {
+        "roc_auc": 0.5636,
+        "pr_auc": 0.8145,
+        "accuracy": 0.7778,
+        "reason": "Random head — FGSM gradients on noise per SMOKE_PLAYBOOK §2.3"
+      }
+    }
+  ],
+  "notes": []
+}
