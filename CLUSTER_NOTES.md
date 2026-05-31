@@ -22,4 +22,8 @@ decisions to discuss with advisors, re-submissions etc). Convention from
   - `8403e04` exp(2026-05-28_fgsm-layersweep): D3.b sweep over 5 layers
   - `19190fa` docs(CLUSTER_NOTES): track layersweep commit pending push
   - `302363d` exp(2026-05-28_mlp-detector-mlp11): D3.b MLP detector on mlp_11 latents
+  - `6fedde4` docs(CLUSTER_NOTES): track MLP detector commit pending push
+  - `8b6dcb3` feat(models): add vit_l16 support to load_model + config
+  - `65089f6` exp(2026-05-31_vit-l16-smoke): plumbing-only ViT-L pipeline run
+  - `eeb326b` feat(cli): add finetune_head_vit_l (linear probe for ViT-L/16)
   - (próximo) docs(CLUSTER_NOTES): update push pending list
