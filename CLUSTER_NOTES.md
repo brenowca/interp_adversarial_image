@@ -20,4 +20,6 @@ decisions to discuss with advisors, re-submissions etc). Convention from
   - `170fada` exp(2026-05-28_fgsm-multiseed-mlp11): D3.b multi-seed FGSM
   - `d3c0ade` docs(CLUSTER_NOTES): track post-experiment commits pending push
   - `8403e04` exp(2026-05-28_fgsm-layersweep): D3.b sweep over 5 layers
+  - `19190fa` docs(CLUSTER_NOTES): track layersweep commit pending push
+  - `302363d` exp(2026-05-28_mlp-detector-mlp11): D3.b MLP detector on mlp_11 latents
   - (próximo) docs(CLUSTER_NOTES): update push pending list
