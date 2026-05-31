@@ -1,0 +1,14 @@
+name: vit_l16
+pretrained: true
+num_classes: 10
+# ViT-L/16 has 24 encoder layers (vs ViT-B/16's 12). Last two = analogous to
+# the mlp_10+mlp_11 pair used as default for ViT-B/16. Head in_features=1024.
+target_layers:
+  - encoder.layers.encoder_layer_22.mlp
+  - encoder.layers.encoder_layer_23.mlp
+image_size: 224
+# NOTE (2026-05-31): no `finetuned_head_ckpt` set yet — `adv_interp.cli.finetune_head`
+# is hardcoded to ViT-B/16. For the initial ViT-L smoke we accept a random
+# linear head (FGSM grads on noise) — smoke validates pipeline plumbing only,
+# per SMOKE_PLAYBOOK §2.3 caveat. Add `outputs/checkpoints/vit_l16_cifar10.pt`
+# once finetune_head is generalized or a parallel ViT-L head trainer is added.

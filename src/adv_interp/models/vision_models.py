@@ -104,6 +104,50 @@ def load_model(cfg_model: Any) -> VisionModelWrapper:
             base_model.heads.head.load_state_dict(ckpt["head_state_dict"])
             head_source = f"finetuned:{ckpt_path} (val_accuracy={ckpt.get('val_accuracy')})"
         _logger.info("ViT-B/16 head source: %s", head_source)
+    elif name == "vit_l16":
+        if pretrained:
+            weights = (
+                models.ViT_L_16_Weights.IMAGENET1K_V1
+                if image_size <= 224
+                else models.ViT_L_16_Weights.IMAGENET1K_SWAG_E2E_V1
+            )
+        else:
+            weights = None
+        try:
+            base_model = models.vit_l_16(weights=weights)
+        except Exception as exc:  # pragma: no cover - offline/permission fallback
+            warnings.warn(
+                f"Falling back to randomly initialized ViT-L/16 (pretrained download failed: {exc})"
+            )
+            base_model = models.vit_l_16(weights=None)
+        # If downstream tasks have different class counts, adjust the head.
+        head_source = "imagenet1k_pretrained"
+        if num_classes and getattr(base_model.heads, "head", None) is not None:
+            in_features = base_model.heads.head.in_features
+            if (
+                in_features is not None
+                and getattr(base_model.heads.head, "out_features", None) != num_classes
+            ):
+                base_model.heads.head = nn.Linear(in_features, num_classes)
+                head_source = "random_init"
+
+        # Optionally load a fine-tuned classification head (see DESIGN_CHOICES D1).
+        finetuned_head_ckpt = getattr(cfg_model, "finetuned_head_ckpt", None)
+        if finetuned_head_ckpt:
+            ckpt_path = Path(finetuned_head_ckpt)
+            if not ckpt_path.exists():
+                raise FileNotFoundError(
+                    f"finetuned_head_ckpt={ckpt_path} does not exist. "
+                    "Run `python -m adv_interp.cli.finetune_head` first."
+                )
+            ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+            if "head_state_dict" not in ckpt:
+                raise KeyError(
+                    f"Checkpoint {ckpt_path} missing 'head_state_dict'. Got keys: {list(ckpt.keys())}"
+                )
+            base_model.heads.head.load_state_dict(ckpt["head_state_dict"])
+            head_source = f"finetuned:{ckpt_path} (val_accuracy={ckpt.get('val_accuracy')})"
+        _logger.info("ViT-L/16 head source: %s", head_source)
     elif name == "clip_vit_b32":
         if open_clip is None:
             raise ImportError("open_clip_torch is required for CLIP models.")
