@@ -26,4 +26,6 @@ decisions to discuss with advisors, re-submissions etc). Convention from
   - `8b6dcb3` feat(models): add vit_l16 support to load_model + config
   - `65089f6` exp(2026-05-31_vit-l16-smoke): plumbing-only ViT-L pipeline run
   - `eeb326b` feat(cli): add finetune_head_vit_l (linear probe for ViT-L/16)
+  - `294e31f` docs(CLUSTER_NOTES): track ViT-L smoke + finetune_head_vit_l pending push
+  - `2b356c9` config(vit_l16): wire finetuned_head_ckpt after head training
   - (próximo) docs(CLUSTER_NOTES): update push pending list
