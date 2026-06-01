@@ -1,0 +1,44 @@
+# Hiperparâmetros do experimento. Lido por slurm-submit-ml e parameter-sweep.
+
+slurm:
+  partition: tupi          # requer 4090 (24GB) — cidia 2080 Ti não comporta ViT-L FGSM
+  gpus: 1
+  cpus_per_task: 8
+  mem: 32G
+  time: "01:00:00"         # cap por task; smoke MAX_BATCHES=2 = 1:35, esperado MAX_BATCHES=50 ≈ 15-20 min
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_repo_sha: 71283f6e0d8b1c2df7a85ba6483b7c77ae1c76d2
+  pipeline_script: scripts/run_pipeline.sh
+  max_batches: 50
+  batch_size_override: 8   # smoke-validated for ViT-L on 4090
+
+model:
+  config: config/model/vit_l16.yaml
+  head_ckpt: outputs/checkpoints/vit_l16_cifar10.pt   # val_acc=0.9548, treinado 2026-05-31 job 790799
+  target_layers:
+    - encoder.layers.encoder_layer_22.mlp
+    - encoder.layers.encoder_layer_23.mlp
+
+attack:
+  config: config/attack/fgsm.yaml
+  epsilon: 0.012                                       # matched-L2 anchor
+
+sae:
+  config: config/sae/default.yaml
+  health_gates:
+    l0_max_fraction: 0.2
+    fve_min: 0.9
+    dead_features_max: 0.3
+
+detector:
+  type: logistic
+  clean_substrings: clean
+
+data:
+  input_root: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/data
+  output_root: outputs
+
+# Seeds — same as fgsm-multiseed-mlp11 for direct comparability
+seeds: [42, 43, 44, 45, 46]

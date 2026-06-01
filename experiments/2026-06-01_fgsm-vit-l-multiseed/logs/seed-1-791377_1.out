@@ -1,0 +1,25 @@
+===[16:56:21] node=poti3 array=791377 task=1 seed=43
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+===[16:56:21] git worktree add /scratch/bwsrdcarvalho//worktree-791377-1 @ 71283f6e0d8b1c2df7a85ba6483b7c77ae1c76d2
+HEAD is now at 71283f6 docs(CLUSTER_NOTES): track ViT-L head ckpt wiring pending push
+===[16:56:21] overriding seed=43 and batch_size=8 in /scratch/bwsrdcarvalho//worktree-791377-1/config/base.yaml
+seed: 43
+  batch_size: 8
+===[16:56:21] symlinking data + head ckpt
+===[16:56:21] activate venv: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/.venv
+  CUDA OK: NVIDIA GeForce RTX 4070 torch 2.5.1+cu121
+===[16:56:23] stage 1/5: generate_attacks (ViT-L, batch=8, MAX_BATCHES=200)
+Files already downloaded and verified
+Files already downloaded and verified
+===[16:58:42] stage 2/5: collect_activations
+===[17:04:08] stage 3/5: train_sae
+===[17:04:44] stage 4/5: train_detector
+===[17:04:51] stage 5/5: evaluate_detector
+===[17:04:54] metrics for seed=43:
+{
+  "roc_auc": 0.4938376116071428,
+  "pr_auc": 0.7754126888143191,
+  "accuracy": 0.7777777910232544
+}
+===[17:04:54] DONE seed=43

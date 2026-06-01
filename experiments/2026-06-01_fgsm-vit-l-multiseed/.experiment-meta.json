@@ -1,0 +1,92 @@
+{
+  "slug": "fgsm-vit-l-multiseed",
+  "created_at": "2026-06-01T16:15:36-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "71283f6e0d8b1c2df7a85ba6483b7c77ae1c76d2",
+  "source_repo_dirty": false,
+  "output_dir": "outputs",
+  "preregistered_decision": "D3.b ViT-Large (PLAN.md / active-experiments.md parking lot)",
+  "convention": "experiments-inside-source-repo (2026-05-28)",
+  "compares_with": "experiments/2026-05-28_fgsm-multiseed-mlp11 (ViT-B/16 analog with same protocol)",
+  "submitted_jobs": [
+    {
+      "jobid": "791345",
+      "submitted_at": "2026-06-01T16:16:00-03:00",
+      "cancelled_at": "2026-06-01T16:21:00-03:00",
+      "kind": "array[0-4]",
+      "seeds": [42, 43, 44, 45, 46],
+      "partition": "tupi",
+      "sbatch": "sbatch/array.sh",
+      "cancel_reason": "tupi fila pesada (6-24h ETA); switched to multi-partition tupi,poti,cidia for better parallelism"
+    },
+    {
+      "jobid": "791360",
+      "label": "v1 (asymmetric)",
+      "submitted_at": "2026-06-01T16:21:00-03:00",
+      "completed_at": "2026-06-01T16:44:47-03:00",
+      "kind": "array[0-4]",
+      "seeds": [42, 43, 44, 45, 46],
+      "partition": "tupi,poti,cidia",
+      "sbatch": "sbatch/array.sh",
+      "config": {"batch_size": 8, "max_batches": 50, "images_per_seed_per_attack_type": 400},
+      "all_states": ["COMPLETED", "COMPLETED", "COMPLETED", "COMPLETED", "COMPLETED"],
+      "v1_metrics": {
+        "auc_mean": 0.4978, "auc_std": 0.0068, "auc_var": 0.000047
+      },
+      "asymmetry_note": "batch_size=8 override + MAX_BATCHES=50 unchanged → only 400 imgs/attack-type per seed vs 1600 in fgsm-multiseed-mlp11 (ViT-B/16) baseline. Not comparable to baseline. Superseded by v2 (791377)."
+    },
+    {
+      "jobid": "791377",
+      "label": "v2 (corrected, canonical)",
+      "submitted_at": "2026-06-01T16:48:00-03:00",
+      "completed_at": "2026-06-01T17:06:05-03:00",
+      "kind": "array[0-4]",
+      "seeds": [42, 43, 44, 45, 46],
+      "partition_requested": "tupi,poti,cidia",
+      "partition_actual": "poti2/3/4/5 (4 tasks) + cidia (1 task) — 5 parallel slots",
+      "sbatch": "sbatch/array.sh",
+      "config": {"batch_size": 8, "max_batches": 200, "images_per_seed_per_attack_type": 1600},
+      "all_states": ["COMPLETED", "COMPLETED", "COMPLETED", "COMPLETED", "COMPLETED"],
+      "all_exit_codes": ["0:0", "0:0", "0:0", "0:0", "0:0"],
+      "elapsed_per_task": ["00:08:30", "00:08:33", "00:08:30", "00:08:50", "00:09:32"],
+      "per_seed_metrics": {
+        "42": {"auc": 0.4877, "pr_auc": 0.7706, "fve": 0.994, "l0": 145.7, "dead": 0.252, "sae_health_passed": true},
+        "43": {"auc": 0.4938, "pr_auc": 0.7754, "fve": 0.994, "l0": 142.2, "dead": 0.271, "sae_health_passed": true},
+        "44": {"auc": 0.4949, "pr_auc": 0.7744, "fve": 0.994, "l0": 142.2, "dead": 0.230, "sae_health_passed": true},
+        "45": {"auc": 0.4846, "pr_auc": 0.7701, "fve": 0.994, "l0": 152.9, "dead": 0.247, "sae_health_passed": true},
+        "46": {"auc": 0.4917, "pr_auc": 0.7737, "fve": 0.993, "l0": 142.8, "dead": 0.276, "sae_health_passed": true}
+      },
+      "aggregate_metrics": {
+        "auc_mean": 0.4905,
+        "auc_std": 0.0043,
+        "auc_min": 0.4846,
+        "auc_max": 0.4949,
+        "auc_variance": 0.0000191,
+        "pr_auc_mean": 0.7728,
+        "pr_auc_std": 0.0024
+      },
+      "comparison_with_vit_b_baseline": {
+        "baseline": "experiments/2026-05-28_fgsm-multiseed-mlp11 (same protocol, same seeds, 1600 imgs/seed/type)",
+        "vit_b_auc_mean": 0.6494,
+        "vit_l_auc_mean": 0.4905,
+        "delta_auc": -0.1589,
+        "vit_b_auc_std": 0.0170,
+        "vit_l_auc_std": 0.0043,
+        "sae_health_pass_rate": "5/5 on both"
+      },
+      "sae_health_all_passed": true
+    }
+  ],
+  "notes": [
+    "Preconditions established 2026-05-31 in commits 8b6dcb3 / eeb326b / 2b356c9:",
+    "  - vit_l16 wired in load_model + config",
+    "  - finetune_head_vit_l CLI added",
+    "  - linear-probe head trained (val_acc=0.9548)",
+    "  - smoke validated plumbing end-to-end (job 790788)",
+    "Per-task config override: seed (sed on base.yaml) + batch_size=8 (sed on base.yaml).",
+    "All tasks materialize source code via git worktree at SHA 71283f6."
+  ]
+}
