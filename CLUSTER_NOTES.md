@@ -28,4 +28,6 @@ decisions to discuss with advisors, re-submissions etc). Convention from
   - `eeb326b` feat(cli): add finetune_head_vit_l (linear probe for ViT-L/16)
   - `294e31f` docs(CLUSTER_NOTES): track ViT-L smoke + finetune_head_vit_l pending push
   - `2b356c9` config(vit_l16): wire finetuned_head_ckpt after head training
+  - `71283f6` docs(CLUSTER_NOTES): track ViT-L head ckpt wiring pending push
+  - `d7dd227` exp(2026-06-01_fgsm-vit-l-multiseed): D3.b ViT-Large multi-seed FGSM
   - (próximo) docs(CLUSTER_NOTES): update push pending list
