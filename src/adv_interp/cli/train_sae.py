@@ -9,7 +9,7 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset
 
 from adv_interp.config import load_config
-from adv_interp.sae.autoencoder import SparseAutoencoder
+from adv_interp.sae.autoencoder import SparseAutoencoder, TopKSparseAutoencoder
 from adv_interp.sae.trainer import SAETrainer
 from adv_interp.utils.logging import setup_logger
 from adv_interp.utils.paths import create_run_dir
@@ -183,21 +183,35 @@ def main() -> None:
 
     input_dim = activations.shape[-1]
     sae_cfg = getattr(cfg, "sae", cfg)
-    effective_sparsity = (
-        args.sparsity_coeff
-        if args.sparsity_coeff is not None
-        else getattr(sae_cfg, "sparsity_coeff", 1e-3)
-    )
-    sae = SparseAutoencoder(
-        input_dim=input_dim,
-        latent_dim=getattr(sae_cfg, "latent_dim", 256),
-        sparsity_coeff=effective_sparsity,
-    )
-    logger.info(
-        "SAE config: input_dim=%d latent_dim=%d sparsity_coeff=%g (source=%s)",
-        input_dim, getattr(sae_cfg, "latent_dim", 256), effective_sparsity,
-        "cli" if args.sparsity_coeff is not None else "config",
-    )
+    latent_dim = getattr(sae_cfg, "latent_dim", 256)
+    sae_type = getattr(sae_cfg, "type", "vanilla").lower()
+    if sae_type == "topk":
+        k = int(getattr(sae_cfg, "k", max(1, latent_dim // 8)))
+        sae = TopKSparseAutoencoder(
+            input_dim=input_dim,
+            latent_dim=latent_dim,
+            k=k,
+        )
+        logger.info(
+            "SAE config: input_dim=%d latent_dim=%d type=topk k=%d",
+            input_dim, latent_dim, k,
+        )
+    else:
+        effective_sparsity = (
+            args.sparsity_coeff
+            if args.sparsity_coeff is not None
+            else getattr(sae_cfg, "sparsity_coeff", 1e-3)
+        )
+        sae = SparseAutoencoder(
+            input_dim=input_dim,
+            latent_dim=latent_dim,
+            sparsity_coeff=effective_sparsity,
+        )
+        logger.info(
+            "SAE config: input_dim=%d latent_dim=%d type=vanilla sparsity_coeff=%g (source=%s)",
+            input_dim, latent_dim, effective_sparsity,
+            "cli" if args.sparsity_coeff is not None else "config",
+        )
 
     if labels_tensor is not None:
         dataset = TensorDataset(activations, labels_tensor)
