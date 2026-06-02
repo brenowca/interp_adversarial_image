@@ -1,0 +1,24 @@
+===[17:57:20] node=poti3 job=791436
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+===[17:57:20] git worktree add /scratch/bwsrdcarvalho//worktree-791436 @ 301af409a630f04d5525110dbf06a432c6578973
+HEAD is now at 301af40 feat(sae): add TopKSparseAutoencoder + train_sae type dispatch
+===[17:57:21] activate venv: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/.venv
+  CUDA: True NVIDIA GeForce RTX 4070
+===[17:57:23] upstream activations: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp11/activations
+/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp11/activations/clean
+/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp11/activations/fgsm
+/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp11/activations/stego
+===[17:57:23] pre-flight: TopK SAE callable from worktree code
+  TopKSparseAutoencoder OK; k= 128 ; params= 1574656
+===[17:57:24] stage 3: train_sae (TopK k=128) on mlp_11 activations
+===[17:58:03] stage 4: train_detector (logistic) on TopK latents
+===[17:58:07] stage 5: evaluate_detector
+===[17:58:09] metrics:
+{
+  "roc_auc": 0.5990079520089286,
+  "pr_auc": 0.824232377421629,
+  "accuracy": 0.7777777910232544
+}
+===[17:58:09] vanilla baseline (mlp_11, same upstream activations): AUC=0.5468 (from fgsm-layersweep/eval_mlp11/metrics.json)
+===[17:58:09] DONE

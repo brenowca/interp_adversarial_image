@@ -1,0 +1,27 @@
+slurm:
+  partition: tupi,poti,cidia
+  gpus: 1
+  cpus_per_task: 8
+  mem: 16G
+  time: "00:30:00"
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_repo_sha: 301af409a630f04d5525110dbf06a432c6578973
+  upstream_experiment: experiments/2026-05-28_fgsm-layersweep
+  upstream_activations_dir: experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp11/activations
+
+sae:
+  config: config/sae/topk.yaml
+  type: topk
+  k: 128
+  latent_dim: 1024
+
+detector:
+  type: logistic
+  clean_substrings: clean
+
+data:
+  output_root: outputs
+
+seed: 42

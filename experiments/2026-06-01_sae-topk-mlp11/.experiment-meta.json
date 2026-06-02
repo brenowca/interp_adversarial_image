@@ -1,0 +1,63 @@
+{
+  "slug": "sae-topk-mlp11",
+  "created_at": "2026-06-01T17:50:00-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "301af409a630f04d5525110dbf06a432c6578973",
+  "source_repo_dirty": false,
+  "output_dir": "outputs",
+  "kind": "derived",
+  "preregistered_decision": "D3.b SAE TopK/JumpReLU (PLAN.md / active-experiments.md parking lot) — TopK arm",
+  "convention": "experiments-inside-source-repo (2026-05-28)",
+  "upstream": {
+    "experiment": "experiments/2026-05-28_fgsm-layersweep",
+    "activations_dir": "experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp11/activations",
+    "vanilla_baseline_auc": 0.5468,
+    "vanilla_baseline_pr_auc": 0.797,
+    "rationale": "Reuses ViT-B/16 mlp_11 activations (single layer, seed=42) so the only thing differing from the vanilla SAE baseline is the parametrization (TopK structural vs L1 penalty). k=128 is sparsity-matched to vanilla's empirical L0~130."
+  },
+  "submitted_jobs": [
+    {
+      "jobid": "791436",
+      "submitted_at": "2026-06-01T17:56:03-03:00",
+      "started_at": "2026-06-01T17:57:20-03:00",
+      "completed_at": "2026-06-01T17:58:09-03:00",
+      "kind": "single",
+      "partition_requested": "tupi,poti,cidia",
+      "partition_actual": "poti3",
+      "sbatch": "sbatch/job.sh",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:49",
+      "metrics": {
+        "sae_type": "topk",
+        "k": 128,
+        "latent_dim": 1024,
+        "roc_auc": 0.5990,
+        "pr_auc": 0.8242,
+        "accuracy": 0.7778,
+        "fve": 0.957,
+        "l0": 128.0,
+        "dead_features": 0.458,
+        "sae_health_passed": false,
+        "sae_health_failure_reason": "dead_features=45.8% > 30% gate"
+      },
+      "comparison": {
+        "vanilla_baseline_auc": 0.5468,
+        "vanilla_baseline_pr_auc": 0.797,
+        "vanilla_baseline_fve": 0.948,
+        "vanilla_baseline_l0": 118.3,
+        "vanilla_baseline_dead": 0.282,
+        "vanilla_baseline_source": "experiments/2026-05-28_fgsm-layersweep/outputs/runs/eval_mlp11/metrics.json",
+        "delta_auc": 0.0522,
+        "delta_pr_auc": 0.027,
+        "delta_fve": 0.009,
+        "delta_dead": 0.176,
+        "same_upstream_activations": true
+      }
+    }
+  ],
+  "notes": []
+}
