@@ -30,4 +30,7 @@ decisions to discuss with advisors, re-submissions etc). Convention from
   - `2b356c9` config(vit_l16): wire finetuned_head_ckpt after head training
   - `71283f6` docs(CLUSTER_NOTES): track ViT-L head ckpt wiring pending push
   - `d7dd227` exp(2026-06-01_fgsm-vit-l-multiseed): D3.b ViT-Large multi-seed FGSM
+  - `d3a8fd8` docs(CLUSTER_NOTES): track ViT-L D3.b experiment pending push
+  - `301af40` feat(sae): add TopKSparseAutoencoder + train_sae type dispatch
+  - `0feccb9` exp(2026-06-01_sae-topk-mlp11): D3.b TopK SAE on mlp_11 latents
   - (próximo) docs(CLUSTER_NOTES): update push pending list
