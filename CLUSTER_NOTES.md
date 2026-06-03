@@ -12,7 +12,7 @@ decisions to discuss with advisors, re-submissions etc). Convention from
   PyPI e (b) o pacote não é importado em nenhum lugar do projeto. Fix
   desbloqueou o smoke setup no PCAD (job 788874 → 788975 OK).
 
-- [ ] `git push` dos commits locais — agente não pushuga (CLAUDE.md guardrail 1).
+- [x] `git push` dos commits locais — agente não pushuga (CLAUDE.md guardrail 1).
   Commits a push (do mais antigo pro mais recente):
   - `d432816` env: drop unused autoattack pin from requirements.txt
   - `ea79f36` docs: add CLUSTER_NOTES.md for operational tracking
@@ -34,3 +34,63 @@ decisions to discuss with advisors, re-submissions etc). Convention from
   - `301af40` feat(sae): add TopKSparseAutoencoder + train_sae type dispatch
   - `0feccb9` exp(2026-06-01_sae-topk-mlp11): D3.b TopK SAE on mlp_11 latents
   - (próximo) docs(CLUSTER_NOTES): update push pending list
+
+## 2026-06-03
+
+### Push resolvido
+
+- [x] Push concluído. `origin/main` está em `057b015` = `HEAD` local (0 commits
+  ahead, branch limpa). A lista de pendências de push da seção 2026-05-28 foi
+  integralmente pushada, **incluindo os dois commits que tinham ficado de fora
+  dela**: o snapshot factual `D3b_RESULTS.md` e o commit de tracking que o
+  precedeu. Não há mais nada pendente de push neste repo.
+
+### D3.b — execução fechada, decisão pendente (gate ~15/jun)
+
+Os 5 variantes pré-registrados do parking lot D3.b foram executados, arquivados
+e consolidados em `D3b_RESULTS.md` (pacote factual pros orientadores). Resumo do
+**que** cada um investigou e **o que saiu** — detalhe numérico completo,
+comparações controladas e caveats estão no `D3b_RESULTS.md`; raw em
+`experiments/<slug>/outputs/runs/*/metrics.json`.
+
+Baseline herdado das Fases 0-3 (frozen): H1 falsificada (Spearman ρ(ε,AUC)=+0.98,
+magnitude detector), H2 falsificada pelo gate (gap=0.12 pp).
+
+1. **`2026-05-28_fgsm-multiseed-mlp11`** — a variância do resultado negativo é
+   maior que o erro de medida? 5 seeds, ViT-B/16, mlp_10+11, ε=0.012.
+   → AUC mean=0.6494 std=0.0170 (var=2.9e-4). Resultado estável entre seeds;
+   SAE health 5/5 OK.
+
+2. **`2026-05-28_fgsm-layersweep`** — a camada onde o SAE/detector vive muda
+   H1/H2? Detector linear em mlp_0/3/6/9/11 (ViT-B/16, seed 42).
+   → AUC range [0.547 (mlp_11) … 0.720 (mlp_3)], mas **só mlp_11 passou os SAE
+   health gates** (demais falham FVE<0.9 com config vanilla padrão). Comparar AUC
+   entre camadas é ruidoso pelo lado do SAE — só mlp_11 deu um SAE válido.
+
+3. **`2026-05-28_mlp-detector-mlp11`** — a capacidade do detector é o gargalo?
+   Detector MLP (hidden=256) vs linear, mesmas latents mlp_11.
+   → AUC 0.6845 vs 0.5468 (Δ=+0.1377). Trocar linear→MLP move o número de forma
+   mensurável; rodou local-friendly (16 s).
+
+4. **`2026-06-01_fgsm-vit-l-multiseed`** — a escala do modelo muda H1/H2?
+   ViT-L/16, mlp_22+23, mesmo protocolo de 5 seeds do #1 (precedido pelo smoke
+   `2026-05-31_vit-l16-smoke`, só plumbing).
+   → AUC mean=0.4905 std=0.0043 (Δ=−0.159 vs ViT-B; 3× mais apertado). SAE
+   health 5/5 OK (FVE 0.994, dead 25-28%, perto do teto).
+
+5. **`2026-06-01_sae-topk-mlp11`** — a parametrização do SAE é o gargalo? TopK
+   k=128 sparsity-matched contra o vanilla L1, mesmas ativações mlp_11.
+   → AUC 0.5990 vs 0.5468 vanilla (Δ=+0.0522). **SAE health falhou** no gate de
+   dead features (45.8% vs teto 30%) — k=128 deixa ~metade do dicionário dead.
+
+**Pendências humanas (conversa orientadores → Breno, guardrail 4):**
+
+- [ ] **Decisão D3.b (gate ~15/jun)**: declarar H1∧H2 game-over e pivotar pro
+  paper de resultado negativo unificado com D5.b (stego), ou reabrir alguma
+  hipótese. Os números estão no `D3b_RESULTS.md`; a leitura é da reunião — o
+  agente não interpreta.
+- [ ] **JumpReLU não rodado.** O parking lot dizia "SAE TopK / JumpReLU"; só
+  TopK rodou (JumpReLU exige STE + threshold aprendível por feature, adiado).
+  Decidir se entra antes do gate.
+- [ ] **Plots/figuras** dos artefatos raw não foram gerados (1ª passada só com
+  números). Disponível se a reunião pedir.
