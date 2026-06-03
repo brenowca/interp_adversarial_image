@@ -85,12 +85,12 @@ magnitude detector), H2 falsificada pelo gate (gap=0.12 pp).
 
 **Pendências humanas (conversa orientadores → Breno, guardrail 4):**
 
-- [ ] **Decisão D3.b (gate ~15/jun)**: declarar H1∧H2 game-over e pivotar pro
-  paper de resultado negativo unificado com D5.b (stego), ou reabrir alguma
-  hipótese. Os números estão no `D3b_RESULTS.md`; a leitura é da reunião — o
-  agente não interpreta.
-- [ ] **JumpReLU não rodado.** O parking lot dizia "SAE TopK / JumpReLU"; só
-  TopK rodou (JumpReLU exige STE + threshold aprendível por feature, adiado).
-  Decidir se entra antes do gate.
+- [x] **Decisão D3.b (gate ~15/jun)**: resolvida com os orientadores —
+  **H1∧H2 não reabrem; pivot pro paper de resultado negativo unificado com D5.b
+  (stego)** + nova direção: aprofundar a análise da distribuição dos dados
+  adversariais vs. dados de treinamento. Leitura registrada em `RESEARCH_LOG.md`
+  (entrada 2026-06-03).
+- [~] **JumpReLU** — fica descartado como caminho pra reabrir H1∧H2 (a decisão
+  acima encerra essa busca). Não roda salvo se a análise de distribuição pedir.
 - [ ] **Plots/figuras** dos artefatos raw não foram gerados (1ª passada só com
   números). Disponível se a reunião pedir.

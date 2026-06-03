@@ -6,7 +6,61 @@ Convenção: entradas em ordem cronológica inversa (mais recente no topo). Data
 
 ---
 
-## 2026-04-24 — Fechamento interpretativo das Fases 0–3
+## 2026-06-03 — Decisão do gate D3.b: paper negativo + aprofundar a distribuição
+
+### Contexto
+
+Os 5 variantes pré-registrados de D3.b foram executados e arquivados entre
+2026-05-28 e 2026-06-01 (multi-seed mlp_11, sweep de camadas, detector MLP,
+ViT-Large multi-seed, SAE TopK). O pacote factual — perguntas, AUC, SAE health,
+comparações controladas e caveats — está em `D3b_RESULTS.md`; raw em
+`experiments/<slug>/outputs/runs/*/metrics.json`. Esta entrada registra a
+**leitura** que fechou o gate, decidida com os orientadores.
+
+### Veredito: H1 ∧ H2 não reabrem
+
+Nenhum dos variantes resgata as hipóteses originais. O quadro dos 5:
+
+- **Variância** (multi-seed) — o resultado negativo é estável, não ruído:
+  AUC 0.6494 ± 0.0170 em ViT-B/16. Não é um seed azarado.
+- **Camada** (sweep) — AUC varia [0.547–0.720], mas só `mlp_11` produziu um SAE
+  metodologicamente válido (demais falham FVE<0.9). A variação não vira sinal
+  introspectivo; é o SAE que muda de qualidade por camada.
+- **Capacidade do detector** (MLP) — trocar linear→MLP move AUC (0.5468→0.6845),
+  o que indica que o gargalo não era a expressividade do detector e sim o que há
+  nas latents pra ser lido.
+- **Escala** (ViT-Large) — não melhora; AUC cai pra 0.4905 (−0.159 vs ViT-B).
+  Modelo maior não expõe mais estrutura adversarial-específica.
+- **Parametrização do SAE** (TopK) — ganho marginal (+0.052) e ainda assim quebra
+  o health gate de dead features (45.8%). Não é a parametrização que segura.
+
+Conclusão consistente com o fechamento das Fases 0–3 (entrada 2026-04-24): o
+sinal introspectivo via SAE existe mas é pequeno e não atinge o limiar que
+justificaria a narrativa original. **Decisão: encerrar a busca por H1∧H2 e
+consolidar como resultado negativo, unificado com D5.b (stego)** num único paper
+de detecção negativa. Resultado negativo era pré-registrado como publicável —
+este é o desfecho previsto, não um abandono.
+
+### Nova direção: caracterizar a distribuição adversarial vs. treino
+
+A leitura "mistura" de 2026-04-24 deixou em aberto **o que** o detector de fato
+captura — a hipótese era (a) "há perturbação no manifold das ativações" +
+(b) "gradiente-assinado tem estrutura específica", com (a) explicando o sinal
+nos benignos L2-casados e (b) o acréscimo até FGSM. O paper negativo precisa
+sustentar essa leitura com evidência direta, não só com os gates falhando.
+
+**Decisão: aprofundar a análise para entender melhor a distribuição dos dados
+adversariais em relação aos dados de treinamento** — caracterizar onde, no
+espaço de ativações/latents, os exemplos adversariais caem em relação à
+distribuição limpa (de treino). Isso é o que dá conteúdo positivo ao paper
+negativo: se a detecção é essencialmente "está fora do manifold limpo", mostrar
+*isso* geometricamente é o resultado, e explica por que adversarial e benigno
+L2-casado ficam tão próximos (ambos saem do manifold) e por que o gap residual
+é pequeno.
+
+Direção decidida com os orientadores — o desenho concreto (que métricas de
+distância/densidade, clean vs adversarial vs benigno, em quais camadas) fica
+pra próxima rodada de planejamento.
 
 ### Estado consolidado
 
