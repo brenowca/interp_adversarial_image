@@ -1,0 +1,82 @@
+# Snapshot dos hiperparâmetros do experimento de decomposição.
+# Plano registrado 2026-06-22. Duas partes: (A) análise CPU sobre artefatos
+# congelados; (B) extensão benigna = 1 job GPU curto reusando CLIs existentes.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  kind: derived              # reusa SAEs + ativações de experimentos upstream
+  output_dir: outputs
+
+# ---- Parte A: decomposição (CPU puro, sem GPU) ----
+decomposition:
+  pooling: mean              # consistente com o treino do SAE
+  sae_frozen: true           # carrega sae.pt; NÃO re-treina
+  representations:
+    - x          # ativação bruta pooled (768) — teto
+    - z          # latents ReLU(enc(x)) (1024)
+    - x_hat      # reconstrução dec(z) (768) — on-manifold
+    - r          # resíduo x - x_hat (768) — off-manifold
+    - r_norm     # ||r||_2 escalar (1) — controle de magnitude pura
+    - x_hat_norm # ||x_hat||_2 escalar — controle secundário
+    - z_l1       # ||z||_1 escalar — controle secundário
+  detector:
+    type: logistic
+    standardize: true        # StandardScaler fit no treino fold
+    split: grouped_kfold     # GroupKFold por imagem-fonte (sem leakage de identidade)
+    n_splits: 5
+  metrics: [roc_auc, pr_auc]
+  tasks:
+    - clean_vs_fgsm          # principal
+    - clean_vs_stego         # liga ao D5.b
+    - clean_vs_benign        # extensão (depende da Parte B)
+
+# 6 camadas — head de maio (val_acc 0.952), seed 42 em todas
+layers:
+  - name: mlp_0
+    activations: experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp0/activations
+    sae: experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp0/sae/sae.pt
+    fve: 0.752
+  - name: mlp_3
+    activations: experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp3/activations
+    sae: experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp3/sae/sae.pt
+    fve: 0.788
+  - name: mlp_6
+    activations: experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp6/activations
+    sae: experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp6/sae/sae.pt
+    fve: 0.720
+  - name: mlp_9
+    activations: experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp9/activations
+    sae: experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp9/sae/sae.pt
+    fve: 0.698
+  - name: mlp_10            # camada canônica de fato (first-key bug)
+    activations: experiments/2026-05-28_fgsm-multiseed-mlp11/outputs/runs/activations_seed42/activations
+    sae: experiments/2026-05-28_fgsm-multiseed-mlp11/outputs/runs/sae_seed42/sae/sae.pt
+    fve: 0.937
+  - name: mlp_11
+    activations: experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp11/activations
+    sae: experiments/2026-05-28_fgsm-layersweep/outputs/runs/sae_mlp11/sae/sae.pt
+    fve: 0.948
+
+sae_arch:                    # pra reconstruir o módulo antes do load_state_dict
+  class: SparseAutoencoder   # src/adv_interp/sae/autoencoder.py
+  input_dim: 768
+  latent_dim: 1024
+  sparsity_coeff: 0.1
+
+# ---- Parte B: extensão benigna (1 job GPU curto) ----
+benign_extension:
+  head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt   # head de maio (val_acc 0.952)
+  seed: 42
+  hook_all_layers_in_one_pass: true                   # 6 camadas num forward só
+  benign_configs:
+    - config/attack/benign_gaussian_blur.yaml         # k=11 σ=3.0  L2≈20.8
+    - config/attack/benign_gaussian_noise.yaml        # σ=0.01      L2≈17.1 (flanco)
+    - config/attack/benign_jpeg_compression.yaml      # q=30        L2≈20.9
+    - config/attack/benign_random_dropout.yaml        # p=0.0005    L2≈20.0
+  max_batches: 50            # 1600 imgs/família — casado com o layersweep
+  slurm:
+    partition: tupi,poti,cidia
+    gpus: 1
+    cpus_per_task: 8
+    mem: 32G
+    time: "00:30:00"
