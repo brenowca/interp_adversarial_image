@@ -94,3 +94,54 @@ magnitude detector), H2 falsificada pelo gate (gap=0.12 pp).
   acima encerra essa busca). Não roda salvo se a análise de distribuição pedir.
 - [ ] **Plots/figuras** dos artefatos raw não foram gerados (1ª passada só com
   números). Disponível se a reunião pedir.
+
+## 2026-06-22
+
+### Reconciliação do gap H2 — achados da investigação forense
+
+Investigação da divergência FGSM ε=0.012 AUC **0.80 (Fase 3) vs 0.65 (D3.b
+multiseed)** na config nominalmente idêntica. Rastreado tudo até os artefatos no
+disco (`outputs/magnitude_sweep_v2/`, `outputs/cross_validation_20260423_201111/`
+e `experiments/2026-05-28_fgsm-multiseed-mlp11/`). Conclusões:
+
+- [ ] **Confound do head (causa raiz do gap).** 0.80 e 0.65 não são o mesmo
+  experimento medido duas vezes — usaram **heads de linear-probe diferentes**.
+  O head foi re-treinado em 28/mai (`outputs/checkpoints/vit_b16_cifar10.pt`,
+  mtime 2026-05-28 10:39: **3 épocas, batch 128, val_acc 0.952**), sobrescrevendo
+  in-place o head de abril (**1 época, batch 96, val_acc 0.9486**) que produziu o
+  0.799/0.801 canônico. FGSM faz backprop pela cabeça ⇒ heads diferentes geram
+  perturbações diferentes ⇒ AUC diferente. **O head de abril não existe mais no
+  disco** (sem cópia em nenhum experiment dir). Tudo o mais é idêntico entre os
+  dois lados: camada, max_batches=50, ε, detector logistic, classes, SAE health,
+  seed 42, código de ataque (diff vazio). **Ação**: adotar o head de maio como
+  canônico e re-rodar a cross-val H2 sobre ele (~8 min numa 4090) pra ter uma
+  tabela H2 coerente com a curva H1 e o multiseed.
+
+- [ ] **Defeito de rotulagem de camada (decisão p/ orientadores).** A AUC
+  canônica do projeto é da **`encoder_layer_10` sozinha**, não "mlp_11" nem
+  "mlp_10+11" como RESEARCH_LOG / D3b_RESULTS / glossário afirmam.
+  `train_sae.py:59-65` pega "a primeira chave não-`labels`" do .pt; com hooks
+  registrados na ordem [layer_10, layer_11], a chave 0 é sempre layer_10. O campo
+  `target_layer: encoder_layer_11.mlp` nos `params.yaml` é **config morta** (não
+  há flag de camada no `train_sae`). Vale pro multiseed e pro sweep da Fase 3
+  (ambos hookam 2 camadas e silenciosamente usam só a 10). **NÃO** afeta o
+  `2026-05-28_fgsm-layersweep`, que isola 1 camada por run (rótulos confiáveis lá).
+  **Ação**: decidir com orientadores — relabel nos docs (mlp_10 está OK) OU fix
+  de 1 linha no `train_sae` + re-run (se mlp_11 era o pretendido). Muda como a
+  tese é enunciada.
+
+- [ ] **L2 real por imagem das 4 famílias benignas.** Medir e registrar antes da
+  escrita — fechar o flanco do `gaussian_noise` (L2 17.08 vs target ~20.5 no
+  `cross_eval_report.json`; as outras 3 estão em 19.97–20.90, dentro de ±20%).
+
+- [ ] **SAEgis no `RELATED_WORK.md`** (arXiv 2605.07447). Adicionar com
+  posicionamento de não-scooping: faz a claim positiva de detecção sem os dois
+  controles que definem a contribuição daqui (sweep de ε / benigno matched-norm);
+  o resultado negativo deste projeto explica o ~99% F1 deles.
+
+### Correção a um claim anterior
+
+- Os artefatos das Fases 2/3 **não estão perdidos** (como dito numa sessão
+  anterior). `outputs/magnitude_sweep_v2/` (curva H1 completa, com SAE+detector
+  por ε) e `outputs/cross_validation_20260423_201111/` (tabela H2) estão no disco
+  e são reproduzíveis.
