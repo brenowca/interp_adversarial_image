@@ -145,3 +145,45 @@ e `experiments/2026-05-28_fgsm-multiseed-mlp11/`). Conclusões:
   anterior). `outputs/magnitude_sweep_v2/` (curva H1 completa, com SAE+detector
   por ε) e `outputs/cross_validation_20260423_201111/` (tabela H2) estão no disco
   e são reproduzíveis.
+
+### Refatoração metodológica — fonte única de avaliação (decisão + plano)
+
+**Por quê.** A investigação expôs que o pipeline canônico mede a AUC de forma
+**in-sample** (treina e avalia no mesmo conjunto — `evaluate_detector` carrega o
+dir inteiro de latents), **pooled** (clean vs {fgsm, stego} juntos), **sem
+padronização** e com detector **sub-otimizado** (5 épocas de Adam). A Part A, com
+protocolo isolado+held-out+padronizado, dá clean-vs-fgsm ≈ **1.0** (vs 0.55–0.72
+histórico) e clean-vs-stego ≈ **0.2** (anti-separável) — i.e., o "0.65" histórico
+é em boa parte artefato de pooling + sub-otimização, não fraqueza da detecção.
+Detalhe completo da comparação dos 4 eixos: ver sessão 2026-06-22.
+
+**Decisão (Breno).** Corrigir **editando o código in-place**, com **fonte única
+de verdade**, em vez de harness paralelo — o versionamento cobre o comportamento
+antigo (reproduzível no SHA anterior). Preferência registrada na memória do
+agente (`prefers-in-place-refactor-over-legacy`).
+
+**Feito nesta sessão (fundação — NÃO muda número canônico ainda):**
+
+- [x] **NOVO `src/adv_interp/detection/evaluation.py`** — fonte única:
+  `grouped_cv_auc` (GroupKFold por **imagem-fonte** → clean_i/fgsm_i/stego_i no
+  mesmo fold; padronização ajustada só no train fold; logística convergida LBFGS),
+  `h2_gate` (gate H2 em Python, com `auc_on_fgsm` **isolado** — conserta o
+  mal-rotulado do `cross_validation.sh`), `paired_groups`.
+- [x] **Part A migrada** (`experiments/2026-06-22_sae-residual-decomp`) — removido
+  o `eval_detector` privado; importa `grouped_cv_auc`; split único → **GroupKFold
+  + CIs** (média±desvio nos folds). `params.yaml`: `split: grouped_kfold`,
+  `n_splits: 5`.
+
+**A refazer no pipeline (rewire canônico — re-deriva H1/H2/D3.b):**
+
+| # | Arquivo | Mudança | Status |
+|---|---|---|---|
+| 3 | `cli/evaluate_detector.py` | medir via `grouped_cv_auc` **per-família**, não in-sample pooled; dispensa `detector.pt` pré-treinado | [ ] |
+| 4 | `cli/train_detector.py` | tirar do caminho de medição (CV treina por fold) | [ ] |
+| 5 | `cli/train_sae.py` | `--target-layer` real (mata bug first-key, `train_sae.py:59-65`) + holdout de clean (pureza A3) | [ ] |
+| 6 | `scripts/cross_validation.sh` | usar `h2_gate` com fgsm isolado; remover hack do `eval_fase1_v2` | [ ] |
+| 7 | `scripts/run_pipeline.sh`, `magnitude_sweep.sh` | trocar two-step train→eval pela chamada CV única | [ ] |
+| 8 | — | re-rodar H1/H2/D3.b no head de maio + atualizar docs/figuras | [ ] |
+
+Passos 3–7 **mudam o significado dos números canônicos** → re-derivar e validar,
+não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
