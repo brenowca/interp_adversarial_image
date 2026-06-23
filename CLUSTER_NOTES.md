@@ -178,11 +178,11 @@ agente (`prefers-in-place-refactor-over-legacy`).
 
 | # | Arquivo | Mudança | Status |
 |---|---|---|---|
-| 3 | `cli/evaluate_detector.py` | medir via `grouped_cv_auc` **per-família**, não in-sample pooled; dispensa `detector.pt` pré-treinado | [ ] |
-| 4 | `cli/train_detector.py` | tirar do caminho de medição (CV treina por fold) | [ ] |
-| 5 | `cli/train_sae.py` | `--target-layer` real (mata bug first-key, `train_sae.py:59-65`) + holdout de clean (pureza A3) | [ ] |
-| 6 | `scripts/cross_validation.sh` | usar `h2_gate` com fgsm isolado; remover hack do `eval_fase1_v2` | [ ] |
-| 7 | `scripts/run_pipeline.sh`, `magnitude_sweep.sh` | trocar two-step train→eval pela chamada CV única | [ ] |
+| 3 | `cli/evaluate_detector.py` | medir via `grouped_cv_auc` **per-família**, não in-sample pooled; dispensa `detector.pt` pré-treinado | [x] reescrito + smoke OK (mlp_10: fgsm 0.9997±0.0005, stego 0.519±0.003) |
+| 4 | `cli/train_detector.py` | tirar do caminho de medição (CV treina por fold) | [x] removido dos orquestradores; `train_detector.py` órfão (mantido p/ revisão) |
+| 5 | `cli/train_sae.py` **+ `cli/encode_latents.py`** | `--target-layer` real (mata bug first-key, `train_sae.py:59-65` e `encode_latents.py:96-103`) + holdout de clean (pureza A3) | [x] `--target-layer` + `--clean-holdout-frac` (default off); smoke de integração OK (layer_10, fgsm 0.9996/stego 0.519) |
+| 6 | `scripts/cross_validation.sh` | usar `h2_gate` com fgsm isolado; remover hack do `eval_fase1_v2` | [x] reescrito + smoke do gate OK (plumbing: gap c/ fgsm isolado) |
+| 7 | `scripts/run_pipeline.sh`, `magnitude_sweep.sh`, `benign_perturbations.sh` | trocar two-step train→eval pela chamada CV única; `--target-layer` via env `TARGET_LAYER` | [x] swap OK; CSV writers ajustados p/ schema `per_family`; bash -n OK |
 | 8 | — | re-rodar H1/H2/D3.b no head de maio + atualizar docs/figuras | [ ] |
 
 Passos 3–7 **mudam o significado dos números canônicos** → re-derivar e validar,
