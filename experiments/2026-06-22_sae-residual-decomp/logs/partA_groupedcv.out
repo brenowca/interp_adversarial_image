@@ -1,0 +1,45 @@
+2026-06-23 13:39:34,532 | INFO | === layer mlp_0 | fve=0.752 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp0/activations
+2026-06-23 13:39:34,552 | INFO |   sources: clean + ['fgsm', 'stego']
+2026-06-23 13:39:47,084 | INFO |   built reps for clean                  n=1600 (13s)
+2026-06-23 13:39:57,938 | INFO |   built reps for fgsm                   n=1600 (23s)
+2026-06-23 13:40:08,664 | INFO |   built reps for stego                  n=1600 (34s)
+2026-06-23 13:40:19,865 | INFO |   clean_vs_fgsm done
+2026-06-23 13:42:51,885 | INFO |   clean_vs_stego done
+2026-06-23 13:42:51,886 | INFO | === layer mlp_3 | fve=0.788 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp3/activations
+2026-06-23 13:42:51,898 | INFO |   sources: clean + ['fgsm', 'stego']
+2026-06-23 13:43:03,322 | INFO |   built reps for clean                  n=1600 (209s)
+2026-06-23 13:43:14,348 | INFO |   built reps for fgsm                   n=1600 (220s)
+2026-06-23 13:43:25,475 | INFO |   built reps for stego                  n=1600 (231s)
+2026-06-23 13:43:28,525 | INFO |   clean_vs_fgsm done
+2026-06-23 13:45:29,811 | INFO |   clean_vs_stego done
+2026-06-23 13:45:29,815 | INFO | === layer mlp_6 | fve=0.72 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp6/activations
+2026-06-23 13:45:29,832 | INFO |   sources: clean + ['fgsm', 'stego']
+2026-06-23 13:45:40,958 | INFO |   built reps for clean                  n=1600 (366s)
+2026-06-23 13:45:51,646 | INFO |   built reps for fgsm                   n=1600 (377s)
+2026-06-23 13:46:02,307 | INFO |   built reps for stego                  n=1600 (388s)
+2026-06-23 13:46:08,299 | INFO |   clean_vs_fgsm done
+2026-06-23 13:47:33,376 | INFO |   clean_vs_stego done
+2026-06-23 13:47:33,377 | INFO | === layer mlp_9 | fve=0.698 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp9/activations
+2026-06-23 13:47:33,395 | INFO |   sources: clean + ['fgsm', 'stego']
+2026-06-23 13:47:44,529 | INFO |   built reps for clean                  n=1600 (490s)
+2026-06-23 13:47:55,539 | INFO |   built reps for fgsm                   n=1600 (501s)
+2026-06-23 13:48:06,658 | INFO |   built reps for stego                  n=1600 (512s)
+2026-06-23 13:48:26,284 | INFO |   clean_vs_fgsm done
+2026-06-23 13:49:40,456 | INFO |   clean_vs_stego done
+2026-06-23 13:49:40,456 | INFO | === layer mlp_10 | fve=0.937 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-multiseed-mlp11/outputs/runs/activations_seed42/activations
+2026-06-23 13:49:40,479 | INFO |   sources: clean + ['fgsm', 'stego']
+2026-06-23 13:50:01,630 | INFO |   built reps for clean                  n=1600 (627s)
+2026-06-23 13:50:22,632 | INFO |   built reps for fgsm                   n=1600 (648s)
+2026-06-23 13:50:43,566 | INFO |   built reps for stego                  n=1600 (669s)
+2026-06-23 13:51:06,835 | INFO |   clean_vs_fgsm done
+2026-06-23 13:53:13,209 | INFO |   clean_vs_stego done
+2026-06-23 13:53:13,210 | INFO | === layer mlp_11 | fve=0.948 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-05-28_fgsm-layersweep/outputs/runs/activations_mlp11/activations
+2026-06-23 13:53:13,231 | INFO |   sources: clean + ['fgsm', 'stego']
+2026-06-23 13:53:24,253 | INFO |   built reps for clean                  n=1600 (830s)
+2026-06-23 13:53:35,022 | INFO |   built reps for fgsm                   n=1600 (840s)
+2026-06-23 13:53:46,267 | INFO |   built reps for stego                  n=1600 (852s)
+2026-06-23 13:54:03,979 | INFO |   clean_vs_fgsm done
+2026-06-23 13:56:04,476 | INFO |   clean_vs_stego done
+2026-06-23 13:56:04,495 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-22_sae-residual-decomp/outputs/decomposition_metrics.csv (84 rows, 990s total)
+2026-06-23 13:56:04,495 | INFO | ---- H2 gap (AUC(fgsm) - max AUC(benign)) per layer/representation ----
+2026-06-23 13:56:06,956 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-22_sae-residual-decomp/outputs/auc_vs_fve.png
