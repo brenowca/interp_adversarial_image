@@ -1,0 +1,40 @@
+{
+  "slug": "corrected-rerun",
+  "created_at": "2026-06-23T15:02:07-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "6323d1db55bdbb419c18ad67c9c581d6c0410e29",
+  "source_repo_dirty": false,
+  "output_dir": "outputs",
+  "kind": "rerun",
+  "status": "submitted",
+  "preregistered_decision": "P8 do plano de refatoracao metodologica (CLUSTER_NOTES 2026-06-22): re-derivar H1/H2 sob o protocolo de deteccao corrigido (grouped-CV per-familia, padronizado, logistica convergida, gate H2 isolado, --target-layer honesto), no head de maio. Fecha o rewire P3-P7 (SHA 6323d1d).",
+  "convention": "experiments-inside-source-repo (2026-05-28)",
+  "head": "outputs/checkpoints/vit_b16_cifar10.pt (MAIO, val_acc 0.952, seed 42)",
+  "target_layer": "encoder.layers.encoder_layer_10.mlp",
+  "stages": {
+    "H1": "scripts/magnitude_sweep.sh (8 epsilons) -> outputs/h1_sweep/magnitude_sweep_metrics.csv",
+    "H2": "scripts/cross_validation.sh (4 benigns matched-L2, reusa SAE de h1_sweep/0012) -> outputs/h2_crossval/metrics.json"
+  },
+  "prior_smoke_validation": {
+    "mlp_10_fgsm_grouped_cv": "0.9997 +/- 0.0005",
+    "mlp_10_stego_grouped_cv": "0.519",
+    "note": "historico in-sample/pooled = 0.649; diferenca e protocolo, nao capacidade"
+  },
+  "estimated_cost": "~1 GPU-h ViT-B, wall ~1h",
+  "submitted_jobs": [
+    {
+      "jobid": "797211",
+      "submitted_at": "2026-06-23T15:02:07-03:00",
+      "partition_requested": "tupi,poti,cidia",
+      "sbatch": "sbatch/job.sh",
+      "state": "PENDING"
+    }
+  ],
+  "notes": [
+    "Job 797211 submetido (Breno autorizou). Analise conjunta + ajuste/re-run se preciso.",
+    "Heavy intermediates (attacks/activations/latents) vao para outputs/ (gitignored)."
+  ]
+}

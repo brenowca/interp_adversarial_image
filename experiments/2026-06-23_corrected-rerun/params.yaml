@@ -1,0 +1,51 @@
+# Snapshot do re-run corrigido (P8). Aplica o protocolo de detecção corrigido
+# (rewire P3-P7) de ponta a ponta, no head de maio.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  kind: rerun
+  output_dir: outputs
+  protocol: corrected   # grouped-CV per-família, padronizado, logística convergida
+
+slurm:
+  partition: tupi,poti,cidia
+  gpus: 1
+  cpus_per_task: 8
+  mem: 32G
+  time: "02:00:00"
+
+model:
+  config: config/model/vit_b16.yaml
+  head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt   # MAIO (val_acc 0.952), 3 épocas
+  target_layer: encoder.layers.encoder_layer_10.mlp   # honesto via --target-layer
+  seed: 42
+
+sae:
+  config: config/sae/default.yaml   # vanilla, clean-only
+  latent_dim: 1024
+  clean_holdout_frac: 0.0           # pureza A3 desligada nesta v1 (default)
+
+detector:
+  protocol: grouped_cv
+  split: grouped_kfold              # GroupKFold por imagem-fonte
+  n_splits: 5
+  standardize: true
+  estimator: logistic               # LBFGS convergido
+  per_family: true                  # nunca pool fgsm+stego
+
+h1_sweep:
+  epsilons: [0.001, 0.002, 0.004, 0.008, 0.012, 0.016, 0.024, 0.032]
+  max_batches: 50
+  script: scripts/magnitude_sweep.sh
+
+h2_crossval:
+  benign_families:
+    - gaussian_noise
+    - gaussian_blur
+    - jpeg_compression
+    - random_dropout
+  reuse_sae_from: h1_sweep/0012      # SAE clean-only do run ε=0.012
+  script: scripts/cross_validation.sh
+  gate:                              # pré-registrado (frozen)
+    gap_threshold: 0.3
+    max_benign_threshold: 0.7
