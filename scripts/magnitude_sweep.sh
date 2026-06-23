@@ -17,6 +17,8 @@ DEFAULT_EPSILONS=(0001 0002 0004 0008 0012 0016 0024 0032)
 EPSILONS=(${EPSILONS_ONLY:-${DEFAULT_EPSILONS[@]}})
 
 MAX_BATCHES=${MAX_BATCHES:-50}
+N_SPLITS=${N_SPLITS:-5}
+TARGET_LAYER=${TARGET_LAYER:-encoder.layers.encoder_layer_10.mlp}
 BASE_CONFIG="config/base.yaml"
 MODEL_CONFIG="config/model/vit_b16.yaml"
 SAE_CONFIG="config/sae/default.yaml"
@@ -26,7 +28,7 @@ RESULTS_DIR=${RESULTS_DIR:-"outputs/magnitude_sweep_${TIMESTAMP}"}
 mkdir -p "${RESULTS_DIR}"
 
 METRICS_FILE="${RESULTS_DIR}/magnitude_sweep_metrics.csv"
-echo "epsilon,epsilon_label,attack_success_rate,clean_accuracy,attack_accuracy,detector_roc_auc,detector_pr_auc,detector_accuracy,sae_recon_mse,sae_fve,sae_L0_mean,sae_dead_fraction" > "${METRICS_FILE}"
+echo "epsilon,epsilon_label,attack_success_rate,clean_accuracy,attack_accuracy,detector_roc_auc,detector_roc_auc_std,detector_pr_auc,sae_recon_mse,sae_fve,sae_L0_mean,sae_dead_fraction" > "${METRICS_FILE}"
 
 echo "Magnitude sweep starting"
 echo "  EPSILONS      = ${EPSILONS[*]}"
@@ -69,20 +71,13 @@ for eps_label in "${EPSILONS[@]}"; do
     --config "${BASE_CONFIG}" --sae-config "${SAE_CONFIG}" \
     --activations-dir "${RUN_BASE}/activations/activations" \
     --output "${RUN_BASE}/sae" \
+    --target-layer "${TARGET_LAYER}" \
     --save-latents
 
-  python -m adv_interp.cli.train_detector \
-    --config "${BASE_CONFIG}" \
-    --latents-dir "${RUN_BASE}/sae/latents" \
-    --output "${RUN_BASE}/detector" \
-    --clean-substrings clean
-
   python -m adv_interp.cli.evaluate_detector \
-    --config "${BASE_CONFIG}" \
-    --latents "${RUN_BASE}/sae/latents" \
-    --detector "${RUN_BASE}/detector/detector.pt" \
-    --detector-type logistic \
+    --latents-dir "${RUN_BASE}/sae/latents" \
     --output "${RUN_BASE}/eval" \
+    --n-splits "${N_SPLITS}" \
     --clean-substrings clean
 
   python -m adv_interp.cli.compute_asr \
@@ -99,10 +94,14 @@ eps = int(label) / 1000.0
 det = json.load(open("${RUN_BASE}/eval/metrics.json"))
 asr = json.load(open("${RUN_BASE}/asr.json"))
 hp  = json.load(open("${RUN_BASE}/sae/sae/sae_health.json"))
+# Grouped-CV eval: pick the fgsm family (clean-vs-fgsm AUC) from per_family.
+fams = det["per_family"]
+fkeys = [k for k in fams if "fgsm" in k.lower()] or list(fams)
+fam = fams[fkeys[0]]
 row = (
     f"{eps},{label},"
     f"{asr['attack_success_rate']:.4f},{asr['clean_accuracy']:.4f},{asr['attack_accuracy']:.4f},"
-    f"{det['roc_auc']:.4f},{det['pr_auc']:.4f},{det['accuracy']:.4f},"
+    f"{fam['roc_auc_mean']:.4f},{fam['roc_auc_std']:.4f},{fam['pr_auc_mean']:.4f},"
     f"{hp['reconstruction_mse']:.5f},{hp['reconstruction_fve']:.4f},{hp['L0_mean']:.1f},{hp['dead_feature_fraction']:.4f}"
 )
 with open("${METRICS_FILE}", "a") as f:

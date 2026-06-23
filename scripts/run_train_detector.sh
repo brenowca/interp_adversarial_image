@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-python -m adv_interp.cli.train_detector   --config config/base.yaml   --latents-dir outputs/runs/example_run/sae_latents
+# Standalone detection eval: grouped-CV, per-family, on SAE latents.
+# The old train_detector wrapper is gone — detection is now a single
+# evaluate_detector call (no pre-trained detector). Old version in git history.
+python -m adv_interp.cli.evaluate_detector   --latents-dir outputs/runs/example_run/sae_latents   --output outputs/runs/example_run/eval   --clean-substrings clean

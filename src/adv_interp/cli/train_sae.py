@@ -15,8 +15,50 @@ from adv_interp.utils.logging import setup_logger
 from adv_interp.utils.paths import create_run_dir
 
 
+def _select_activation_key(
+    data: Dict, target_layer: str | None, pt_file: Path, logger=None, warn: bool = True
+):
+    """
+    Select the activation tensor from a loaded .pt dict.
+
+    When `target_layer` is given, returns the value of the (unique) key whose name
+    CONTAINS that substring; raises ValueError listing available keys if none match.
+    When `target_layer` is None, falls back to the first non-`labels` key and (if
+    `warn`) emits a warning that the layer was selected implicitly — the old silent
+    behaviour made `config.target_layer` effectively dead when activations hooked
+    multiple layers. `warn` lets callers suppress per-file repetition (warn once).
+    """
+    candidate_keys = [k for k in data.keys() if k != "labels"]
+    if not candidate_keys:
+        return None
+
+    if target_layer is not None:
+        matches = [k for k in candidate_keys if target_layer in k]
+        if not matches:
+            raise ValueError(
+                f"--target-layer '{target_layer}' matched no activation key in "
+                f"{pt_file}. Available keys: {candidate_keys}"
+            )
+        if len(matches) > 1 and warn and logger:
+            logger.warning(
+                "--target-layer '%s' matched %d keys in %s (%s); using the first.",
+                target_layer, len(matches), pt_file, matches,
+            )
+        return data[matches[0]]
+
+    chosen = candidate_keys[0]
+    if warn and logger:
+        logger.warning(
+            "No --target-layer given; implicitly using activation key '%s' (first of "
+            "%s) e.g. in %s. config.target_layer is NOT consulted here. Pass "
+            "--target-layer to select explicitly.",
+            chosen, candidate_keys, pt_file,
+        )
+    return data[chosen]
+
+
 def _load_activation_tensors(
-    activations_dir: Path, logger=None
+    activations_dir: Path, target_layer: str | None = None, logger=None
 ) -> Tuple[Dict[Path, List[torch.Tensor]], Dict[Path, List[torch.Tensor | None]]]:
     """
     Load activation tensors (and optional labels) from .pt files contained in a directory or nested subdirectories.
@@ -26,6 +68,10 @@ def _load_activation_tensors(
         clean/batch_0.pt
         fgsm/batch_0.pt
         stego/batch_0.pt
+
+    `target_layer` selects which hooked layer's activations to use (see
+    `_select_activation_key`); when None the first non-`labels` key is used with a
+    warning.
     """
     tensors: Dict[Path, List[torch.Tensor]] = {}
     labels: Dict[Path, List[torch.Tensor | None]] = {}
@@ -43,6 +89,7 @@ def _load_activation_tensors(
             len(parents),
         )
 
+    warned_implicit = False  # warn about implicit-layer selection only once
     for parent, parent_files in sorted(parents.items()):
         if logger:
             logger.info(
@@ -56,13 +103,10 @@ def _load_activation_tensors(
                 if logger:
                     logger.warning("Skipping %s: no activation tensors found", pt_file)
                 continue
-            # pick first tensor-like entry that is not labels
-            act_tensor = None
-            for k, v in data.items():
-                if k == "labels":
-                    continue
-                act_tensor = v
-                break
+            act_tensor = _select_activation_key(
+                data, target_layer, pt_file, logger=logger, warn=not warned_implicit
+            )
+            warned_implicit = True
             if act_tensor is None:
                 if logger:
                     logger.warning(
@@ -85,6 +129,31 @@ def main() -> None:
     )
     parser.add_argument(
         "--activations-dir", required=True, help="Directory with saved activations"
+    )
+    parser.add_argument(
+        "--target-layer",
+        dest="target_layer",
+        default=None,
+        help=(
+            "Substring of the activation key to select when .pt files contain "
+            "activations from multiple hooked layers (e.g. 'encoder_layer_10'). "
+            "Selects the key CONTAINING this substring; errors if none match. "
+            "If omitted, the first non-'labels' key is used and a warning is logged."
+        ),
+    )
+    parser.add_argument(
+        "--clean-holdout-frac",
+        dest="clean_holdout_frac",
+        type=float,
+        default=0.0,
+        help=(
+            "Fraction of CLEAN training samples to hold out (default 0.0 = off). "
+            "When > 0, the SAE is trained only on the clean-train split; the held-out "
+            "clean-test split is what gets saved as clean latents (--save-latents), "
+            "giving the downstream detector a clean set the SAE never saw. Split is "
+            "deterministic by global clean-sample index (index %% N >= round(frac*N) "
+            "=> train), so it is reproducible without storing a permutation."
+        ),
     )
     parser.add_argument(
         "--output", type=str, default=None, help="Optional output directory"
@@ -137,7 +206,7 @@ def main() -> None:
     logger = setup_logger(run_dir, "train_sae")
 
     tensors_by_parent, labels_by_parent = _load_activation_tensors(
-        Path(args.activations_dir), logger=logger
+        Path(args.activations_dir), target_layer=args.target_layer, logger=logger
     )
     if not tensors_by_parent:
         raise RuntimeError("No activations found.")
@@ -169,14 +238,77 @@ def main() -> None:
         [p.name for p in excluded],
     )
 
-    # Merge training activations only.
+    # Clean-holdout (P5b): deterministically split CLEAN samples into clean-train /
+    # clean-test by GLOBAL clean-sample index, so the SAE is fit only on clean-train
+    # and the downstream detector can later see a clean set the SAE never saw. The
+    # rule is index-based (no stored permutation): given holdout fraction f and a
+    # window N, a clean sample at global clean index i is TEST iff (i % N) < round(f*N),
+    # else TRAIN. We use N=100 so f is honoured at percent granularity and the split is
+    # spread evenly across batches rather than taking a contiguous tail.
+    holdout_frac = float(args.clean_holdout_frac)
+    if not (0.0 <= holdout_frac < 1.0):
+        raise ValueError(
+            f"--clean-holdout-frac must be in [0.0, 1.0); got {holdout_frac}"
+        )
+    holdout_enabled = holdout_frac > 0.0
+    _HOLDOUT_WINDOW = 100
+    _holdout_test_count = int(round(holdout_frac * _HOLDOUT_WINDOW))
+
+    def _clean_holdout_test_mask(global_indices: torch.Tensor) -> torch.Tensor:
+        """Boolean mask: True == held-out clean-test for the given global clean indices."""
+        return (global_indices % _HOLDOUT_WINDOW) < _holdout_test_count
+
+    # Merge training activations only. When holdout is enabled we drop the clean-test
+    # rows from clean parents before training; non-clean parents (in 'all' mode) and
+    # clean parents alike contribute their clean-train rows. Global clean index is
+    # assigned over clean parents in sorted order, batch by batch, matching exactly the
+    # indexing reused below in the save-latents path.
     all_tensors: List[torch.Tensor] = []
     all_labels_list: List[torch.Tensor] = []
+    clean_running_index = 0  # running global clean-sample index for the holdout rule
+    n_clean_train = 0
+    n_clean_test = 0
     for parent in training_parents:
-        all_tensors.extend(tensors_by_parent[parent])
+        parent_is_clean = _is_clean(parent)
+        parent_tensors = tensors_by_parent[parent]
         parent_labels = labels_by_parent[parent]
-        if parent_labels and all(lbl is not None for lbl in parent_labels):
-            all_labels_list.extend(parent_labels)
+        labels_ok = bool(parent_labels) and all(
+            lbl is not None for lbl in parent_labels
+        )
+        for b_idx, acts in enumerate(parent_tensors):
+            if holdout_enabled and parent_is_clean:
+                n = acts.shape[0]
+                global_idx = torch.arange(
+                    clean_running_index, clean_running_index + n
+                )
+                test_mask = _clean_holdout_test_mask(global_idx)
+                train_mask = ~test_mask
+                clean_running_index += n
+                n_clean_test += int(test_mask.sum().item())
+                n_clean_train += int(train_mask.sum().item())
+                acts_train = acts[train_mask]
+                if acts_train.shape[0] == 0:
+                    continue
+                all_tensors.append(acts_train)
+                if labels_ok:
+                    all_labels_list.append(parent_labels[b_idx][train_mask])
+            else:
+                all_tensors.append(acts)
+                if labels_ok:
+                    all_labels_list.append(parent_labels[b_idx])
+
+    if holdout_enabled:
+        logger.info(
+            "Clean-holdout enabled (frac=%.3f, window=%d): clean-train=%d clean-test=%d "
+            "(test rows excluded from SAE fit; saved as clean latents iff --save-latents).",
+            holdout_frac, _HOLDOUT_WINDOW, n_clean_train, n_clean_test,
+        )
+
+    if not all_tensors:
+        raise RuntimeError(
+            "No training activations remain after clean-holdout split. "
+            "Lower --clean-holdout-frac."
+        )
 
     activations = torch.cat(all_tensors, dim=0)
     labels_tensor = torch.cat(all_labels_list, dim=0) if all_labels_list else None
@@ -287,6 +419,12 @@ def main() -> None:
         latents_out.mkdir(parents=True, exist_ok=True)
         all_latents: List[torch.Tensor] = []
         all_labels: List[torch.Tensor] = []
+        # Replay the SAME global clean-index assignment used for the training split so
+        # that clean parents emit latents for EXACTLY the held-out clean-test rows
+        # (the complement of what the SAE was trained on). Clean parents are walked in
+        # sorted order, batch by batch — identical to the training merge above. Attack
+        # / benign parents are unaffected and saved in full.
+        save_clean_running_index = 0
         with torch.no_grad():
             # Save latents per parent folder to preserve clean/attack separation.
             for parent in sorted(tensors_by_parent):
@@ -294,9 +432,21 @@ def main() -> None:
                 parent_latents_dir.mkdir(parents=True, exist_ok=True)
                 parent_tensors = tensors_by_parent[parent]
                 parent_labels = labels_by_parent[parent]
+                parent_is_clean = _is_clean(parent)
                 parent_ds: List[torch.Tensor] = []
                 parent_lbls: List[torch.Tensor] = []
                 for idx, acts in enumerate(parent_tensors):
+                    test_mask = None
+                    if holdout_enabled and parent_is_clean:
+                        n = acts.shape[0]
+                        global_idx = torch.arange(
+                            save_clean_running_index, save_clean_running_index + n
+                        )
+                        test_mask = _clean_holdout_test_mask(global_idx)
+                        save_clean_running_index += n
+                        acts = acts[test_mask]
+                        if acts.shape[0] == 0:
+                            continue
                     acts = acts.to(trainer.device)
                     _, latent = sae(acts, return_latent=True)
                     if latent.dim() == 3:
@@ -307,10 +457,20 @@ def main() -> None:
                     latent_cpu = latent.cpu()
                     payload = {"latents": latent_cpu}
                     if parent_labels and parent_labels[idx] is not None:
-                        payload["labels"] = parent_labels[idx]
-                        parent_lbls.append(parent_labels[idx])
+                        lbl = parent_labels[idx]
+                        if test_mask is not None:
+                            lbl = lbl[test_mask]
+                        payload["labels"] = lbl
+                        parent_lbls.append(lbl)
                     torch.save(payload, parent_latents_dir / f"batch_{idx}.pt")
                     parent_ds.append(latent_cpu)
+                if holdout_enabled and parent_is_clean:
+                    logger.info(
+                        "Saved clean-holdout TEST latents only for parent '%s' "
+                        "(%d rows; SAE never trained on these).",
+                        parent.name,
+                        sum(t.shape[0] for t in parent_ds),
+                    )
                 if parent_ds:
                     agg = {"latents": torch.cat(parent_ds, dim=0)}
                     if parent_lbls:

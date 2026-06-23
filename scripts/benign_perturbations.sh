@@ -13,6 +13,8 @@ BASE_CONFIG="config/base.yaml"
 MODEL_CONFIG="config/model/vit_b16.yaml"
 SAE_CONFIG="config/sae/default.yaml"
 FGSM_CONFIG="config/attack/fgsm.yaml"
+N_SPLITS=${N_SPLITS:-5}
+TARGET_LAYER=${TARGET_LAYER:-encoder.layers.encoder_layer_10.mlp}
 
 # Create results directory with timestamp
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
@@ -24,7 +26,7 @@ echo "----------------------------------------"
 
 # Track metrics for analysis
 METRICS_FILE="${RESULTS_DIR}/benign_perturbations_metrics.csv"
-echo "perturbation_type,detector_auc,detector_pr_auc,detector_accuracy" > ${METRICS_FILE}
+echo "perturbation_type,detector_roc_auc,detector_roc_auc_std,detector_pr_auc" > ${METRICS_FILE}
 
 echo ""
 echo "First, running FGSM baseline for comparison..."
@@ -32,7 +34,7 @@ echo "============================================="
 
 # Run FGSM attack as baseline
 SUFFIX="fgsm_baseline"
-echo "Step 1/5: Generating FGSM attacks..."
+echo "Step 1/4: Generating FGSM attacks..."
 python -m adv_interp.cli.generate_attacks \
   --config ${BASE_CONFIG} \
   --model-config ${MODEL_CONFIG} \
@@ -40,35 +42,27 @@ python -m adv_interp.cli.generate_attacks \
   --output ${RESULTS_DIR}/attacks_${SUFFIX} \
   --max-batches 5
 
-echo "Step 2/5: Collecting activations..."
+echo "Step 2/4: Collecting activations..."
 python -m adv_interp.cli.collect_activations \
   --config ${BASE_CONFIG} \
   --model-config ${MODEL_CONFIG} \
   --attacks-dir ${RESULTS_DIR}/attacks_${SUFFIX}/attacks \
   --output ${RESULTS_DIR}/activations_${SUFFIX}
 
-echo "Step 3/5: Training SAE and saving latents..."
+echo "Step 3/4: Training SAE and saving latents..."
 python -m adv_interp.cli.train_sae \
   --config ${BASE_CONFIG} \
   --sae-config ${SAE_CONFIG} \
   --activations-dir ${RESULTS_DIR}/activations_${SUFFIX}/activations \
   --output ${RESULTS_DIR}/sae_${SUFFIX} \
+  --target-layer "${TARGET_LAYER}" \
   --save-latents
 
-echo "Step 4/5: Training detector..."
-python -m adv_interp.cli.train_detector \
-  --config ${BASE_CONFIG} \
-  --latents-dir ${RESULTS_DIR}/sae_${SUFFIX}/latents \
-  --output ${RESULTS_DIR}/detector_${SUFFIX} \
-  --clean-substrings clean
-
-echo "Step 5/5: Evaluating detector..."
+echo "Step 4/4: Evaluating detection (grouped-CV, per-family)..."
 python -m adv_interp.cli.evaluate_detector \
-  --config ${BASE_CONFIG} \
-  --latents ${RESULTS_DIR}/sae_${SUFFIX}/latents \
-  --detector ${RESULTS_DIR}/detector_${SUFFIX}/detector.pt \
-  --detector-type logistic \
+  --latents-dir ${RESULTS_DIR}/sae_${SUFFIX}/latents \
   --output ${RESULTS_DIR}/eval_${SUFFIX} \
+  --n-splits "${N_SPLITS}" \
   --clean-substrings clean
 
 echo ""
@@ -89,45 +83,37 @@ for perturbation in "${PERTURBATIONS[@]}"; do
         continue
     fi
     
-    echo "Step 1/5: Generating benign perturbations..."
+    echo "Step 1/4: Generating benign perturbations..."
     python -m adv_interp.cli.generate_attacks \
       --config ${BASE_CONFIG} \
       --model-config ${MODEL_CONFIG} \
       --attack-config ${ATTACK_CONFIG} \
       --output ${RESULTS_DIR}/attacks_${SUFFIX} \
       --max-batches 5
-    
-    echo "Step 2/5: Collecting activations..."
+
+    echo "Step 2/4: Collecting activations..."
     python -m adv_interp.cli.collect_activations \
       --config ${BASE_CONFIG} \
       --model-config ${MODEL_CONFIG} \
       --attacks-dir ${RESULTS_DIR}/attacks_${SUFFIX}/attacks \
       --output ${RESULTS_DIR}/activations_${SUFFIX}
-    
-    echo "Step 3/5: Training SAE and saving latents..."
+
+    echo "Step 3/4: Training SAE and saving latents..."
     python -m adv_interp.cli.train_sae \
       --config ${BASE_CONFIG} \
       --sae-config ${SAE_CONFIG} \
       --activations-dir ${RESULTS_DIR}/activations_${SUFFIX}/activations \
       --output ${RESULTS_DIR}/sae_${SUFFIX} \
+      --target-layer "${TARGET_LAYER}" \
       --save-latents
-    
-    echo "Step 4/5: Training detector..."
-    python -m adv_interp.cli.train_detector \
-      --config ${BASE_CONFIG} \
-      --latents-dir ${RESULTS_DIR}/sae_${SUFFIX}/latents \
-      --output ${RESULTS_DIR}/detector_${SUFFIX} \
-      --clean-substrings clean
-    
-    echo "Step 5/5: Evaluating detector..."
+
+    echo "Step 4/4: Evaluating detection (grouped-CV, per-family)..."
     python -m adv_interp.cli.evaluate_detector \
-      --config ${BASE_CONFIG} \
-      --latents ${RESULTS_DIR}/sae_${SUFFIX}/latents \
-      --detector ${RESULTS_DIR}/detector_${SUFFIX}/detector.pt \
-      --detector-type logistic \
+      --latents-dir ${RESULTS_DIR}/sae_${SUFFIX}/latents \
       --output ${RESULTS_DIR}/eval_${SUFFIX} \
+      --n-splits "${N_SPLITS}" \
       --clean-substrings clean
-    
+
     echo "Completed pipeline for perturbation: ${perturbation}"
 done
 

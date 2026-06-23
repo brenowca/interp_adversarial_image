@@ -21,6 +21,51 @@ from adv_interp.sae.autoencoder import SparseAutoencoder
 from adv_interp.utils.logging import setup_logger
 
 
+def _select_activation_key(
+    batch: dict, target_layer: str | None, pt_file, logger=None, warn: bool = True
+):
+    """
+    Select the activation tensor from a loaded .pt dict.
+
+    Candidate keys are non-`labels` entries holding a tensor with ndim >= 2. When
+    `target_layer` is given, returns the value of the (unique) candidate whose key name
+    CONTAINS that substring; raises ValueError listing candidates if none match. When
+    None, returns the first candidate and (if `warn`) logs a warning that the layer was
+    implicit — the old silent behaviour hid the fact that multi-layer activations
+    defaulted to whichever key came first. `warn` lets the caller warn once per run.
+    """
+    candidates = [
+        (k, v)
+        for k, v in batch.items()
+        if k != "labels" and hasattr(v, "ndim") and v.ndim >= 2
+    ]
+    if not candidates:
+        return None
+
+    if target_layer is not None:
+        matches = [(k, v) for k, v in candidates if target_layer in k]
+        if not matches:
+            raise ValueError(
+                f"--target-layer '{target_layer}' matched no activation key in "
+                f"{pt_file}. Available activation keys: {[k for k, _ in candidates]}"
+            )
+        if len(matches) > 1 and warn and logger:
+            logger.warning(
+                "--target-layer '%s' matched %d keys in %s (%s); using the first.",
+                target_layer, len(matches), pt_file, [k for k, _ in matches],
+            )
+        return matches[0][1]
+
+    chosen_key, chosen_val = candidates[0]
+    if warn and logger:
+        logger.warning(
+            "No --target-layer given; implicitly using activation key '%s' (first of "
+            "%s) e.g. in %s. Pass --target-layer to select explicitly.",
+            chosen_key, [k for k, _ in candidates], pt_file,
+        )
+    return chosen_val
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
@@ -39,6 +84,19 @@ def main() -> None:
         help="Path to a trained SAE state_dict (e.g. outputs/runs/sae_fase1_v2/sae/sae.pt).",
     )
     parser.add_argument("--output", required=True, help="Output directory for latents/.")
+    parser.add_argument(
+        "--target-layer",
+        dest="target_layer",
+        default=None,
+        help=(
+            "Substring of the activation key to select when .pt files contain "
+            "activations from multiple hooked layers (e.g. 'encoder_layer_10'). "
+            "Selects the key CONTAINING this substring; errors if none match. "
+            "If omitted, the first non-'labels' tensor key is used and a warning "
+            "is logged. Must match the --target-layer used in train_sae for the SAE "
+            "being applied."
+        ),
+    )
     parser.add_argument(
         "--latent-pool",
         choices=["mean", "max"],
@@ -81,6 +139,7 @@ def main() -> None:
     if not parents:
         raise RuntimeError(f"No parent directories under {act_root}")
 
+    warned_implicit = False  # warn about implicit-layer selection only once
     for parent in parents:
         files = sorted(parent.glob("batch_*.pt"))
         if not files:
@@ -93,14 +152,11 @@ def main() -> None:
         with torch.no_grad():
             for idx, f in enumerate(files):
                 batch = torch.load(f, map_location="cpu", weights_only=False)
-                # Pick the first tensor that looks like activations (ndim>=2, not labels).
-                act_tensor = None
-                for k, v in batch.items():
-                    if k == "labels":
-                        continue
-                    if hasattr(v, "ndim") and v.ndim >= 2:
-                        act_tensor = v
-                        break
+                act_tensor = _select_activation_key(
+                    batch, args.target_layer, f, logger=logger,
+                    warn=not warned_implicit,
+                )
+                warned_implicit = True
                 if act_tensor is None:
                     logger.warning("No activation tensor in %s, skipping", f)
                     continue
