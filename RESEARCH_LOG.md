@@ -6,6 +6,55 @@ Convenção: entradas em ordem cronológica inversa (mais recente no topo). Data
 
 ---
 
+## 2026-06-24 — Recalibração metodológica + re-run corrigido + crítica adversarial
+
+### O que aconteceu
+
+Investigação do gap "FGSM 0.80 (Fase 3) vs 0.65 (D3.b)" expôs que o **protocolo de
+detecção** canônico era defeituoso: **in-sample** (treina e avalia no mesmo
+conjunto), **pooled** (clean vs {fgsm,stego} juntos), **sem padronização**,
+detector **sub-otimizado**, e em parte no **head de abril** (sobrescrito). Além
+disso a AUC canônica era da **camada 10** (bug "first-key" em `train_sae`), não
+mlp_11/10+11 como os docs diziam.
+
+**Rewire (commits `f396f62`…`871e4df`):** fonte única `detection/evaluation.py`
+(grouped-CV por imagem-fonte, padronizado, logística convergida), `evaluate_detector`
+per-família, `train_sae`/`encode_latents` com `--target-layer` honesto,
+`cross_validation.sh` com gate H2 isolado + **medição de L2 + guard de alinhamento**.
+CLIs validados; números antigos reprodutíveis no SHA anterior.
+
+### Re-run corrigido (job 797211, head de maio, layer_10)
+
+- **H1:** AUC(ε) sobe 0.67→1.0 e **satura** em ε≥0.012. Gate falha nos 3 critérios.
+- **H2:** fgsm 0.9999; benignos 0.85–0.94; **gap 0.06**; gate falha. ⚠️ matched-L2
+  **não medido** neste run (corrigido no código; v2 emite).
+
+### Crítica adversarial (3 agentes: 1 auditoria + 2 críticos científicos)
+
+Convergência forte, **registrada como material para os orientadores** (não decide
+narrativa, não relaxa gates — guardrail 4). Detalhe em **`CRITIQUE_2026-06-24.md`**.
+Pontos principais:
+
+1. **O SAE não é load-bearing para a detecção.** A ativação **crua** `x` (sem SAE)
+   dá AUC=1.0 em **todas** as camadas, incluindo **mlp_0** — `z` (latents) ≈ 1.0,
+   às vezes menor. "via SAEs" e "introspecção" não são sustentados pela detecção; o
+   `PLAN.md`/`RELATED_WORK.md` pré-registraram exatamente esse teste de falsificação.
+2. **Drift pergunta↔resposta:** "o modelo sabe que está sob ataque?" nunca foi
+   operacionalizado; mede-se separabilidade de distribuições (trivial off-manifold).
+3. **Saturação** torna os gates não-informativos; o regime discriminante (ε≤0.004)
+   não foi usado no H2; "corrigido fortalece o negativo" é ao contrário.
+4. **Baselines obrigatórios não rodados:** Mahalanobis raw-activation (Lee 2018),
+   PGD, sonda não-linear/não-mean-pooled.
+
+**Reframe proposto (material, não decisão):** paper de métodos + negativo —
+"FGSM é linearmente separável de clean já na 1ª camada, igual a benignos L2-casados;
+sinal off-manifold de baixo nível; SAE não adiciona sobre ativação crua; sonda
+linear+mean-pool não certifica ausência de sinal fino". Decisões de escopo do v2
+(ε não-saturado, baseline raw-x, PGD, retirar framing de introspecção) ficam para
+a conversa com os orientadores.
+
+---
+
 ## 2026-06-03 — Decisão do gate D3.b: paper negativo + aprofundar a distribuição
 
 ### Contexto
