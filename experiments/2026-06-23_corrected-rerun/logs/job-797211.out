@@ -1,0 +1,135 @@
+===[15:18:50] node=tupi3 job=797211
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4090, 24564 MiB
+===[15:18:50] git worktree add /scratch/bwsrdcarvalho//worktree-797211 @ 6323d1db55bdbb419c18ad67c9c581d6c0410e29
+HEAD is now at 6323d1d refactor(scripts): remove superseded run_train_detector + benign_perturbations
+===[15:18:54] activate venv
+===[15:18:54] pre-flight: load_model + head
+  head loaded OK; target_layers = ['encoder.layers.encoder_layer_10.mlp', 'encoder.layers.encoder_layer_11.mlp']
+===[15:19:21] H1: magnitude_sweep (8 ε) on MAY head
+Magnitude sweep starting
+  EPSILONS      = 0001 0002 0004 0008 0012 0016 0024 0032
+  MAX_BATCHES   = 50
+  RESULTS_DIR   = /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep
+  METRICS_FILE  = /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/magnitude_sweep_metrics.csv
+
+==========================================
+  ε label=0001  (epsilon=0.001)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.001,0001,0.3815,0.9600,0.5938,0.6697,0.0140,0.6694,0.00980,0.9361,128.9,0.0439
+  ✓ 0001 done
+
+==========================================
+  ε label=0002  (epsilon=0.002)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.002,0002,0.6185,0.9600,0.3663,0.7849,0.0138,0.7824,0.00957,0.9373,148.1,0.0312
+  ✓ 0002 done
+
+==========================================
+  ε label=0004  (epsilon=0.004)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.004,0004,0.7617,0.9600,0.2288,0.9319,0.0047,0.9313,0.00956,0.9378,134.9,0.0303
+  ✓ 0004 done
+
+==========================================
+  ε label=0008  (epsilon=0.008)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.008,0008,0.8190,0.9600,0.1737,0.9963,0.0042,0.9972,0.00961,0.9378,137.1,0.0430
+  ✓ 0008 done
+
+==========================================
+  ε label=0012  (epsilon=0.012)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.012,0012,0.8320,0.9600,0.1613,0.9999,0.0000,0.9999,0.00973,0.9366,130.2,0.0322
+  ✓ 0012 done
+
+==========================================
+  ε label=0016  (epsilon=0.016)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.016,0016,0.8307,0.9600,0.1625,1.0000,0.0001,1.0000,0.00943,0.9385,137.5,0.0498
+  ✓ 0016 done
+
+==========================================
+  ε label=0024  (epsilon=0.024)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.024,0024,0.8171,0.9600,0.1756,1.0000,0.0000,1.0000,0.00935,0.9393,135.0,0.0352
+  ✓ 0024 done
+
+==========================================
+  ε label=0032  (epsilon=0.032)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.032,0032,0.8079,0.9600,0.1844,1.0000,0.0000,1.0000,0.00992,0.9360,135.0,0.0488
+  ✓ 0032 done
+
+==========================================
+  Sweep complete
+==========================================
+CSV: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/magnitude_sweep_metrics.csv
+epsilon  epsilon_label  attack_success_rate  clean_accuracy  attack_accuracy  detector_roc_auc  detector_roc_auc_std  detector_pr_auc  sae_recon_mse  sae_fve  sae_L0_mean  sae_dead_fraction
+0.001    0001           0.3815               0.9600          0.5938           0.6697            0.0140                0.6694           0.00980        0.9361   128.9        0.0439
+0.002    0002           0.6185               0.9600          0.3663           0.7849            0.0138                0.7824           0.00957        0.9373   148.1        0.0312
+0.004    0004           0.7617               0.9600          0.2288           0.9319            0.0047                0.9313           0.00956        0.9378   134.9        0.0303
+0.008    0008           0.8190               0.9600          0.1737           0.9963            0.0042                0.9972           0.00961        0.9378   137.1        0.0430
+0.012    0012           0.8320               0.9600          0.1613           0.9999            0.0000                0.9999           0.00973        0.9366   130.2        0.0322
+0.016    0016           0.8307               0.9600          0.1625           1.0000            0.0001                1.0000           0.00943        0.9385   137.5        0.0498
+0.024    0024           0.8171               0.9600          0.1756           1.0000            0.0000                1.0000           0.00935        0.9393   135.0        0.0352
+0.032    0032           0.8079               0.9600          0.1844           1.0000            0.0000                1.0000           0.00992        0.9360   135.0        0.0488
+===[15:48:52] H2: cross_validation (4 benigns) reusing ε=0.012 SAE
+=== Fase 3 cross-validation (corrected) ===
+  SAE          = /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0012/sae/sae/sae.pt
+  MAIN_LATENTS = /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0012/sae/latents
+  BENIGN_TYPES = gaussian_noise gaussian_blur jpeg_compression random_dropout
+  N_SPLITS     = 5
+--- benign: gaussian_noise ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign: gaussian_blur ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign: jpeg_compression ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign: random_dropout ---
+Files already downloaded and verified
+Files already downloaded and verified
+=== done. H2 report: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h2_crossval/metrics.json ===
+===[15:56:02] H1 ε-curve:
+epsilon  epsilon_label  attack_success_rate  clean_accuracy  attack_accuracy  detector_roc_auc  detector_roc_auc_std  detector_pr_auc  sae_recon_mse  sae_fve  sae_L0_mean  sae_dead_fraction
+0.001    0001           0.3815               0.9600          0.5938           0.6697            0.0140                0.6694           0.00980        0.9361   128.9        0.0439
+0.002    0002           0.6185               0.9600          0.3663           0.7849            0.0138                0.7824           0.00957        0.9373   148.1        0.0312
+0.004    0004           0.7617               0.9600          0.2288           0.9319            0.0047                0.9313           0.00956        0.9378   134.9        0.0303
+0.008    0008           0.8190               0.9600          0.1737           0.9963            0.0042                0.9972           0.00961        0.9378   137.1        0.0430
+0.012    0012           0.8320               0.9600          0.1613           0.9999            0.0000                0.9999           0.00973        0.9366   130.2        0.0322
+0.016    0016           0.8307               0.9600          0.1625           1.0000            0.0001                1.0000           0.00943        0.9385   137.5        0.0498
+0.024    0024           0.8171               0.9600          0.1756           1.0000            0.0000                1.0000           0.00935        0.9393   135.0        0.0352
+0.032    0032           0.8079               0.9600          0.1844           1.0000            0.0000                1.0000           0.00992        0.9360   135.0        0.0488
+
+===[15:56:02] H2 gate:
+{
+  "auc_on_fgsm": 0.999869140625,
+  "max_auc_on_benign": 0.9393417968750001,
+  "min_auc_on_benign": 0.8469550781249999,
+  "gap": 0.06052734374999991,
+  "gap_threshold": 0.3,
+  "gap_pass": false,
+  "max_benign_threshold": 0.7,
+  "max_benign_pass": false,
+  "H2_pass": false
+}
+===[15:56:02] DONE — corrected H1/H2 on the May head
