@@ -17,7 +17,7 @@ train_detector.py / evaluate_detector.py (recoverable via git history).
 """
 from __future__ import annotations
 
-from typing import Mapping, Sequence
+from typing import Sequence
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
@@ -106,11 +106,3 @@ def h2_gate(
         "max_benign_pass": max_b < max_benign_threshold,
         "H2_pass": (gap > gap_threshold) and (max_b < max_benign_threshold),
     }
-
-
-def paired_groups(counts: Mapping[str, int]) -> np.ndarray:
-    """Build a group vector for clean+family stacks where row i of every source
-    is the same underlying image. `counts` maps source-name -> n_rows in stack
-    order. Returns concatenated arange(n) per source so image i shares a group
-    across clean and its perturbed counterpart."""
-    return np.concatenate([np.arange(n) for n in counts.values()])

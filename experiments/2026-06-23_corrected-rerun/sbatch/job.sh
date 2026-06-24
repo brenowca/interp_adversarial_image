@@ -67,9 +67,12 @@ RESULTS_DIR="$EXPDIR/outputs/h1_sweep" bash scripts/magnitude_sweep.sh
 # benign families, encode through the SAME SAE, isolated grouped-CV + H2 gate.
 SAE012="$EXPDIR/outputs/h1_sweep/0012/sae/sae/sae.pt"
 LAT012="$EXPDIR/outputs/h1_sweep/0012/sae/latents"
+ATT012="$EXPDIR/outputs/h1_sweep/0012/attacks/attacks"   # clean/ + fgsm/ images (for L2 + guard)
 hb "H2: cross_validation (4 benigns) reusing ε=0.012 SAE"
-ls -d "$LAT012/clean" "$LAT012/fgsm" >/dev/null || { echo "FAIL: ε=0.012 latents missing"; exit 1; }
-SAE_PT="$SAE012" MAIN_LATENTS="$LAT012" RESULTS_DIR="$EXPDIR/outputs/h2_crossval" \
+ls -d "$LAT012/clean" "$LAT012/fgsm" "$ATT012/clean" "$ATT012/fgsm" >/dev/null \
+  || { echo "FAIL: ε=0.012 latents/attacks missing"; exit 1; }
+SAE_PT="$SAE012" MAIN_LATENTS="$LAT012" MAIN_ATTACKS="$ATT012" \
+  RESULTS_DIR="$EXPDIR/outputs/h2_crossval" \
   bash scripts/cross_validation.sh
 
 # ============================ Summary ================================
