@@ -40,4 +40,7 @@ experiments/*/outputs/runs/sae_*/latents/
 # Corrected-rerun (2026-06-23) heavy intermediates: per-ε sweep + per-benign runs.
 # Top-level magnitude_sweep_metrics.csv and h2_crossval/metrics.json stay tracked.
 experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/*/
+experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/*/attacks/
+experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/*/activations/
+experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/*/sae/
 experiments/2026-06-23_corrected-rerun/outputs/h2_crossval/*/
