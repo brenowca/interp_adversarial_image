@@ -1,0 +1,53 @@
+# H2-v2 — matched-L2 cross-validation in the NON-SATURATED FGSM regime (ε=0.004).
+# Closes the meeting-2026-06-24 item #2 ("H2 em ε não-saturado ~0.004") with the
+# measured-L2 control (R-C1) the v1 corrected rerun did not emit.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  kind: rerun
+  output_dir: outputs
+  protocol: corrected            # grouped-CV per-family, padronizado, logística convergida
+  closes: H2-v2                  # matched-L2 @ε=0.004 + ASR(fgsm,stego)
+
+slurm:
+  partition: tupi,poti,cidia
+  gpus: 1
+  cpus_per_task: 8
+  mem: 32G
+  time: "01:00:00"
+
+model:
+  config: config/model/vit_b16.yaml
+  head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt   # MAIO (val_acc 0.952)
+  target_layer: encoder.layers.encoder_layer_10.mlp   # same layer as the 0004 SAE
+  seed: 42
+
+reuse:                            # from 2026-06-23_corrected-rerun job 797211
+  from: experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004
+  sae: sae/sae/sae.pt             # clean-only SAE trained on ε=0.004 clean activations
+  latents: sae/latents            # clean/ fgsm/ stego/
+  attacks: attacks/attacks        # clean/ fgsm/ stego/ images (L2 + ASR + alignment guard)
+
+h2_crossval:
+  fgsm_epsilon: 0.004             # L2/img ≈ 6.85 (non-saturated; FGSM AUC < 1.0 expected)
+  matched_benigns:                # calibrated to L2≈6.85 (±10%) → benign_* → IN gate
+    suffix: l2_0004
+    families: [gaussian_noise, gaussian_blur, jpeg_compression, random_dropout]
+    measured_l2: {gaussian_noise: 6.84, gaussian_blur: 6.85, jpeg_compression: 6.91, random_dropout: 6.85}
+  control_benigns:                # L2≈20.5 (matched to ε=0.012) → ctrl_* → reported, NOT in gate
+    enabled: true
+    families: [gaussian_noise, gaussian_blur, jpeg_compression, random_dropout]
+  stego:                          # L2≈2.24 → reported (ASR + detector AUC), NOT in gate
+    reused_latents: true
+  asr_for: [fgsm, stego]          # compute_asr clean-vs-attack accuracy + ASR
+  detector:
+    protocol: grouped_cv
+    n_splits: 5
+    standardize: true
+    estimator: logistic
+    per_family: true
+  gate:                           # pré-registrado (frozen); foil = matched benigns só
+    gap_threshold: 0.3
+    max_benign_threshold: 0.7
+  l2_control:                     # R-C1: measured, target = FGSM ε=0.004 L2 (~6.85)
+    tol: 0.20

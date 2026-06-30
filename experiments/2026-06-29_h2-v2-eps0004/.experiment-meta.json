@@ -1,0 +1,35 @@
+{
+  "slug": "h2-v2-eps0004",
+  "created_at": "2026-06-30T00:00:00-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "c136251fd12b756e6ddbaf4fb569b324e93cb576",
+  "source_repo_dirty": false,
+  "output_dir": "outputs",
+  "kind": "rerun",
+  "status": "submitted",
+  "preregistered_decision": "Meeting 2026-06-24 item #2 (H2 em epsilon nao-saturado ~0.004) + advisor decision 2026-06-30 ('os dois': matched + control benigns) and stego ('ASR + AUC detector, fora do gate'). Closes H2-v2: matched-L2 MEASURED (R-C1) at FGSM eps=0.004 (L2~6.85), FGSM-vs-benign direct, plus ASR/accuracy for fgsm and stego.",
+  "convention": "experiments-inside-source-repo (2026-05-28)",
+  "head": "outputs/checkpoints/vit_b16_cifar10.pt (MAIO, val_acc 0.952, seed 42)",
+  "target_layer": "encoder.layers.encoder_layer_10.mlp",
+  "reuse_from": "experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004 (job 797211): SAE clean-only + clean/fgsm/stego latents + attacks images",
+  "stages": {
+    "H2-v2": "scripts/cross_validation.sh (MATCHED_SUFFIX=l2_0004, CONTROL_BENIGN=1) -> outputs/h2_crossval/metrics.json (per_family, gate, l2_report, matched_l2_ok, clean_alignment_ok, asr)"
+  },
+  "matched_benigns_l2": {
+    "target": 6.85,
+    "gaussian_noise": 6.84,
+    "gaussian_blur": 6.85,
+    "jpeg_compression": 6.91,
+    "random_dropout": 6.85
+  },
+  "estimated_cost": "~0.3 GPU-h (reuses SAE/latents; only benign gen+encode+eval+ASR), wall ~20-30 min",
+  "submitted_jobs": [],
+  "notes": [
+    "Reuses ε=0.004 SAE + latents from job 797211 — no re-attack, no SAE re-train.",
+    "Gate foil = matched benigns (benign_*) only; ctrl_* (L2~20.5) and stego (L2~2.24) reported but excluded from the gate by token.",
+    "Heavy intermediates (benign attacks/activations/latents) go to outputs/ (gitignored)."
+  ]
+}

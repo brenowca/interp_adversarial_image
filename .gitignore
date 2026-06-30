@@ -44,3 +44,9 @@ experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/*/attacks/
 experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/*/activations/
 experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/*/sae/
 experiments/2026-06-23_corrected-rerun/outputs/h2_crossval/*/
+
+# H2-v2 (2026-06-29) heavy intermediates: per-benign matched/control runs +
+# symlinked combined latents. Top-level metrics.json + asr_*.json stay tracked.
+experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/matched/
+experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/control/
+experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/latents/
