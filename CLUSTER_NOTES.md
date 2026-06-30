@@ -187,3 +187,9 @@ agente (`prefers-in-place-refactor-over-legacy`).
 
 Passos 3–7 **mudam o significado dos números canônicos** → re-derivar e validar,
 não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
+
+## 2026-06-30
+- [ ] git push da `main` — 2 commits locais novos (guardrail 1, agente não pusha):
+  - `c136251` feat(h2-v2): matched-L2 benigns @ε=0.004 + stego/ASR em cross_validation
+  - scaffold+submit `exp(2026-06-29_h2-v2-eps0004)` (job 798311)
+- [ ] job 798311 (H2-v2 @ε=0.004): ao terminar, registrar gate/L2/ASR no RESEARCH_LOG + tabela `2026-06-24`.

@@ -26,7 +26,15 @@
     "random_dropout": 6.85
   },
   "estimated_cost": "~0.3 GPU-h (reuses SAE/latents; only benign gen+encode+eval+ASR), wall ~20-30 min",
-  "submitted_jobs": [],
+  "submitted_jobs": [
+    {
+      "jobid": "798311",
+      "submitted_at": "2026-06-30T00:00:00-03:00",
+      "partition_requested": "tupi,poti,cidia",
+      "sbatch": "sbatch/job.sh",
+      "state": "PENDING"
+    }
+  ],
   "notes": [
     "Reuses ε=0.004 SAE + latents from job 797211 — no re-attack, no SAE re-train.",
     "Gate foil = matched benigns (benign_*) only; ctrl_* (L2~20.5) and stego (L2~2.24) reported but excluded from the gate by token.",
