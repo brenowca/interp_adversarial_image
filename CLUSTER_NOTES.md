@@ -193,3 +193,5 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
   - `c136251` feat(h2-v2): matched-L2 benigns @ε=0.004 + stego/ASR em cross_validation
   - scaffold+submit `exp(2026-06-29_h2-v2-eps0004)` (job 798311)
 - [ ] job 798311 (H2-v2 @ε=0.004): ao terminar, registrar gate/L2/ASR no RESEARCH_LOG + tabela `2026-06-24`.
+- [ ] git push: +commits `c136251..8f3ce36` (h2-v2 + decomp-eps0004 scaffolds/results).
+- [ ] job 798339 (decomp x-vs-z @ε=0.004, E3 não-saturado, CPU): ao terminar, comparar gap_x vs gap_z(0.199) + registrar no RESEARCH_LOG.

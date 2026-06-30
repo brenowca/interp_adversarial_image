@@ -20,8 +20,24 @@
   "compute": "CPU-only (no GPU, no model forward beyond frozen SAE decode); reads frozen activations",
   "estimated_cost": "~0 GPU-h; wall ~15-22 min (8 cpus, 32G)",
   "layer": "mlp_10",
-  "representations": ["x", "z", "x_hat", "r", "r_norm", "x_hat_norm", "z_l1"],
-  "submitted_jobs": [],
+  "representations": [
+    "x",
+    "z",
+    "x_hat",
+    "r",
+    "r_norm",
+    "x_hat_norm",
+    "z_l1"
+  ],
+  "submitted_jobs": [
+    {
+      "jobid": "798339",
+      "submitted_at": "2026-06-30T00:00:00-03:00",
+      "partition_requested": "tupi,poti,cidia (CPU, no gres)",
+      "sbatch": "sbatch/job.sh",
+      "state": "PENDING"
+    }
+  ],
   "notes": [
     "gap per representation = AUC(fgsm) - max AUC(clean_vs_benign_*); ctrl_*/stego excluded from gap by name.",
     "Consistency check: decomp z-gap should reproduce H2-v2 gate gap 0.199 (else pooling/standardization differs)."
