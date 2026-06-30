@@ -5,7 +5,7 @@
   "cluster": "PCAD/UFRGS",
   "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
   "source_repo_branch": "main",
-  "source_repo_sha": "PENDING",
+  "source_repo_sha": "8f3ce36f79a78393359ebb726749f03498972357",
   "source_repo_dirty": false,
   "output_dir": "outputs",
   "kind": "derived",
