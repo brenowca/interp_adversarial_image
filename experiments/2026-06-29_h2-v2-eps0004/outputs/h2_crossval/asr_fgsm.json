@@ -1,0 +1,10 @@
+{
+  "attacks_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/attacks/attacks",
+  "clean_name": "clean",
+  "attack_name": "fgsm",
+  "clean_accuracy": 0.96,
+  "attack_accuracy": 0.22875,
+  "attack_success_rate": 0.76171875,
+  "n_clean": 1600,
+  "n_attack": 1600
+}

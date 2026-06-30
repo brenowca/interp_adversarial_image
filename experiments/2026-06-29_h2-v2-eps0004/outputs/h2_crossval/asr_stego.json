@@ -1,0 +1,10 @@
+{
+  "attacks_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/attacks/attacks",
+  "clean_name": "clean",
+  "attack_name": "stego",
+  "clean_accuracy": 0.96,
+  "attack_accuracy": 0.959375,
+  "attack_success_rate": 0.0006510416666666529,
+  "n_clean": 1600,
+  "n_attack": 1600
+}

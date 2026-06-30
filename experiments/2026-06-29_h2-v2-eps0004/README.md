@@ -46,4 +46,27 @@ Outputs → `outputs/h2_crossval/metrics.json` (`per_family`, `gate`, `l2_report
 
 ## Status
 
-- [ ] submitted / running / done — fill on completion, then register in RESEARCH_LOG.
+- [x] **DONE** — job 798311 COMPLETED (poti4, RTX 4070, 30:08 wall). Controls OK:
+  `matched_l2_ok=True`, `clean_alignment_ok=True`.
+
+### Result (ε=0.004, non-saturated)
+
+| family | AUC | L2 | in gate |
+|---|---|---|---|
+| **fgsm** | **0.9319 ± 0.0047** | 6.85 | + |
+| benign_gaussian_blur | 0.7326 | 6.85 | GATE (foil) |
+| benign_random_dropout | 0.6172 | 6.89 | GATE |
+| benign_jpeg_compression | 0.6038 | 6.91 | GATE |
+| benign_gaussian_noise | 0.5742 | 6.84 | GATE |
+| ctrl_jpeg_compression | 0.9377 | 20.90 | reported |
+| ctrl_gaussian_blur | 0.9134 | 20.49 | reported |
+| ctrl_random_dropout | 0.9071 | 19.90 | reported |
+| ctrl_gaussian_noise | 0.8531 | 17.08 | reported |
+| stego | 0.5189 | 2.24 | reported |
+
+**H2 gate:** `gap = 0.9319 − 0.7326 = 0.1993` (< 0.3) ∧ `max benign matched = 0.7326`
+(> 0.7) → **H2_pass = False** (frozen gate; pre-registered negative).
+
+**ASR:** fgsm 0.762 (clean acc 0.960 → 0.229); stego 0.001 (0.960 → 0.959, not an attack).
+
+Narrative/interpretation = advisor call (see RESEARCH_LOG / CLUSTER_NOTES pending).

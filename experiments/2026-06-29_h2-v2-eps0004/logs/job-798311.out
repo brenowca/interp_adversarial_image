@@ -1,0 +1,80 @@
+===[12:59:24] node=poti4 job=798311
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+===[12:59:24] git worktree add /scratch/bwsrdcarvalho//worktree-798311 @ c136251fd12b756e6ddbaf4fb569b324e93cb576
+HEAD is now at c136251 feat(h2-v2): matched-L2 benigns @ε=0.004 + stego/ASR in cross-validation
+===[12:59:29] activate venv
+===[12:59:29] pre-flight: 0004 reuse artifacts
+  all 0004 reuse artifacts present
+===[12:59:29] H2-v2: matched (L2≈6.85) + control (L2≈20.5) benigns + stego + ASR
+=== Fase 3 cross-validation (corrected + hardened + H2-v2) ===
+  SAE=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae.pt
+  MAIN_LATENTS=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/latents  MAIN_ATTACKS=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/attacks/attacks
+  TARGET_LAYER=encoder.layers.encoder_layer_10.mlp  N_SPLITS=5  L2_TOL=±0.20
+  MATCHED_SUFFIX=l2_0004  CONTROL_BENIGN=1
+  + reusing stego latents (reported, outside H2 gate)
+--- benign(matched): gaussian_noise  cfg=config/attack/benign_gaussian_noise_l2_0004.yaml  -> family benign_gaussian_noise ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(matched): gaussian_blur  cfg=config/attack/benign_gaussian_blur_l2_0004.yaml  -> family benign_gaussian_blur ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(matched): jpeg_compression  cfg=config/attack/benign_jpeg_compression_l2_0004.yaml  -> family benign_jpeg_compression ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(matched): random_dropout  cfg=config/attack/benign_random_dropout_l2_0004.yaml  -> family benign_random_dropout ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(control): gaussian_noise  cfg=config/attack/benign_gaussian_noise.yaml  -> family ctrl_gaussian_noise ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(control): gaussian_blur  cfg=config/attack/benign_gaussian_blur.yaml  -> family ctrl_gaussian_blur ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(control): jpeg_compression  cfg=config/attack/benign_jpeg_compression.yaml  -> family ctrl_jpeg_compression ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(control): random_dropout  cfg=config/attack/benign_random_dropout.yaml  -> family ctrl_random_dropout ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- ASR/accuracy: fgsm, stego ---
+L2: fgsm=6.85
+   benign_gaussian_noise  L2=6.84 ratio=1.00 within±20%=True gate=True aligned=True
+   benign_gaussian_blur   L2=6.85 ratio=1.00 within±20%=True gate=True aligned=True
+   benign_jpeg_compression L2=6.91 ratio=1.01 within±20%=True gate=True aligned=True
+   benign_random_dropout  L2=6.89 ratio=1.00 within±20%=True gate=True aligned=True
+   ctrl_gaussian_noise    L2=17.08 ratio=2.49 within±20%=False gate=False aligned=True
+   ctrl_gaussian_blur     L2=20.49 ratio=2.99 within±20%=False gate=False aligned=True
+   ctrl_jpeg_compression  L2=20.90 ratio=3.05 within±20%=False gate=False aligned=True
+   ctrl_random_dropout    L2=19.90 ratio=2.90 within±20%=False gate=False aligned=True
+   stego                  L2=2.24 ratio=0.33 (reported, outside gate)
+matched_l2_ok(benign_*)=True  clean_alignment_ok=True
+   ASR[fgsm]: clean_acc=0.960 attack_acc=0.229 ASR=0.762
+   ASR[stego]: clean_acc=0.960 attack_acc=0.959 ASR=0.001
+=== done. H2-v2 report (gate + L2 control + ASR): /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json ===
+===[13:29:32] H2-v2 gate + L2 control + ASR:
+gate: {
+  "auc_on_fgsm": 0.93189453125,
+  "max_auc_on_benign": 0.7325693359375,
+  "min_auc_on_benign": 0.5741933593749999,
+  "gap": 0.19932519531250004,
+  "gap_threshold": 0.3,
+  "gap_pass": false,
+  "max_benign_threshold": 0.7,
+  "max_benign_pass": false,
+  "H2_pass": false
+}
+matched_l2_ok: True  clean_alignment_ok: True
+asr: {
+  "fgsm": {
+    "clean_accuracy": 0.96,
+    "attack_accuracy": 0.22875,
+    "attack_success_rate": 0.76171875
+  },
+  "stego": {
+    "clean_accuracy": 0.96,
+    "attack_accuracy": 0.959375,
+    "attack_success_rate": 0.0006510416666666529
+  }
+}
+===[13:29:32] DONE — H2-v2 (ε=0.004) on the May head
