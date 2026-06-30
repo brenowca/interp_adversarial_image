@@ -1,0 +1,47 @@
+# x-vs-z decomposition in the NON-SATURATED regime (FGSM ε=0.004), layer mlp_10.
+# Closes ANALYSIS_SPEC E3 / checklist item 3 at ε=0.004: the saturated decomposition
+# (2026-06-22, ε=0.012) found x=z=1.0 (SAE not load-bearing) but only in the
+# saturated regime. This re-measures {x,z,x̂,r,‖r‖} per family at ε=0.004 so the
+# SAE-headroom objection (a) and the x-vs-z specificity gap (b) are tested where the
+# detector is NOT saturated. CPU-only, reuses frozen activations + the ε=0.004 SAE.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  kind: derived              # reuses ε=0.004 SAE + raw activations; no model, no GPU
+  output_dir: outputs
+
+decomposition:
+  pooling: mean              # matches the detector (mean-pool over tokens)
+  sae_frozen: true           # loads the ε=0.004 sae.pt; NEVER re-trains
+  representations:
+    - x          # raw pooled activation (768) — ceiling
+    - z          # ReLU(enc(x)) pooled (1024) — what H2-v2 used (detector input)
+    - x_hat      # dec(z) (768) — on-manifold
+    - r          # x - x_hat (768) — off-manifold residual
+    - r_norm     # ||r||_2 (1) — pure-magnitude control
+    - x_hat_norm # ||x_hat||_2 (1) — scalar control
+    - z_l1       # ||z||_1 (1) — scalar control
+  detector:
+    type: logistic
+    standardize: true        # StandardScaler fit on train fold only
+    split: grouped_kfold     # GroupKFold by source image (no identity leakage)
+    n_splits: 5
+  metrics: [roc_auc, pr_auc]
+  # The driver auto-discovers tasks from the activation subdirs:
+  #   clean_vs_fgsm (positive), clean_vs_benign_* (4 matched @L2≈6.85 → in H2 gap),
+  #   clean_vs_ctrl_* (4 control @L2≈20.5 → reported, excluded from gap),
+  #   clean_vs_stego (reported, excluded from gap).
+  # gap per representation = AUC(fgsm) − max AUC(clean_vs_benign_*).
+
+# Single canonical layer (the H2-v2 gate layer); ε=0.004 SAE (clean-only, FVE 0.938).
+layers:
+  - name: mlp_10
+    activations: experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10   # assembled by sbatch (symlinks)
+    sae: experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae.pt
+    fve: 0.9378
+
+sae_arch:
+  class: SparseAutoencoder
+  input_dim: 768
+  latent_dim: 1024
+  sparsity_coeff: 0.1

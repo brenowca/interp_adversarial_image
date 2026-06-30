@@ -1,0 +1,29 @@
+{
+  "slug": "decomp-eps0004",
+  "created_at": "2026-06-30T00:00:00-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "PENDING",
+  "source_repo_dirty": false,
+  "output_dir": "outputs",
+  "kind": "derived",
+  "status": "submitted",
+  "preregistered_decision": "ANALYSIS_SPEC E3 / checklist item 3 at eps=0.004. Tests the SAE-headroom objection (x vs z) in the NON-saturated regime, complementing the saturated decomposition (2026-06-22, eps=0.012). Answers: (a) does x ~ z at eps=0.004? (b) gap_x vs gap_z (=0.199 from H2-v2 job 798311).",
+  "convention": "experiments-inside-source-repo (2026-05-28)",
+  "driver": "residual_decomposition.py (frozen snapshot of 2026-06-22 tool, identical)",
+  "reuse_from": [
+    "2026-06-23_corrected-rerun/.../h1_sweep/0004: raw activations clean/fgsm/stego + clean-only SAE (FVE 0.938)",
+    "2026-06-29_h2-v2-eps0004: matched benign (benign_*) + control benign (ctrl_*) raw activations"
+  ],
+  "compute": "CPU-only (no GPU, no model forward beyond frozen SAE decode); reads frozen activations",
+  "estimated_cost": "~0 GPU-h; wall ~15-22 min (8 cpus, 32G)",
+  "layer": "mlp_10",
+  "representations": ["x", "z", "x_hat", "r", "r_norm", "x_hat_norm", "z_l1"],
+  "submitted_jobs": [],
+  "notes": [
+    "gap per representation = AUC(fgsm) - max AUC(clean_vs_benign_*); ctrl_*/stego excluded from gap by name.",
+    "Consistency check: decomp z-gap should reproduce H2-v2 gate gap 0.199 (else pooling/standardization differs)."
+  ]
+}
