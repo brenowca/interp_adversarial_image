@@ -9,7 +9,7 @@
   "source_repo_dirty": false,
   "output_dir": "outputs",
   "kind": "rerun",
-  "status": "submitted",
+  "status": "done",
   "preregistered_decision": "Meeting 2026-06-24 item #2 (H2 em epsilon nao-saturado ~0.004) + advisor decision 2026-06-30 ('os dois': matched + control benigns) and stego ('ASR + AUC detector, fora do gate'). Closes H2-v2: matched-L2 MEASURED (R-C1) at FGSM eps=0.004 (L2~6.85), FGSM-vs-benign direct, plus ASR/accuracy for fgsm and stego.",
   "convention": "experiments-inside-source-repo (2026-05-28)",
   "head": "outputs/checkpoints/vit_b16_cifar10.pt (MAIO, val_acc 0.952, seed 42)",
@@ -32,12 +32,25 @@
       "submitted_at": "2026-06-30T00:00:00-03:00",
       "partition_requested": "tupi,poti,cidia",
       "sbatch": "sbatch/job.sh",
-      "state": "PENDING"
+      "state": "COMPLETED",
+      "wall": "00:30:08"
     }
   ],
   "notes": [
-    "Reuses ε=0.004 SAE + latents from job 797211 — no re-attack, no SAE re-train.",
+    "Reuses \u03b5=0.004 SAE + latents from job 797211 \u2014 no re-attack, no SAE re-train.",
     "Gate foil = matched benigns (benign_*) only; ctrl_* (L2~20.5) and stego (L2~2.24) reported but excluded from the gate by token.",
     "Heavy intermediates (benign attacks/activations/latents) go to outputs/ (gitignored)."
-  ]
+  ],
+  "result_summary": {
+    "H2_pass": false,
+    "auc_fgsm_eps0004": 0.9319,
+    "max_auc_benign_matched": 0.7326,
+    "gap": 0.1993,
+    "max_benign_family": "benign_gaussian_blur",
+    "matched_l2_ok": true,
+    "clean_alignment_ok": true,
+    "asr_fgsm": 0.762,
+    "asr_stego": 0.001,
+    "note": "ctrl benigns @L2~20.5 AUC 0.85-0.94 (vs matched 0.57-0.73): residual benign detectability is largely a norm effect."
+  }
 }
