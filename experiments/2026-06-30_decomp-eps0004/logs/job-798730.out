@@ -1,0 +1,121 @@
+===[09:07:10] node=poti3 job=798730
+===[09:07:10] assemble activations dir (symlinks to frozen activations)
+  families:
+    benign_gaussian_blur: 50 batches
+    benign_gaussian_noise: 50 batches
+    benign_jpeg_compression: 50 batches
+    benign_random_dropout: 50 batches
+    clean: 50 batches
+    ctrl_gaussian_blur: 50 batches
+    ctrl_gaussian_noise: 50 batches
+    ctrl_jpeg_compression: 50 batches
+    ctrl_random_dropout: 50 batches
+    fgsm: 50 batches
+    stego: 50 batches
+===[09:07:10] run residual_decomposition.py (mlp_10, ε=0.004)
+2026-07-02 09:07:45,798 | INFO | === layer mlp_10 | fve=0.9378 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10
+2026-07-02 09:07:45,809 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout', 'stego', 'ctrl_gaussian_blur', 'ctrl_gaussian_noise', 'ctrl_jpeg_compression', 'ctrl_random_dropout']
+2026-07-02 09:08:08,975 | INFO |   built reps for benign_gaussian_blur   n=1600 (23s)
+2026-07-02 09:08:30,141 | INFO |   built reps for benign_gaussian_noise  n=1600 (44s)
+2026-07-02 09:08:50,147 | INFO |   built reps for benign_jpeg_compression n=1600 (64s)
+2026-07-02 09:09:10,749 | INFO |   built reps for benign_random_dropout  n=1600 (85s)
+2026-07-02 09:09:32,453 | INFO |   built reps for clean                  n=1600 (107s)
+2026-07-02 09:09:52,718 | INFO |   built reps for ctrl_gaussian_blur     n=1600 (127s)
+2026-07-02 09:10:13,446 | INFO |   built reps for ctrl_gaussian_noise    n=1600 (148s)
+2026-07-02 09:10:33,964 | INFO |   built reps for ctrl_jpeg_compression  n=1600 (168s)
+2026-07-02 09:10:53,704 | INFO |   built reps for ctrl_random_dropout    n=1600 (188s)
+2026-07-02 09:11:14,883 | INFO |   built reps for fgsm                   n=1600 (209s)
+2026-07-02 09:11:37,205 | INFO |   built reps for stego                  n=1600 (231s)
+2026-07-02 09:14:46,166 | INFO |   clean_vs_fgsm done (420s; fgsm x=0.9888 z=0.9319)
+2026-07-02 09:20:51,658 | INFO |   clean_vs_benign_gaussian_blur done (786s; fgsm x=0.9888 z=0.9319)
+2026-07-02 09:28:06,981 | INFO |   clean_vs_benign_gaussian_noise done (1221s; fgsm x=0.9888 z=0.9319)
+2026-07-02 09:35:25,946 | INFO |   clean_vs_benign_jpeg_compression done (1660s; fgsm x=0.9888 z=0.9319)
+2026-07-02 09:43:26,445 | INFO |   clean_vs_benign_random_dropout done (2141s; fgsm x=0.9888 z=0.9319)
+2026-07-02 09:49:32,575 | INFO |   clean_vs_stego done (2507s; fgsm x=0.9888 z=0.9319)
+2026-07-02 09:53:01,823 | INFO |   clean_vs_ctrl_gaussian_blur done (2716s; fgsm x=0.9888 z=0.9319)
+2026-07-02 09:57:52,059 | INFO |   clean_vs_ctrl_gaussian_noise done (3006s; fgsm x=0.9888 z=0.9319)
+2026-07-02 10:00:44,378 | INFO |   clean_vs_ctrl_jpeg_compression done (3179s; fgsm x=0.9888 z=0.9319)
+2026-07-02 10:04:59,726 | INFO |   clean_vs_ctrl_random_dropout done (3434s; fgsm x=0.9888 z=0.9319)
+2026-07-02 10:04:59,733 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-30_decomp-eps0004/outputs/decomposition_metrics.csv (70 rows, 3434s total)
+2026-07-02 10:04:59,733 | INFO | ---- H2 gap (AUC(fgsm) - max AUC(benign)) per layer/representation ----
+2026-07-02 10:04:59,733 | INFO |   mlp_10  r           gap=+0.0790 (fgsm=0.990 maxben=0.911)
+2026-07-02 10:04:59,733 | INFO |   mlp_10  r_norm      gap=+0.0536 (fgsm=0.594 maxben=0.540)
+2026-07-02 10:04:59,733 | INFO |   mlp_10  x           gap=+0.0657 (fgsm=0.989 maxben=0.923)
+2026-07-02 10:04:59,733 | INFO |   mlp_10  x_hat       gap=+0.1776 (fgsm=0.963 maxben=0.785)
+2026-07-02 10:04:59,733 | INFO |   mlp_10  x_hat_norm  gap=+0.0130 (fgsm=0.570 maxben=0.557)
+2026-07-02 10:04:59,733 | INFO |   mlp_10  z           gap=+0.1994 (fgsm=0.932 maxben=0.733)
+2026-07-02 10:04:59,733 | INFO |   mlp_10  z_l1        gap=+0.0257 (fgsm=0.578 maxben=0.552)
+2026-07-02 10:05:05,106 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-30_decomp-eps0004/outputs/auc_vs_fve.png
+===[10:05:16] decomposition_metrics.csv (x vs z and the rest):
+layer   task                              representation  roc_auc  roc_auc_std  pr_auc  n_folds  n     fve
+mlp_10  clean_vs_fgsm                     x               0.9888   0.0017       0.9898  5        3200  0.9378
+mlp_10  clean_vs_fgsm                     z               0.9319   0.0047       0.9313  5        3200  0.9378
+mlp_10  clean_vs_fgsm                     x_hat           0.9626   0.0048       0.966   5        3200  0.9378
+mlp_10  clean_vs_fgsm                     r               0.9901   0.0025       0.9911  5        3200  0.9378
+mlp_10  clean_vs_fgsm                     r_norm          0.5937   0.0129       0.5822  5        3200  0.9378
+mlp_10  clean_vs_fgsm                     x_hat_norm      0.5696   0.0037       0.5791  5        3200  0.9378
+mlp_10  clean_vs_fgsm                     z_l1            0.5779   0.0028       0.5845  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_blur     x               0.9231   0.0084       0.9239  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_blur     z               0.7325   0.0066       0.7164  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_blur     x_hat           0.785    0.0057       0.7808  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_blur     r               0.9111   0.0059       0.9128  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_blur     r_norm          0.5401   0.0052       0.5354  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_blur     x_hat_norm      0.5566   0.0022       0.5531  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_blur     z_l1            0.5522   0.0018       0.5483  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_noise    x               0.6725   0.0065       0.661   5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_noise    z               0.5741   0.007        0.5628  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_noise    x_hat           0.6075   0.004        0.6029  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_noise    r               0.6603   0.0041       0.6484  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_noise    r_norm          0.5048   0.0011       0.5097  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_noise    x_hat_norm      0.5121   0.001        0.5131  5        3200  0.9378
+mlp_10  clean_vs_benign_gaussian_noise    z_l1            0.5102   0.0008       0.5111  5        3200  0.9378
+mlp_10  clean_vs_benign_jpeg_compression  x               0.7209   0.0125       0.7093  5        3200  0.9378
+mlp_10  clean_vs_benign_jpeg_compression  z               0.6039   0.0063       0.59    5        3200  0.9378
+mlp_10  clean_vs_benign_jpeg_compression  x_hat           0.6532   0.0089       0.6453  5        3200  0.9378
+mlp_10  clean_vs_benign_jpeg_compression  r               0.6984   0.0114       0.6858  5        3200  0.9378
+mlp_10  clean_vs_benign_jpeg_compression  r_norm          0.5012   0.0016       0.5042  5        3200  0.9378
+mlp_10  clean_vs_benign_jpeg_compression  x_hat_norm      0.5148   0.0017       0.5162  5        3200  0.9378
+mlp_10  clean_vs_benign_jpeg_compression  z_l1            0.5143   0.0017       0.5144  5        3200  0.9378
+mlp_10  clean_vs_benign_random_dropout    x               0.7052   0.0088       0.703   5        3200  0.9378
+mlp_10  clean_vs_benign_random_dropout    z               0.6172   0.0051       0.6082  5        3200  0.9378
+mlp_10  clean_vs_benign_random_dropout    x_hat           0.6589   0.0077       0.6582  5        3200  0.9378
+mlp_10  clean_vs_benign_random_dropout    r               0.6871   0.0082       0.6804  5        3200  0.9378
+mlp_10  clean_vs_benign_random_dropout    r_norm          0.5161   0.0022       0.5182  5        3200  0.9378
+mlp_10  clean_vs_benign_random_dropout    x_hat_norm      0.5066   0.0024       0.5079  5        3200  0.9378
+mlp_10  clean_vs_benign_random_dropout    z_l1            0.5055   0.0026       0.5058  5        3200  0.9378
+mlp_10  clean_vs_stego                    x               0.5423   0.0056       0.5395  5        3200  0.9378
+mlp_10  clean_vs_stego                    z               0.519    0.0043       0.5186  5        3200  0.9378
+mlp_10  clean_vs_stego                    x_hat           0.5324   0.0051       0.531   5        3200  0.9378
+mlp_10  clean_vs_stego                    r               0.5385   0.0066       0.5364  5        3200  0.9378
+mlp_10  clean_vs_stego                    r_norm          0.502    0.0008       0.5051  5        3200  0.9378
+mlp_10  clean_vs_stego                    x_hat_norm      0.5023   0.0012       0.5048  5        3200  0.9378
+mlp_10  clean_vs_stego                    z_l1            0.5026   0.0009       0.5049  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_blur       x               0.9946   0.0019       0.9948  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_blur       z               0.9133   0.01         0.91    5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_blur       x_hat           0.9524   0.0056       0.9547  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_blur       r               0.9951   0.0009       0.9954  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_blur       r_norm          0.6069   0.0075       0.5917  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_blur       x_hat_norm      0.6495   0.0044       0.6472  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_blur       z_l1            0.6351   0.0044       0.6299  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_noise      x               0.9759   0.0044       0.9779  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_noise      z               0.853    0.0106       0.8458  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_noise      x_hat           0.913    0.0035       0.9166  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_noise      r               0.9746   0.0047       0.9761  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_noise      r_norm          0.5188   0.0015       0.5231  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_noise      x_hat_norm      0.5873   0.0052       0.5781  5        3200  0.9378
+mlp_10  clean_vs_ctrl_gaussian_noise      z_l1            0.5764   0.0051       0.5661  5        3200  0.9378
+mlp_10  clean_vs_ctrl_jpeg_compression    x               0.9971   0.0008       0.9974  5        3200  0.9378
+mlp_10  clean_vs_ctrl_jpeg_compression    z               0.9379   0.005        0.9375  5        3200  0.9378
+mlp_10  clean_vs_ctrl_jpeg_compression    x_hat           0.9746   0.0047       0.9759  5        3200  0.9378
+mlp_10  clean_vs_ctrl_jpeg_compression    r               0.9985   0.0003       0.9986  5        3200  0.9378
+mlp_10  clean_vs_ctrl_jpeg_compression    r_norm          0.5223   0.007        0.5111  5        3200  0.9378
+mlp_10  clean_vs_ctrl_jpeg_compression    x_hat_norm      0.5568   0.0042       0.5562  5        3200  0.9378
+mlp_10  clean_vs_ctrl_jpeg_compression    z_l1            0.5474   0.0033       0.5441  5        3200  0.9378
+mlp_10  clean_vs_ctrl_random_dropout      x               0.9848   0.0019       0.9856  5        3200  0.9378
+mlp_10  clean_vs_ctrl_random_dropout      z               0.907    0.0112       0.9046  5        3200  0.9378
+mlp_10  clean_vs_ctrl_random_dropout      x_hat           0.9498   0.0116       0.9483  5        3200  0.9378
+mlp_10  clean_vs_ctrl_random_dropout      r               0.985    0.0014       0.9856  5        3200  0.9378
+mlp_10  clean_vs_ctrl_random_dropout      r_norm          0.5611   0.0058       0.5568  5        3200  0.9378
+mlp_10  clean_vs_ctrl_random_dropout      x_hat_norm      0.5389   0.0027       0.5299  5        3200  0.9378
+mlp_10  clean_vs_ctrl_random_dropout      z_l1            0.5178   0.0032       0.5122  5        3200  0.9378
+===[10:05:16] DONE — x-vs-z decomposition @ε=0.004 (gap per representation in the log above)

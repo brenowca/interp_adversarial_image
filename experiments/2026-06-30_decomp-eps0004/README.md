@@ -43,4 +43,22 @@ gap per representation in the job log. Est. ~15–22 min, CPU-only, ~0 GPU-h.
 
 ## Status
 
-- [ ] submitted / running / done.
+- [x] **DONE** — job 798730 COMPLETED (poti3, 58:07). CSV: `outputs/decomposition_metrics.csv` (70 rows).
+- Prior job 798339 TIMEOUT (1h, 9/10 tasks, CSV unwritten) → fixed (incremental CSV + gap-first + 2h).
+
+### Result (mlp_10, ε=0.004) — gap = AUC(fgsm) − max AUC(benign matched)
+
+| rep | AUC(fgsm) | max benign | **gap** |
+|---|---|---|---|
+| x (raw) | 0.989 | 0.923 | **0.066** |
+| **z (SAE latents)** | 0.932 | 0.733 | **0.199** |
+| x_hat (recon) | 0.963 | 0.785 | 0.178 |
+| r (residual) | 0.990 | 0.911 | 0.079 |
+| r_norm / x_hat_norm / z_l1 | ~0.57 | ~0.55 | ≤0.05 |
+
+**gap_z (0.199) > gap_x (0.066)** — the SAE encoding is MORE adversarial-specific than
+raw x in the non-saturated regime. This **reverses** the saturated (ε=0.012, x=z=1.0)
+"SAE not load-bearing" reading. Consistency: z reproduces the H2-v2 gate exactly.
+
+Caveat: H2 still fails the frozen gate in every representation (best 0.199 < 0.3).
+Single layer; the ε=0.004 layer sweep (mlp_0 low-level-signal objection) is NOT run here.

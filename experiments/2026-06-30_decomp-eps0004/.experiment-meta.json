@@ -9,7 +9,7 @@
   "source_repo_dirty": false,
   "output_dir": "outputs",
   "kind": "derived",
-  "status": "submitted",
+  "status": "done",
   "preregistered_decision": "ANALYSIS_SPEC E3 / checklist item 3 at eps=0.004. Tests the SAE-headroom objection (x vs z) in the NON-saturated regime, complementing the saturated decomposition (2026-06-22, eps=0.012). Answers: (a) does x ~ z at eps=0.004? (b) gap_x vs gap_z (=0.199 from H2-v2 job 798311).",
   "convention": "experiments-inside-source-repo (2026-05-28)",
   "driver": "residual_decomposition.py (frozen snapshot of 2026-06-22 tool, identical)",
@@ -42,12 +42,28 @@
       "submitted_at": "2026-07-02T00:00:00-03:00",
       "partition_requested": "tupi,poti,cidia (CPU)",
       "sbatch": "sbatch/job.sh",
-      "state": "PENDING",
-      "note": "re-run after 798339 TIMEOUT (incremental CSV + gap-first + 2h)"
+      "state": "COMPLETED",
+      "note": "re-run after 798339 TIMEOUT (incremental CSV + gap-first + 2h)",
+      "wall": "00:58:07"
     }
   ],
   "notes": [
     "gap per representation = AUC(fgsm) - max AUC(clean_vs_benign_*); ctrl_*/stego excluded from gap by name.",
     "Consistency check: decomp z-gap should reproduce H2-v2 gate gap 0.199 (else pooling/standardization differs)."
-  ]
+  ],
+  "result_summary": {
+    "layer": "mlp_10",
+    "fgsm_epsilon": 0.004,
+    "gap_by_representation": {
+      "x": 0.0657,
+      "z": 0.1994,
+      "x_hat": 0.1776,
+      "r": 0.079,
+      "r_norm": 0.0536,
+      "x_hat_norm": 0.013,
+      "z_l1": 0.0257
+    },
+    "finding": "gap_z(0.199) > gap_x(0.066): SAE latents are MORE adversarial-specific than raw x in the non-saturated regime. REVERSES the saturated (eps=0.012) x=z=1.0 'SAE not load-bearing' conclusion. z consistency-checks vs H2-v2 gate (fgsm 0.9319, maxben 0.7325).",
+    "caveats": "H2 still fails frozen gate in every rep (best 0.199<0.3). Single layer (mlp_10); layer sweep at eps=0.004 NOT run, so the mlp_0 low-level-signal objection remains tested only saturated."
+  }
 }

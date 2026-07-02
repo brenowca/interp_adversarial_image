@@ -1,0 +1,37 @@
+===[16:34:43] node=cidia job=798339
+===[16:34:43] assemble activations dir (symlinks to frozen activations)
+  families:
+    benign_gaussian_blur: 50 batches
+    benign_gaussian_noise: 50 batches
+    benign_jpeg_compression: 50 batches
+    benign_random_dropout: 50 batches
+    clean: 50 batches
+    ctrl_gaussian_blur: 50 batches
+    ctrl_gaussian_noise: 50 batches
+    ctrl_jpeg_compression: 50 batches
+    ctrl_random_dropout: 50 batches
+    fgsm: 50 batches
+    stego: 50 batches
+===[16:34:43] run residual_decomposition.py (mlp_10, ε=0.004)
+2026-06-30 16:34:49,419 | INFO | === layer mlp_10 | fve=0.9378 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10
+2026-06-30 16:34:49,424 | INFO |   sources: clean + ['benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout', 'ctrl_gaussian_blur', 'ctrl_gaussian_noise', 'ctrl_jpeg_compression', 'ctrl_random_dropout', 'fgsm', 'stego']
+2026-06-30 16:35:11,627 | INFO |   built reps for benign_gaussian_blur   n=1600 (22s)
+2026-06-30 16:35:32,277 | INFO |   built reps for benign_gaussian_noise  n=1600 (43s)
+2026-06-30 16:35:52,287 | INFO |   built reps for benign_jpeg_compression n=1600 (63s)
+2026-06-30 16:36:12,198 | INFO |   built reps for benign_random_dropout  n=1600 (83s)
+2026-06-30 16:36:33,394 | INFO |   built reps for clean                  n=1600 (104s)
+2026-06-30 16:36:53,538 | INFO |   built reps for ctrl_gaussian_blur     n=1600 (124s)
+2026-06-30 16:37:13,740 | INFO |   built reps for ctrl_gaussian_noise    n=1600 (144s)
+2026-06-30 16:37:33,901 | INFO |   built reps for ctrl_jpeg_compression  n=1600 (164s)
+2026-06-30 16:37:53,916 | INFO |   built reps for ctrl_random_dropout    n=1600 (184s)
+2026-06-30 16:38:14,737 | INFO |   built reps for fgsm                   n=1600 (205s)
+2026-06-30 16:38:35,409 | INFO |   built reps for stego                  n=1600 (226s)
+2026-06-30 16:45:39,946 | INFO |   clean_vs_benign_gaussian_blur done
+2026-06-30 16:54:10,665 | INFO |   clean_vs_benign_gaussian_noise done
+2026-06-30 17:02:38,732 | INFO |   clean_vs_benign_jpeg_compression done
+2026-06-30 17:11:12,317 | INFO |   clean_vs_benign_random_dropout done
+2026-06-30 17:14:54,933 | INFO |   clean_vs_ctrl_gaussian_blur done
+2026-06-30 17:19:53,273 | INFO |   clean_vs_ctrl_gaussian_noise done
+2026-06-30 17:23:08,678 | INFO |   clean_vs_ctrl_jpeg_compression done
+2026-06-30 17:27:35,845 | INFO |   clean_vs_ctrl_random_dropout done
+2026-06-30 17:31:30,380 | INFO |   clean_vs_fgsm done
