@@ -309,3 +309,58 @@ Com `latent_dim=1024` e `input_dim=768` (overcomplete 33%), e L1 penalty como ú
 ### Gatilhos de revisão
 - Se resultados finais passarem todos os gates: rodar uma replicação com MAX_BATCHES=200 + 3 seeds antes de qualquer divulgação externa.
 - Se Fase 3 (H2) der gap ambíguo (e.g. 0.2-0.3): aumentar MAX_BATCHES para reduzir variância, antes de declarar H2 falha.
+
+---
+
+## D12 — Gates da Fase 5 (G5.3, A5.4) — valores congelados
+
+**Data**: 2026-07-02
+**Status**: congelada (gates fixos no [PLAN.md](PLAN.md) Fase 5)
+
+### Decisão
+Congelamento dos thresholds da Fase 5 (robustez do gap não-saturado + ataque
+adaptativo), nos valores abaixo. Segue a mesma disciplina de D6: declarados antes
+dos runs que os julgam; não relaxar pós-facto.
+
+- **G5.3** (existe componente adversarial-específica real?): `gap_z − 2·CI > 0.05`
+  em ε ∈ {0.002, 0.004}, ≥2 camadas (mlp_0/6/10), ≥5 seeds. Anti-condição: se o gap
+  em **logit(AUC)** em `x` for compatível (dentro do CI) com o de `z`, proíbe-se a
+  leitura "SAE amplia especificidade".
+- **A5.4-a** (evasão bem-sucedida, conjuntivo): ASR ≥ 0.5 ∧ deslocamento de ativação
+  ≤ p95 da variação clean-vs-clean ∧ AUC do melhor sinal do zoo ≤ 0.6.
+- **A5.4-b** (evasão impossível): ASR < 0.2 antes de o deslocamento entrar na banda
+  clean. Zona [0.2, 0.5) = reportar a curva ASR × deslocamento × AUC (sem gate).
+- Teto de ε do atacante = 0.032; deslocamento medido na(s) camada(s) do G5.3.
+
+### Motivação
+Racional de cada valor:
+- **0.05 (G5.3)** é barra de *existência* (gap > 0), distinta do gate H2 de 0.3 que
+  testava *dominância* e segue falho. Calibrada ao ruído entre-seeds do multiseed
+  D3.b (std ~0.017 → std do gap ~0.02); exige gap observado ~0.09+ para passar.
+- **ε=0.002** remove compressão de teto (FGSM ~0.785, longe de 1.0), onde 0.004
+  ainda está em 0.93.
+- **≥2 camadas / ≥5 seeds** separam propriedade-do-sinal de idiossincrasia (só mlp_11
+  passou health no D3.b) e fixam o CI (padrão do multiseed).
+- **Anti-condição em logit** impede escolher pós-facto a escala que favorece a
+  narrativa: gap_z(0.199) > gap_x(0.066) bruto pode ser só compressão de teto (`x`
+  em 0.989).
+- **A5.4:** ASR≥0.5 mantém o ataque como ataque (stego ASR≈0 já mostrou que
+  perturbação inofensiva é indetectável); p95 define "dentro do ruído limpo" pelo
+  chão natural, tornando o resultado independente do nosso probe; AUC≤0.6 =
+  indetectável com margem (0.5 exato inatingível com SE~0.02). ASR<0.2 para o
+  fracasso porque ~4% já erra em clean ⇒ ASR nunca é 0.
+
+### Trade-offs aceitos
+- Qualquer ponto na faixa razoável é defensável; a escolha é *arbitrária mas
+  principiada*. O que dá validade ao pré-registro é fixar antes dos runs julgadores,
+  não a unicidade do valor. O gap v2 já observado (ε=0.004) não é um run julgador de
+  G5.3, logo não contamina o congelamento.
+- Se o resultado cair na zona cinzenta de A5.4 [0.2, 0.5), a conclusão é a *curva*,
+  não um veredito binário — postura correta, contraintuitiva para quem quer um
+  "sim/não".
+
+### Gatilhos de revisão
+- Nenhum relaxamento pós-facto (guardrail 3). Ajuste só é legítimo **antes** do
+  respectivo run, com justificativa técnica registrada aqui.
+- Execução da 5.4 aguarda o zoo (5.2, define o "melhor sinal" a atacar) e a decisão
+  de escopo (workshop vs tese), registrada no [CLUSTER_NOTES.md](CLUSTER_NOTES.md).

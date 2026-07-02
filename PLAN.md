@@ -607,9 +607,14 @@ PY
 
 ## Fase 5 — Caracterização C&W-completa: zoo de sinais, robustez do gap e ataque adaptativo
 
-> **STATUS: PROPOSTA (2026-07-02) — gates ABERTOS, pendentes de congelamento pelo
-> Breno com os orientadores (guardrail 4). Nenhum experimento desta fase roda antes
-> do congelamento explícito dos gates marcados `[A CONGELAR]`.**
+> **STATUS: CONGELADA (2026-07-02) — gates G5.3 e A5.4-a/b congelados por Breno.**
+> Os valores foram fixados ANTES dos runs que eles julgam (ε=0.002 / multi-seed /
+> multi-camada / escala logit para G5.3; ataque adaptativo para A5.4 — nenhum
+> rodado). Validade de pré-registro: cada valor é *principiado e fixo*, não único
+> — não relaxar pós-facto (guardrail 3). O gap v2 já observado (ε=0.004) NÃO é um
+> dos runs julgadores, logo não contamina o congelamento. Justificativa de cada
+> valor: inline abaixo e em `DESIGN_CHOICES.md` §D12. **Execução da 5.4 ainda
+> aguarda o zoo (5.2) e a decisão de escopo (workshop vs tese).**
 >
 > Contexto: a fase existe sob a narrativa pivotada de 2026-06-03 (paper negativo /
 > caracterização), não sob o gate de publicação original H1∧H2. Motivação: elevar o
@@ -680,10 +685,18 @@ de qualquer narrativa, submetê-lo a:
 4. **gap_x vs gap_z:** decidir com dado, não com prosa, se o SAE *amplia* a
    especificidade relativa (contra a deflação) ou se é artefato de compressão em `x`.
 
-**Gate G5.3 `[A CONGELAR]`:** o gap em `z` conta como "componente específica real" se
-`gap_z − 2·CI > [VALOR — propor 0.05]` em ε=0.002 e 0.004, em ≥2 camadas, multi-seed.
-Anti-condição: se o gap em escala logit em `x` for compatível com o de `z`, a leitura
-"SAE amplia especificidade" fica proibida.
+**Gate G5.3 [CONGELADO 2026-07-02]:** o gap em `z` conta como "componente específica
+real" se `gap_z − 2·CI > 0.05` em ε=0.002 **e** 0.004, em ≥2 camadas (de
+mlp_0/6/10), com ≥5 seeds. **Justificativa:** 0.05 é barra de *existência* (≠ gate
+H2 de 0.3, que testa *dominância* e segue falho); calibrada ao ruído entre-seeds do
+multiseed D3.b (std ~0.017 → std do gap ~0.02), exige gap observado ~0.09+ para
+passar. ε=0.002 remove compressão de teto (FGSM ~0.785, longe de 1.0). ≥2 camadas
+separa propriedade-do-sinal de idiossincrasia-de-camada (só mlp_11 passou health no
+D3.b). ≥5 seeds = padrão do multiseed D3.b.
+**Anti-condição [CONGELADA]:** se o gap em escala **logit(AUC)** em `x` for
+compatível (dentro do CI) com o de `z`, a leitura "SAE amplia especificidade" fica
+proibida — o gap_z>gap_x bruto pode ser só compressão de teto (`x`=0.989). A escala
+de comparação é fixada agora para impedir escolha pós-facto da métrica favorável.
 
 ### 5.4 Ataque adaptativo (Degree 3 construtivo — o clincher)
 
@@ -700,20 +713,29 @@ min_δ  L_cls(x+δ)  +  λ · ‖a_ℓ(x+δ) − a_ℓ(x)‖₂     s.t. ‖δ�
 
 com `a_ℓ` = ativação mean-pooled na(s) camada(s) do detector; variantes: penalizar
 `‖r‖` (resíduo do SAE) e o score do detector logístico diretamente (BPDA se
-necessário). Sweep de λ; ε livre até [VALOR — propor 0.032]. Avaliar contra o
-melhor sinal do zoo (5.2), não contra um detector de palha.
+necessário). Sweep de λ; ε livre até **0.032**. Avaliar contra o melhor sinal do
+zoo (5.2), não contra um detector de palha.
 
-**Dois desfechos pré-registrados, ambos publicáveis:**
+**Dois desfechos pré-registrados [CONGELADOS 2026-07-02], ambos publicáveis.**
+Critérios de A5.4-a são conjuntivos (cada um bloqueia uma vitória degenerada);
+deslocamento medido na(s) mesma(s) camada(s) do G5.3.
 
-- **A5.4-a (evasão bem-sucedida) `[A CONGELAR]`:** existe λ com
-  ASR ≥ [VALOR — propor 0.5] E deslocamento de ativação dentro do p95 da variação
-  clean-vs-clean E AUC do melhor detector do zoo ≤ [VALOR — propor 0.6].
-  → Leitura: o detector é evadível; "magnitude" provada construtivamente
-  (fabricamos o contra-exemplo do Degree 3).
-- **A5.4-b (evasão impossível) `[A CONGELAR]`:** para todo λ testado, ASR cai abaixo
-  de [VALOR — propor 0.2] antes de o deslocamento entrar na banda clean.
-  → Leitura: flipar rótulo *exige* sair do manifold de ativação — resultado
-  geométrico positivo sobre o ViT, mais forte que o negativo.
+- **A5.4-a (evasão bem-sucedida):** existe λ com **ASR ≥ 0.5** E deslocamento de
+  ativação **≤ p95** da variação clean-vs-clean E AUC do melhor detector do zoo
+  **≤ 0.6**. → Leitura: o detector é evadível; "magnitude" provada construtivamente.
+  **Justificativa:** ASR≥0.5 mantém o ataque como ataque (stego ASR≈0 já mostrou que
+  perturbação inofensiva é indetectável — não seria novidade); p95 define "dentro do
+  ruído limpo" pelo chão natural, tornando o resultado independente do nosso probe;
+  AUC≤0.6 = indetectável com margem (0.5 exato é inatingível com SE~0.02, e 0.6 é o
+  piso de utilidade operacional).
+- **A5.4-b (evasão impossível):** para todo λ testado, **ASR cai abaixo de 0.2**
+  antes de o deslocamento entrar na banda clean. → Leitura: flipar rótulo *exige*
+  sair do manifold — resultado geométrico positivo sobre o ViT, mais forte que o
+  negativo. **Justificativa:** ~4% já erra em clean + flips baratos na fronteira ⇒
+  ASR nunca é 0; 0.2 = "quebrou como ferramenta".
+- **Zona 0.2 ≤ ASR < 0.5 é deliberada:** nenhum desfecho dispara; reporta-se a curva
+  ASR × deslocamento × AUC inteira (a fronteira É o resultado, à la C&W). Pré-fixar
+  isso impede esticar um gate depois para capturar o ambíguo.
 - Região intermediária: reportar a curva ASR × deslocamento × AUC inteira; a
   fronteira É o resultado (análogo da curva de trade-off de C&W).
 

@@ -198,11 +198,21 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 
 ## 2026-07-02
 
-- [ ] **Fase 5 proposta no PLAN.md** (zoo de sinais S1–S8, robustez do gap
-  não-saturado, ataque adaptativo Degree-3). Gates G5.3 e A5.4-a/b estão
-  `[A CONGELAR]` — **decisão Breno/orientadores** (valores propostos no texto,
-  nada roda antes do congelamento). Decisão de escopo 5.4 (paper workshop vs
-  capítulo de tese) também pendente.
+- [x] **Fase 5 CONGELADA no PLAN.md** (2026-07-02). Gates G5.3 e A5.4-a/b
+  congelados nos defaults propostos, com justificativa inline + em
+  `DESIGN_CHOICES.md` §D12. Racional do congelamento: valores de pré-registro só
+  precisam ser *principiados e fixos antes dos runs julgadores*, não únicos; os
+  runs que G5.3 julga (ε=0.002/multi-seed/multi-camada/logit) não rodaram, então
+  o congelamento é válido apesar do gap v2 (ε=0.004) já visto. Não relaxar
+  pós-facto (guardrail 3).
+  - G5.3: `gap_z − 2·CI > 0.05` @ ε∈{0.002,0.004}, ≥2 camadas, ≥5 seeds;
+    anti-condição em escala logit.
+  - A5.4-a: ASR≥0.5 ∧ deslocamento ≤ p95 clean ∧ AUC_best_zoo ≤ 0.6.
+  - A5.4-b: ASR<0.2 antes de entrar na banda clean. Zona [0.2,0.5) = reportar curva.
+  - Teto ε do atacante = 0.032.
+- [ ] **Decisão de escopo 5.4 (workshop vs capítulo de tese) SEGUE PENDENTE** —
+  execução da 5.4 aguarda o zoo (5.2) + esta decisão. Registrar antes de submeter
+  qualquer job da 5.4.
 - [ ] **CLAUDE.md operacional criado na raiz** (contrato do agente: guardrails,
   scaffold, fonte única de avaliação, sanity checks §5, loop de reporte).
   Revisar e commitar se aprovado.
