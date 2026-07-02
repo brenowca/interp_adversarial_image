@@ -12,5 +12,13 @@
   "head": "outputs/checkpoints/vit_b16_cifar10.pt (MAIO, val_acc 0.952, seed 42)",
   "target_layer": "encoder.layers.encoder_layer_10.mlp",
   "estimated_cost": "~1-2 GPU-h",
-  "submitted_jobs": []
+  "submitted_jobs": [
+    {
+      "jobid": "798796",
+      "submitted_at": "2026-07-02T00:00:00-03:00",
+      "partition_requested": "tupi,poti,cidia",
+      "sbatch": "sbatch/job.sh",
+      "state": "PENDING"
+    }
+  ]
 }
