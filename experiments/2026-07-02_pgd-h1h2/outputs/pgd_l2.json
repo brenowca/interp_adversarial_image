@@ -1,0 +1,7 @@
+{
+  "pgd_eps_0004_l2_mean": 5.459384070932865,
+  "n": 1600,
+  "fgsm_ref_l2": 6.85,
+  "ratio_to_fgsm": 0.7969903753186665,
+  "matched_to_fgsm_0004": false
+}

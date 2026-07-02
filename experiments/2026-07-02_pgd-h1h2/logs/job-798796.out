@@ -1,0 +1,108 @@
+===[15:56:54] node=poti5 job=798796
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+===[15:56:54] git worktree add /scratch/bwsrdcarvalho//worktree-798796 @ 320b4f92d24b9024c05e5fd08e50e808b38b003d
+HEAD is now at 320b4f9 feat(5.1a): PGD support — generic positive family + ATTACK_FAMILY sweep + pgd_eps configs
+===[15:57:00] H1: magnitude_sweep (8 ε) ATTACK_FAMILY=pgd on MAY head
+Magnitude sweep starting
+  EPSILONS      = 0001 0002 0004 0008 0012 0016 0024 0032
+  MAX_BATCHES   = 50
+  RESULTS_DIR   = /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep
+  METRICS_FILE  = /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep/magnitude_sweep_metrics.csv
+
+==========================================
+  ε label=0001  (epsilon=0.001)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.001,0001,0.5801,0.9600,0.4031,0.6625,0.0047,0.6635,0.00968,0.9369,133.7,0.0459
+  ✓ 0001 done
+
+==========================================
+  ε label=0002  (epsilon=0.002)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.002,0002,0.9219,0.9600,0.0750,0.8274,0.0155,0.8248,0.01005,0.9342,128.7,0.0361
+  ✓ 0002 done
+
+==========================================
+  ε label=0004  (epsilon=0.004)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.004,0004,0.9993,0.9600,0.0006,0.9693,0.0074,0.9680,0.00929,0.9397,142.9,0.0527
+  ✓ 0004 done
+
+==========================================
+  ε label=0008  (epsilon=0.008)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.008,0008,1.0000,0.9600,0.0000,0.9930,0.0027,0.9934,0.01000,0.9350,143.0,0.0352
+  ✓ 0008 done
+
+==========================================
+  ε label=0012  (epsilon=0.012)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.012,0012,1.0000,0.9600,0.0000,0.9993,0.0006,0.9994,0.00965,0.9373,131.1,0.0488
+  ✓ 0012 done
+
+==========================================
+  ε label=0016  (epsilon=0.016)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.016,0016,1.0000,0.9600,0.0000,0.9999,0.0001,0.9999,0.00948,0.9382,137.1,0.0391
+  ✓ 0016 done
+
+==========================================
+  ε label=0024  (epsilon=0.024)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.024,0024,1.0000,0.9600,0.0000,0.9999,0.0002,0.9999,0.00977,0.9362,128.4,0.0371
+  ✓ 0024 done
+
+==========================================
+  ε label=0032  (epsilon=0.032)
+==========================================
+Files already downloaded and verified
+Files already downloaded and verified
+0.032,0032,1.0000,0.9600,0.0000,1.0000,0.0000,1.0000,0.00961,0.9376,135.4,0.0293
+  ✓ 0032 done
+
+==========================================
+  Sweep complete
+==========================================
+CSV: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep/magnitude_sweep_metrics.csv
+epsilon  epsilon_label  attack_success_rate  clean_accuracy  attack_accuracy  detector_roc_auc  detector_roc_auc_std  detector_pr_auc  sae_recon_mse  sae_fve  sae_L0_mean  sae_dead_fraction
+0.001    0001           0.5801               0.9600          0.4031           0.6625            0.0047                0.6635           0.00968        0.9369   133.7        0.0459
+0.002    0002           0.9219               0.9600          0.0750           0.8274            0.0155                0.8248           0.01005        0.9342   128.7        0.0361
+0.004    0004           0.9993               0.9600          0.0006           0.9693            0.0074                0.9680           0.00929        0.9397   142.9        0.0527
+0.008    0008           1.0000               0.9600          0.0000           0.9930            0.0027                0.9934           0.01000        0.9350   143.0        0.0352
+0.012    0012           1.0000               0.9600          0.0000           0.9993            0.0006                0.9994           0.00965        0.9373   131.1        0.0488
+0.016    0016           1.0000               0.9600          0.0000           0.9999            0.0001                0.9999           0.00948        0.9382   137.1        0.0391
+0.024    0024           1.0000               0.9600          0.0000           0.9999            0.0002                0.9999           0.00977        0.9362   128.4        0.0371
+0.032    0032           1.0000               0.9600          0.0000           1.0000            0.0000                1.0000           0.00961        0.9376   135.4        0.0293
+===[17:17:16] measure PGD per-image L2 at ε=0.004 (vs FGSM 6.85)
+{
+  "pgd_eps_0004_l2_mean": 5.459384070932865,
+  "n": 1600,
+  "fgsm_ref_l2": 6.85,
+  "ratio_to_fgsm": 0.7969903753186665,
+  "matched_to_fgsm_0004": false
+}
+===[17:17:18] H1 PGD ε-curve:
+epsilon  epsilon_label  attack_success_rate  clean_accuracy  attack_accuracy  detector_roc_auc  detector_roc_auc_std  detector_pr_auc  sae_recon_mse  sae_fve  sae_L0_mean  sae_dead_fraction
+0.001    0001           0.5801               0.9600          0.4031           0.6625            0.0047                0.6635           0.00968        0.9369   133.7        0.0459
+0.002    0002           0.9219               0.9600          0.0750           0.8274            0.0155                0.8248           0.01005        0.9342   128.7        0.0361
+0.004    0004           0.9993               0.9600          0.0006           0.9693            0.0074                0.9680           0.00929        0.9397   142.9        0.0527
+0.008    0008           1.0000               0.9600          0.0000           0.9930            0.0027                0.9934           0.01000        0.9350   143.0        0.0352
+0.012    0012           1.0000               0.9600          0.0000           0.9993            0.0006                0.9994           0.00965        0.9373   131.1        0.0488
+0.016    0016           1.0000               0.9600          0.0000           0.9999            0.0001                0.9999           0.00948        0.9382   137.1        0.0391
+0.024    0024           1.0000               0.9600          0.0000           0.9999            0.0002                0.9999           0.00977        0.9362   128.4        0.0371
+0.032    0032           1.0000               0.9600          0.0000           1.0000            0.0000                1.0000           0.00961        0.9376   135.4        0.0293
+===[17:17:18] DONE — PGD H1 sweep + L2 @ε=0.004

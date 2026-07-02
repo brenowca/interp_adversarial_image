@@ -7,7 +7,7 @@
   "source_repo_branch": "main",
   "source_repo_sha": "320b4f92d24b9024c05e5fd08e50e808b38b003d",
   "kind": "rerun",
-  "status": "submitted",
+  "status": "done (H1); H2 pending \u03b5 decision",
   "preregistered_decision": "PLAN Fase 5.1a: PGD H1 sweep (most rigorous H1 test). No new gate. Also measures PGD L2@0.004 to decide H2 benign calibration.",
   "head": "outputs/checkpoints/vit_b16_cifar10.pt (MAIO, val_acc 0.952, seed 42)",
   "target_layer": "encoder.layers.encoder_layer_10.mlp",
@@ -18,7 +18,15 @@
       "submitted_at": "2026-07-02T00:00:00-03:00",
       "partition_requested": "tupi,poti,cidia",
       "sbatch": "sbatch/job.sh",
-      "state": "PENDING"
+      "state": "COMPLETED",
+      "wall": "01:20:25"
     }
-  ]
+  ],
+  "result_summary": {
+    "pgd_h1": "detector AUC(z) scales 0.66->1.0 with \u03b5, saturates ~0.012 (same magnitude signature as FGSM). PGD stronger: ASR 0.999 @\u03b5=0.004 (FGSM 0.76).",
+    "pgd_l2_eps0004": 5.46,
+    "ratio_to_fgsm": 0.797,
+    "matched_to_fgsm_0004": false,
+    "h2_pending": "PGD L2 != FGSM -> benigns need recalibration; \u03b5 choice (0.002 non-saturated vs 0.004 \u03b5-matched) is a design fork for Breno."
+  }
 }
