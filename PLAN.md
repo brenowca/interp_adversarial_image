@@ -605,6 +605,132 @@ PY
 
 ---
 
+## Fase 5 — Caracterização C&W-completa: zoo de sinais, robustez do gap e ataque adaptativo
+
+> **STATUS: PROPOSTA (2026-07-02) — gates ABERTOS, pendentes de congelamento pelo
+> Breno com os orientadores (guardrail 4). Nenhum experimento desta fase roda antes
+> do congelamento explícito dos gates marcados `[A CONGELAR]`.**
+>
+> Contexto: a fase existe sob a narrativa pivotada de 2026-06-03 (paper negativo /
+> caracterização), não sob o gate de publicação original H1∧H2. Motivação: elevar o
+> paper de "caracterizamos o nosso detector" para a forma C&W — testar *a família*
+> de sinais de detecção via SAE sob os mesmos controles, e fechar a Degree 3 do
+> specificity ladder construtivamente (ataque adaptativo). Esta fase **supersede**
+> a exclusão de PGD na seção "fora de escopo".
+>
+> Leitura que motiva a fase (v2, ε=0.004, mlp_10 — fontes:
+> `experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json`,
+> `experiments/2026-06-30_decomp-eps0004/outputs/decomposition_metrics.csv`):
+> no regime não-saturado o gap FGSM−max(benigno matched) é 0.066 em `x` e 0.199 em
+> `z`; `r_norm` cai a 0.594 enquanto `r` vetorial fica em 0.990. Ou seja: a leitura
+> "mistura" (deslocamento + componente específica pequena e *direcional*) é a viva.
+> A Fase 5 decide se essa componente sobrevive a controles — e se é evadível.
+
+### 5.1 Fechar pendências pré-registradas (pré-requisito, sem gate novo)
+
+Itens já pré-registrados em RELATED_WORK.md / CRITIQUE_2026-06-24.md, ainda não rodados:
+
+- **PGD** (`config/attack/pgd.yaml`, pós-fix do clip): repetir H1 sweep e H2 matched-L2
+  em ε não-saturado. Pré-registrado como "o teste mais rigoroso de H1".
+- **Baseline Mahalanobis em ativações cruas** (Lee et al. 2018): o baseline que
+  qualquer revisor pede primeiro. Mesmo protocolo grouped-CV, mesmas famílias.
+- **Sonda não-linear / não-mean-pooled**: MLP pequena + variante por-token (sem
+  mean-pool) sobre `x` e `z`, para mover "não vemos estrutura fina" na direção de
+  "não está lá" (ou o contrário — D3.b já mostrou ~0.14 de AUC escondida pela
+  linearidade em latents).
+
+Protocolo idêntico ao corrigido (fonte única `detection/evaluation.py`); nada aqui
+altera gates existentes.
+
+### 5.2 Zoo de sinais de detecção (a forma C&W: testar a família, não um método)
+
+Formalizar como objeto de estudo o conjunto de sinais de detecção propostos ou
+implícitos na literatura SAE-para-detecção, todos sob o MESMO protocolo
+(grouped-CV, per-family, matched-L2 medido, ε ∈ {0.004, 0.012}):
+
+| # | Sinal | Onde vive | Literatura que o propõe |
+|---|---|---|---|
+| S1 | probe linear em `x` (raw) | decomp CSV | baseline denso (SAEgis) |
+| S2 | probe linear em `z` (latents) | decomp CSV | SAEgis e afins |
+| S3 | probe em `x̂` (reconstrução) | decomp CSV | — (controle nosso) |
+| S4 | probe em `r` (resíduo vetorial) | decomp CSV | — (controle nosso) |
+| S5 | `‖r‖₂` escalar (≈ erro de reconstrução/MSE) | decomp CSV | framing "recon error" |
+| S6 | cosseno a centróides clean | **a implementar** | baseline denso SAEgis |
+| S7 | frequência de ativação de features raras / overlap de features | **a implementar** (análise sobre latents já salvos) | Fase 4.1 + SAEgis Degree-1 |
+| S8 | Mahalanobis em `x` | 5.1 | Lee 2018 |
+
+Entregável: UMA tabela (sinais × famílias × ε) que é a versão-SAE da Tabela 1 de
+C&W 2017. S1–S5 já existem nos CSVs; o trabalho novo é S6–S8 e a consolidação.
+
+**T5.2 — teste de conclusão:** script único emite `outputs/zoo/zoo_metrics.csv` com
+as colunas `{signal, family, eps, roc_auc, roc_auc_std, l2_measured}` cobrindo
+S1–S8 × {fgsm, 4 benignos matched, stego} × {0.004}; ε=0.012 opcional (saturado,
+reportado como contexto).
+
+### 5.3 Robustez do gap não-saturado (o passo "C&W contra nós mesmos")
+
+O gap v2 (0.199 em `z`, 0.066 em `x`) é o único resíduo pró-especificidade. Antes
+de qualquer narrativa, submetê-lo a:
+
+1. **Controle de compressão de teto:** reportar o gap também em escala logit
+   (logit(AUC)) e/ou em ε=0.002, onde nem FGSM está perto de 1.0.
+2. **Multi-seed:** ≥5 seeds (mesmo protocolo do multiseed D3.b) → gap ± CI.
+3. **Multi-camada:** repetir em ≥3 camadas (mlp_0, mlp_6, mlp_10) — se o gap_z só
+   existe em mlp_10, é outra história.
+4. **gap_x vs gap_z:** decidir com dado, não com prosa, se o SAE *amplia* a
+   especificidade relativa (contra a deflação) ou se é artefato de compressão em `x`.
+
+**Gate G5.3 `[A CONGELAR]`:** o gap em `z` conta como "componente específica real" se
+`gap_z − 2·CI > [VALOR — propor 0.05]` em ε=0.002 e 0.004, em ≥2 camadas, multi-seed.
+Anti-condição: se o gap em escala logit em `x` for compatível com o de `z`, a leitura
+"SAE amplia especificidade" fica proibida.
+
+### 5.4 Ataque adaptativo (Degree 3 construtivo — o clincher)
+
+O experimento que a linha SAEgis não pode responder sem refazer o próprio paper:
+o atacante conhece o detector e o coloca na loss. Seguir o checklist de Tramèr et
+al. 2020 (*On Adaptive Attacks*) — ataque adaptativo malfeito é pior que nenhum.
+
+**Desenho:** PGD com objetivo composto — flipar o rótulo **minimizando o
+deslocamento em espaço de ativação**:
+
+```
+min_δ  L_cls(x+δ)  +  λ · ‖a_ℓ(x+δ) − a_ℓ(x)‖₂     s.t. ‖δ‖_∞ ≤ ε
+```
+
+com `a_ℓ` = ativação mean-pooled na(s) camada(s) do detector; variantes: penalizar
+`‖r‖` (resíduo do SAE) e o score do detector logístico diretamente (BPDA se
+necessário). Sweep de λ; ε livre até [VALOR — propor 0.032]. Avaliar contra o
+melhor sinal do zoo (5.2), não contra um detector de palha.
+
+**Dois desfechos pré-registrados, ambos publicáveis:**
+
+- **A5.4-a (evasão bem-sucedida) `[A CONGELAR]`:** existe λ com
+  ASR ≥ [VALOR — propor 0.5] E deslocamento de ativação dentro do p95 da variação
+  clean-vs-clean E AUC do melhor detector do zoo ≤ [VALOR — propor 0.6].
+  → Leitura: o detector é evadível; "magnitude" provada construtivamente
+  (fabricamos o contra-exemplo do Degree 3).
+- **A5.4-b (evasão impossível) `[A CONGELAR]`:** para todo λ testado, ASR cai abaixo
+  de [VALOR — propor 0.2] antes de o deslocamento entrar na banda clean.
+  → Leitura: flipar rótulo *exige* sair do manifold de ativação — resultado
+  geométrico positivo sobre o ViT, mais forte que o negativo.
+- Região intermediária: reportar a curva ASR × deslocamento × AUC inteira; a
+  fronteira É o resultado (análogo da curva de trade-off de C&W).
+
+**T5.4 — teste de conclusão:** `outputs/adaptive/tradeoff.csv` com
+`{lambda, eps, asr, act_displacement_p50, act_displacement_p95, auc_best_zoo_signal}`
++ os artefatos de imagem de ≥3 exemplos evadidos (ou a demonstração de que não há).
+
+### 5.5 Ordem, custo e decisão de escopo
+
+Ordem: 5.1 → 5.3 (baratos, semanas, GPU única) → 5.2 (consolidação + S6–S8) →
+5.4 (o caro; só após gates congelados). Decisão **pendente Breno/orientadores**:
+5.1–5.3 parecem in-scope do paper de workshop; 5.4 pode ser o capítulo forte da
+tese ou um paper próprio. Registrar a decisão aqui e no CLUSTER_NOTES antes de
+submeter qualquer job da 5.4.
+
+---
+
 ## Gate de publicação
 
 Só considerar escrever paper se **simultaneamente**:

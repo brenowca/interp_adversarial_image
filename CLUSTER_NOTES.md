@@ -195,3 +195,16 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [ ] job 798311 (H2-v2 @ε=0.004): ao terminar, registrar gate/L2/ASR no RESEARCH_LOG + tabela `2026-06-24`.
 - [ ] git push: +commits `c136251..8f3ce36` (h2-v2 + decomp-eps0004 scaffolds/results).
 - [ ] job 798339 (decomp x-vs-z @ε=0.004, E3 não-saturado, CPU): ao terminar, comparar gap_x vs gap_z(0.199) + registrar no RESEARCH_LOG.
+
+## 2026-07-02
+
+- [ ] **Fase 5 proposta no PLAN.md** (zoo de sinais S1–S8, robustez do gap
+  não-saturado, ataque adaptativo Degree-3). Gates G5.3 e A5.4-a/b estão
+  `[A CONGELAR]` — **decisão Breno/orientadores** (valores propostos no texto,
+  nada roda antes do congelamento). Decisão de escopo 5.4 (paper workshop vs
+  capítulo de tese) também pendente.
+- [ ] **CLAUDE.md operacional criado na raiz** (contrato do agente: guardrails,
+  scaffold, fonte única de avaliação, sanity checks §5, loop de reporte).
+  Revisar e commitar se aprovado.
+- [ ] Pendências de 2026-06-30 seguem abertas: registrar v2 no RESEARCH_LOG;
+  pushes `c136251..8f3ce36`.
