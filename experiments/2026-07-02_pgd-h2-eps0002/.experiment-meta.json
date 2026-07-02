@@ -8,10 +8,22 @@
   "source_repo_sha": "04ca944cbde2979c1871ff176674ac28b2015da3",
   "kind": "rerun",
   "status": "submitted",
-  "preregistered_decision": "PLAN Fase 5.1a PGD H2 in the non-saturated regime (Breno chose ε não-saturado 2026-07-02 → ε=0.002, AUC(z)~0.83). Matched benigns @L2 3.06; jpeg excluded (compression floor).",
+  "preregistered_decision": "PLAN Fase 5.1a PGD H2 in the non-saturated regime (Breno chose \u03b5 n\u00e3o-saturado 2026-07-02 \u2192 \u03b5=0.002, AUC(z)~0.83). Matched benigns @L2 3.06; jpeg excluded (compression floor).",
   "reuse_from": "2026-07-02_pgd-h1h2/outputs/h1_sweep/0002 (SAE clean-only + clean/pgd/stego latents + attacks)",
   "target_layer": "encoder.layers.encoder_layer_10.mlp",
-  "matched_benigns": ["gaussian_noise","gaussian_blur","random_dropout"],
+  "matched_benigns": [
+    "gaussian_noise",
+    "gaussian_blur",
+    "random_dropout"
+  ],
   "jpeg_excluded_reason": "JPEG compression floor ~5.9 L2 @quality 97 > target 3.06",
-  "submitted_jobs": []
+  "submitted_jobs": [
+    {
+      "jobid": "798846",
+      "submitted_at": "2026-07-02T00:00:00-03:00",
+      "partition_requested": "tupi,poti,cidia",
+      "sbatch": "sbatch/job.sh",
+      "state": "PENDING"
+    }
+  ]
 }
