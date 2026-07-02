@@ -1,0 +1,6 @@
+# PGD-L∞ ε=0.032 (mirror of fgsm_eps_0032). step_size=2.5·ε/steps (Madry), 20 steps.
+name: pgd
+epsilon: 0.032
+steps: 20
+step_size: 0.004
+random_start: true

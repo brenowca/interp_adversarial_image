@@ -19,6 +19,9 @@ EPSILONS=(${EPSILONS_ONLY:-${DEFAULT_EPSILONS[@]}})
 MAX_BATCHES=${MAX_BATCHES:-50}
 N_SPLITS=${N_SPLITS:-5}
 TARGET_LAYER=${TARGET_LAYER:-encoder.layers.encoder_layer_10.mlp}
+# Attack family for the sweep: fgsm (default) or pgd. Selects the per-ε config
+# config/attack/${ATTACK_FAMILY}_eps_<label>.yaml and the family dir/AUC/ASR names.
+ATTACK_FAMILY=${ATTACK_FAMILY:-fgsm}
 BASE_CONFIG="config/base.yaml"
 MODEL_CONFIG="config/model/vit_b16.yaml"
 SAE_CONFIG="config/sae/default.yaml"
@@ -47,7 +50,7 @@ for eps_label in "${EPSILONS[@]}"; do
   echo "  ε label=${eps_label}  (epsilon=${EPS_FLOAT})"
   echo "=========================================="
 
-  ATTACK_CONFIG="config/attack/fgsm_eps_${eps_label}.yaml"
+  ATTACK_CONFIG="config/attack/${ATTACK_FAMILY}_eps_${eps_label}.yaml"
   if [[ ! -f ${ATTACK_CONFIG} ]]; then
     echo "SKIP — missing ${ATTACK_CONFIG}"
     continue
@@ -83,6 +86,7 @@ for eps_label in "${EPSILONS[@]}"; do
   python -m adv_interp.cli.compute_asr \
     --config "${BASE_CONFIG}" --model-config "${MODEL_CONFIG}" \
     --attacks-dir "${RUN_BASE}/attacks/attacks" \
+    --attack-name "${ATTACK_FAMILY}" \
     --output "${RUN_BASE}/asr.json" > /dev/null
 
   # Append a CSV row. The sae_health.json lives under sae/sae/sae_health.json
@@ -94,9 +98,9 @@ eps = int(label) / 1000.0
 det = json.load(open("${RUN_BASE}/eval/metrics.json"))
 asr = json.load(open("${RUN_BASE}/asr.json"))
 hp  = json.load(open("${RUN_BASE}/sae/sae/sae_health.json"))
-# Grouped-CV eval: pick the fgsm family (clean-vs-fgsm AUC) from per_family.
+# Grouped-CV eval: pick the attack family (clean-vs-${ATTACK_FAMILY} AUC) from per_family.
 fams = det["per_family"]
-fkeys = [k for k in fams if "fgsm" in k.lower()] or list(fams)
+fkeys = [k for k in fams if "${ATTACK_FAMILY}" in k.lower()] or list(fams)
 fam = fams[fkeys[0]]
 row = (
     f"{eps},{label},"

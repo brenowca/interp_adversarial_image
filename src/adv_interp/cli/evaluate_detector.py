@@ -91,15 +91,19 @@ def main() -> None:
 
     report = {"clean_source": clean_name, "n_splits": args.n_splits, "per_family": per_family}
 
-    # H2 gate when an fgsm family and >=1 benign family are both present, measured
-    # the SAME way (isolated). Fixes the old cross_validation.sh asymmetry.
-    fgsm_keys = [f for f in per_family if "fgsm" in f.lower()]
+    # H2 gate when the adversarial family (fgsm OR pgd) and >=1 benign family are
+    # both present, measured the SAME way (isolated). Fixes the old
+    # cross_validation.sh asymmetry. The positive is the attack family, never a
+    # benign/ctrl/stego one; detected generically so PGD runs gate the same as FGSM.
+    pos_keys = [f for f in per_family if "fgsm" in f.lower() or "pgd" in f.lower()]
     benign_keys = [f for f in per_family if "benign" in f.lower()]
-    if fgsm_keys and benign_keys:
-        fgsm_auc = per_family[fgsm_keys[0]]["roc_auc_mean"]
+    if pos_keys and benign_keys:
+        pos_auc = per_family[pos_keys[0]]["roc_auc_mean"]
         benign_aucs = [per_family[b]["roc_auc_mean"] for b in benign_keys]
-        report["gate"] = h2_gate(fgsm_auc, benign_aucs)
-        logger.info("  H2 gate: gap=%.4f pass=%s", report["gate"]["gap"], report["gate"]["H2_pass"])
+        report["gate"] = h2_gate(pos_auc, benign_aucs)
+        report["gate"]["positive_family"] = pos_keys[0]
+        logger.info("  H2 gate (%s): gap=%.4f pass=%s", pos_keys[0],
+                    report["gate"]["gap"], report["gate"]["H2_pass"])
 
     with (run_dir / "metrics.json").open("w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
