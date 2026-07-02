@@ -35,7 +35,15 @@
       "submitted_at": "2026-06-30T00:00:00-03:00",
       "partition_requested": "tupi,poti,cidia (CPU, no gres)",
       "sbatch": "sbatch/job.sh",
-      "state": "PENDING"
+      "state": "TIMEOUT (9/10 tasks done, CSV unwritten)"
+    },
+    {
+      "jobid": "798730",
+      "submitted_at": "2026-07-02T00:00:00-03:00",
+      "partition_requested": "tupi,poti,cidia (CPU)",
+      "sbatch": "sbatch/job.sh",
+      "state": "PENDING",
+      "note": "re-run after 798339 TIMEOUT (incremental CSV + gap-first + 2h)"
     }
   ],
   "notes": [
