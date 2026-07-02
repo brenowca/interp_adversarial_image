@@ -62,3 +62,6 @@ experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep/*/
 experiments/2026-07-02_pgd-h2-eps0002/outputs/h2_crossval/matched/
 experiments/2026-07-02_pgd-h2-eps0002/outputs/h2_crossval/control/
 experiments/2026-07-02_pgd-h2-eps0002/outputs/h2_crossval/latents/
+
+# Gap-robustness grid (2026-07-02) heavy intermediates. cells/*.csv + summary stay tracked.
+experiments/2026-07-02_gap-robustness/outputs/runs/

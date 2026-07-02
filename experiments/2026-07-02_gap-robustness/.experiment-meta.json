@@ -1,0 +1,15 @@
+{
+  "slug": "gap-robustness",
+  "created_at": "2026-07-02T00:00:00-03:00",
+  "user": "bwsrdcarvalho",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "b6d8aca4e72eb6e0a870d29792e8e59188a2934a",
+  "kind": "derived-grid",
+  "status": "scaffolded",
+  "preregistered_decision": "PLAN Fase 5.3 + gate G5.3 (frozen D12 2026-07-02). Breno OK'd ~6 GPU-h. Tests gap_z robustness: 2 eps x 3 layers x 5 seeds, logit anti-condition.",
+  "grid": {"eps": ["0002","0004"], "seeds": [42,43,44,45,46], "layers": ["mlp_0","mlp_6","mlp_10"]},
+  "gate_G5.3": "gap_z - 2*std > 0.05 in both eps, >=2 layers, >=5 seeds; anti-cond: logit gap_x compatible with z forbids 'SAE amplifies'",
+  "estimated_cost": "~3 GPU-h + ~6 CPU-h",
+  "submitted_jobs": []
+}
