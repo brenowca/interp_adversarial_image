@@ -5,7 +5,7 @@
   "cluster": "PCAD/UFRGS",
   "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
   "source_repo_branch": "main",
-  "source_repo_sha": "PENDING",
+  "source_repo_sha": "17342db0b81534084b91bfa50bd898e3724f2275",
   "kind": "derived",
   "status": "submitted",
   "preregistered_decision": "PLAN Fase 5.2 (zoo de sinais, forma C&W). Gates congelados 2026-07-02 (D12). CPU, reusa ativacoes 0004 + SAE 0004. S1-S5 lidos do decomp; S6/S7/S8 + sondas 5.1c novos.",
