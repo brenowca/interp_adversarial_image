@@ -7,7 +7,7 @@
   "source_repo_branch": "main",
   "source_repo_sha": "17342db0b81534084b91bfa50bd898e3724f2275",
   "kind": "derived",
-  "status": "submitted",
+  "status": "done",
   "preregistered_decision": "PLAN Fase 5.2 (zoo de sinais, forma C&W). Gates congelados 2026-07-02 (D12). CPU, reusa ativacoes 0004 + SAE 0004. S1-S5 lidos do decomp; S6/S7/S8 + sondas 5.1c novos.",
   "reuse_from": "2026-06-30_decomp-eps0004/outputs/acts_mlp10 (activations) + 0004 SAE + 2026-06-29 l2_report",
   "compute": "CPU-only, ~0 GPU-h",
@@ -26,7 +26,14 @@
       "submitted_at": "2026-07-02T00:00:00-03:00",
       "partition_requested": "tupi,poti,cidia (CPU)",
       "sbatch": "sbatch/job.sh",
-      "state": "PENDING"
+      "state": "COMPLETED",
+      "wall": "00:54:18"
     }
-  ]
+  ],
+  "result_summary": {
+    "best_gap_signal": "S7_featfreq (0.233)",
+    "z_gap": 0.199,
+    "x_gap": 0.066,
+    "note": "specificity gap is an SAE-encoding phenomenon (top gaps S7/z/x_hat); raw dense x/r generic; reviewer baselines (maha 0.15, cosine 0.07, rnorm 0.05) weak; non-linearity ~no gain, max-pool>mean-pool on x."
+  }
 }

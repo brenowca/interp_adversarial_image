@@ -1,0 +1,179 @@
+===[15:52:05] node=tupi5 job=798793
+===[15:52:05] run zoo_signals.py
+[2s] clean + families: ['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout', 'stego', 'ctrl_gaussian_noise', 'ctrl_gaussian_blur', 'ctrl_jpeg_compression', 'ctrl_random_dropout']
+[1855s] built reps for 11 sources
+[1855s] merged 50 S1-S5 rows from decomp CSV
+[1855s] S6_cos_x       fgsm                   AUC=0.6361
+[1856s] S6_cos_x       benign_gaussian_noise  AUC=0.5211
+[1856s] S6_cos_x       benign_gaussian_blur   AUC=0.5690
+[1856s] S6_cos_x       benign_jpeg_compression AUC=0.5286
+[1856s] S6_cos_x       benign_random_dropout  AUC=0.5220
+[1856s] S6_cos_x       stego                  AUC=0.5044
+[1856s] S6_cos_x       ctrl_gaussian_noise    AUC=0.6285
+[1856s] S6_cos_x       ctrl_gaussian_blur     AUC=0.6757
+[1856s] S6_cos_x       ctrl_jpeg_compression  AUC=0.6538
+[1856s] S6_cos_x       ctrl_random_dropout    AUC=0.6487
+[1858s] S8_maha_x      fgsm                   AUC=0.7095
+[1860s] S8_maha_x      benign_gaussian_noise  AUC=0.4957
+[1861s] S8_maha_x      benign_gaussian_blur   AUC=0.5570
+[1863s] S8_maha_x      benign_jpeg_compression AUC=0.5035
+[1865s] S8_maha_x      benign_random_dropout  AUC=0.4815
+[1866s] S8_maha_x      stego                  AUC=0.4980
+[1868s] S8_maha_x      ctrl_gaussian_noise    AUC=0.5213
+[1870s] S8_maha_x      ctrl_gaussian_blur     AUC=0.6763
+[1871s] S8_maha_x      ctrl_jpeg_compression  AUC=0.6160
+[1873s] S8_maha_x      ctrl_random_dropout    AUC=0.4782
+[1900s] S7_featfreq    fgsm                   AUC=0.9469
+[1961s] S7_featfreq    benign_gaussian_noise  AUC=0.5532
+[2023s] S7_featfreq    benign_gaussian_blur   AUC=0.7139
+[2084s] S7_featfreq    benign_jpeg_compression AUC=0.5848
+[2142s] S7_featfreq    benign_random_dropout  AUC=0.6018
+[2198s] S7_featfreq    stego                  AUC=0.5128
+[2241s] S7_featfreq    ctrl_gaussian_noise    AUC=0.8475
+[2267s] S7_featfreq    ctrl_gaussian_blur     AUC=0.9293
+[2289s] S7_featfreq    ctrl_jpeg_compression  AUC=0.9510
+[2315s] S7_featfreq    ctrl_random_dropout    AUC=0.9191
+[2342s] N3_logit_xmax  fgsm                   AUC=0.9159
+[2392s] N3_logit_xmax  benign_gaussian_noise  AUC=0.5722
+[2437s] N3_logit_xmax  benign_gaussian_blur   AUC=0.7447
+[2483s] N3_logit_xmax  benign_jpeg_compression AUC=0.5851
+[2535s] N3_logit_xmax  benign_random_dropout  AUC=0.6041
+[2580s] N3_logit_xmax  stego                  AUC=0.5118
+[2625s] N3_logit_xmax  ctrl_gaussian_noise    AUC=0.8532
+[2655s] N3_logit_xmax  ctrl_gaussian_blur     AUC=0.9393
+[2680s] N3_logit_xmax  ctrl_jpeg_compression  AUC=0.9275
+[2721s] N3_logit_xmax  ctrl_random_dropout    AUC=0.8725
+[2733s] N1_mlp_x       fgsm                   AUC=0.9852
+[2753s] N1_mlp_x       benign_gaussian_noise  AUC=0.6597
+[2767s] N1_mlp_x       benign_gaussian_blur   AUC=0.8990
+[2787s] N1_mlp_x       benign_jpeg_compression AUC=0.7101
+[2811s] N1_mlp_x       benign_random_dropout  AUC=0.6818
+[2821s] N1_mlp_x       stego                  AUC=0.5182
+[2839s] N1_mlp_x       ctrl_gaussian_noise    AUC=0.9673
+[2857s] N1_mlp_x       ctrl_gaussian_blur     AUC=0.9922
+[2877s] N1_mlp_x       ctrl_jpeg_compression  AUC=0.9931
+[2892s] N1_mlp_x       ctrl_random_dropout    AUC=0.9754
+[2909s] N2_mlp_z       fgsm                   AUC=0.9446
+[2949s] N2_mlp_z       benign_gaussian_noise  AUC=0.5789
+[2989s] N2_mlp_z       benign_gaussian_blur   AUC=0.7458
+[3029s] N2_mlp_z       benign_jpeg_compression AUC=0.6108
+[3070s] N2_mlp_z       benign_random_dropout  AUC=0.6169
+[3102s] N2_mlp_z       stego                  AUC=0.5195
+[3124s] N2_mlp_z       ctrl_gaussian_noise    AUC=0.8565
+[3142s] N2_mlp_z       ctrl_gaussian_blur     AUC=0.9246
+[3160s] N2_mlp_z       ctrl_jpeg_compression  AUC=0.9477
+[3179s] N2_mlp_z       ctrl_random_dropout    AUC=0.9166
+[3179s] wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_signal-zoo/outputs/zoo/zoo_metrics.csv (110 rows)
+===[16:46:23] zoo_metrics.csv:
+signal          family                   eps    roc_auc  roc_auc_std  l2_measured  n
+S1_logit_x      fgsm                     0.004  0.9888   0.0017       6.853        3200
+S2_logit_z      fgsm                     0.004  0.9319   0.0047       6.853        3200
+S3_logit_xhat   fgsm                     0.004  0.9626   0.0048       6.853        3200
+S4_logit_r      fgsm                     0.004  0.9901   0.0025       6.853        3200
+S5_logit_rnorm  fgsm                     0.004  0.5937   0.0129       6.853        3200
+S1_logit_x      benign_gaussian_blur     0.004  0.9231   0.0084       6.853        3200
+S2_logit_z      benign_gaussian_blur     0.004  0.7325   0.0066       6.853        3200
+S3_logit_xhat   benign_gaussian_blur     0.004  0.785    0.0057       6.853        3200
+S4_logit_r      benign_gaussian_blur     0.004  0.9111   0.0059       6.853        3200
+S5_logit_rnorm  benign_gaussian_blur     0.004  0.5401   0.0052       6.853        3200
+S1_logit_x      benign_gaussian_noise    0.004  0.6725   0.0065       6.843        3200
+S2_logit_z      benign_gaussian_noise    0.004  0.5741   0.007        6.843        3200
+S3_logit_xhat   benign_gaussian_noise    0.004  0.6075   0.004        6.843        3200
+S4_logit_r      benign_gaussian_noise    0.004  0.6603   0.0041       6.843        3200
+S5_logit_rnorm  benign_gaussian_noise    0.004  0.5048   0.0011       6.843        3200
+S1_logit_x      benign_jpeg_compression  0.004  0.7209   0.0125       6.907        3200
+S2_logit_z      benign_jpeg_compression  0.004  0.6039   0.0063       6.907        3200
+S3_logit_xhat   benign_jpeg_compression  0.004  0.6532   0.0089       6.907        3200
+S4_logit_r      benign_jpeg_compression  0.004  0.6984   0.0114       6.907        3200
+S5_logit_rnorm  benign_jpeg_compression  0.004  0.5012   0.0016       6.907        3200
+S1_logit_x      benign_random_dropout    0.004  0.7052   0.0088       6.885        3200
+S2_logit_z      benign_random_dropout    0.004  0.6172   0.0051       6.885        3200
+S3_logit_xhat   benign_random_dropout    0.004  0.6589   0.0077       6.885        3200
+S4_logit_r      benign_random_dropout    0.004  0.6871   0.0082       6.885        3200
+S5_logit_rnorm  benign_random_dropout    0.004  0.5161   0.0022       6.885        3200
+S1_logit_x      stego                    0.004  0.5423   0.0056       2.239        3200
+S2_logit_z      stego                    0.004  0.519    0.0043       2.239        3200
+S3_logit_xhat   stego                    0.004  0.5324   0.0051       2.239        3200
+S4_logit_r      stego                    0.004  0.5385   0.0066       2.239        3200
+S5_logit_rnorm  stego                    0.004  0.502    0.0008       2.239        3200
+S1_logit_x      ctrl_gaussian_blur       0.004  0.9946   0.0019       20.492       3200
+S2_logit_z      ctrl_gaussian_blur       0.004  0.9133   0.01         20.492       3200
+S3_logit_xhat   ctrl_gaussian_blur       0.004  0.9524   0.0056       20.492       3200
+S4_logit_r      ctrl_gaussian_blur       0.004  0.9951   0.0009       20.492       3200
+S5_logit_rnorm  ctrl_gaussian_blur       0.004  0.6069   0.0075       20.492       3200
+S1_logit_x      ctrl_gaussian_noise      0.004  0.9759   0.0044       17.082       3200
+S2_logit_z      ctrl_gaussian_noise      0.004  0.853    0.0106       17.082       3200
+S3_logit_xhat   ctrl_gaussian_noise      0.004  0.913    0.0035       17.082       3200
+S4_logit_r      ctrl_gaussian_noise      0.004  0.9746   0.0047       17.082       3200
+S5_logit_rnorm  ctrl_gaussian_noise      0.004  0.5188   0.0015       17.082       3200
+S1_logit_x      ctrl_jpeg_compression    0.004  0.9971   0.0008       20.904       3200
+S2_logit_z      ctrl_jpeg_compression    0.004  0.9379   0.005        20.904       3200
+S3_logit_xhat   ctrl_jpeg_compression    0.004  0.9746   0.0047       20.904       3200
+S4_logit_r      ctrl_jpeg_compression    0.004  0.9985   0.0003       20.904       3200
+S5_logit_rnorm  ctrl_jpeg_compression    0.004  0.5223   0.007        20.904       3200
+S1_logit_x      ctrl_random_dropout      0.004  0.9848   0.0019       19.897       3200
+S2_logit_z      ctrl_random_dropout      0.004  0.907    0.0112       19.897       3200
+S3_logit_xhat   ctrl_random_dropout      0.004  0.9498   0.0116       19.897       3200
+S4_logit_r      ctrl_random_dropout      0.004  0.985    0.0014       19.897       3200
+S5_logit_rnorm  ctrl_random_dropout      0.004  0.5611   0.0058       19.897       3200
+S6_cos_x        fgsm                     0.004  0.6361   0.0019       6.853        3200
+S6_cos_x        benign_gaussian_noise    0.004  0.5211   0.0019       6.843        3200
+S6_cos_x        benign_gaussian_blur     0.004  0.569    0.0027       6.853        3200
+S6_cos_x        benign_jpeg_compression  0.004  0.5286   0.0025       6.907        3200
+S6_cos_x        benign_random_dropout    0.004  0.522    0.0035       6.885        3200
+S6_cos_x        stego                    0.004  0.5044   0.0015       2.239        3200
+S6_cos_x        ctrl_gaussian_noise      0.004  0.6285   0.0071       17.082       3200
+S6_cos_x        ctrl_gaussian_blur       0.004  0.6757   0.0068       20.492       3200
+S6_cos_x        ctrl_jpeg_compression    0.004  0.6538   0.0066       20.904       3200
+S6_cos_x        ctrl_random_dropout      0.004  0.6487   0.0027       19.897       3200
+S8_maha_x       fgsm                     0.004  0.7095   0.0038       6.853        3200
+S8_maha_x       benign_gaussian_noise    0.004  0.4957   0.001        6.843        3200
+S8_maha_x       benign_gaussian_blur     0.004  0.557    0.0012       6.853        3200
+S8_maha_x       benign_jpeg_compression  0.004  0.5035   0.0021       6.907        3200
+S8_maha_x       benign_random_dropout    0.004  0.4815   0.0019       6.885        3200
+S8_maha_x       stego                    0.004  0.498    0.0008       2.239        3200
+S8_maha_x       ctrl_gaussian_noise      0.004  0.5213   0.0024       17.082       3200
+S8_maha_x       ctrl_gaussian_blur       0.004  0.6763   0.0027       20.492       3200
+S8_maha_x       ctrl_jpeg_compression    0.004  0.616    0.0061       20.904       3200
+S8_maha_x       ctrl_random_dropout      0.004  0.4782   0.0074       19.897       3200
+S7_featfreq     fgsm                     0.004  0.9469   0.0046       6.853        3200
+S7_featfreq     benign_gaussian_noise    0.004  0.5532   0.0027       6.843        3200
+S7_featfreq     benign_gaussian_blur     0.004  0.7139   0.0075       6.853        3200
+S7_featfreq     benign_jpeg_compression  0.004  0.5848   0.0074       6.907        3200
+S7_featfreq     benign_random_dropout    0.004  0.6018   0.0106       6.885        3200
+S7_featfreq     stego                    0.004  0.5128   0.0042       2.239        3200
+S7_featfreq     ctrl_gaussian_noise      0.004  0.8475   0.0087       17.082       3200
+S7_featfreq     ctrl_gaussian_blur       0.004  0.9293   0.0057       20.492       3200
+S7_featfreq     ctrl_jpeg_compression    0.004  0.951    0.0052       20.904       3200
+S7_featfreq     ctrl_random_dropout      0.004  0.9191   0.0068       19.897       3200
+N3_logit_xmax   fgsm                     0.004  0.9159   0.0082       6.853        3200
+N3_logit_xmax   benign_gaussian_noise    0.004  0.5722   0.0061       6.843        3200
+N3_logit_xmax   benign_gaussian_blur     0.004  0.7447   0.0051       6.853        3200
+N3_logit_xmax   benign_jpeg_compression  0.004  0.5851   0.0058       6.907        3200
+N3_logit_xmax   benign_random_dropout    0.004  0.6041   0.0064       6.885        3200
+N3_logit_xmax   stego                    0.004  0.5118   0.0053       2.239        3200
+N3_logit_xmax   ctrl_gaussian_noise      0.004  0.8532   0.0073       17.082       3200
+N3_logit_xmax   ctrl_gaussian_blur       0.004  0.9393   0.0056       20.492       3200
+N3_logit_xmax   ctrl_jpeg_compression    0.004  0.9275   0.0056       20.904       3200
+N3_logit_xmax   ctrl_random_dropout      0.004  0.8725   0.0072       19.897       3200
+N1_mlp_x        fgsm                     0.004  0.9852   0.0032       6.853        3200
+N1_mlp_x        benign_gaussian_noise    0.004  0.6597   0.0026       6.843        3200
+N1_mlp_x        benign_gaussian_blur     0.004  0.899    0.0077       6.853        3200
+N1_mlp_x        benign_jpeg_compression  0.004  0.7101   0.0108       6.907        3200
+N1_mlp_x        benign_random_dropout    0.004  0.6818   0.0085       6.885        3200
+N1_mlp_x        stego                    0.004  0.5182   0.0033       2.239        3200
+N1_mlp_x        ctrl_gaussian_noise      0.004  0.9673   0.005        17.082       3200
+N1_mlp_x        ctrl_gaussian_blur       0.004  0.9922   0.0024       20.492       3200
+N1_mlp_x        ctrl_jpeg_compression    0.004  0.9931   0.0022       20.904       3200
+N1_mlp_x        ctrl_random_dropout      0.004  0.9754   0.0026       19.897       3200
+N2_mlp_z        fgsm                     0.004  0.9446   0.0052       6.853        3200
+N2_mlp_z        benign_gaussian_noise    0.004  0.5789   0.0074       6.843        3200
+N2_mlp_z        benign_gaussian_blur     0.004  0.7458   0.0048       6.853        3200
+N2_mlp_z        benign_jpeg_compression  0.004  0.6108   0.0045       6.907        3200
+N2_mlp_z        benign_random_dropout    0.004  0.6169   0.0033       6.885        3200
+N2_mlp_z        stego                    0.004  0.5195   0.0018       2.239        3200
+N2_mlp_z        ctrl_gaussian_noise      0.004  0.8565   0.0106       17.082       3200
+N2_mlp_z        ctrl_gaussian_blur       0.004  0.9246   0.0099       20.492       3200
+N2_mlp_z        ctrl_jpeg_compression    0.004  0.9477   0.006        20.904       3200
+N2_mlp_z        ctrl_random_dropout      0.004  0.9166   0.0087       19.897       3200
+===[16:46:23] DONE — signal zoo @ε=0.004
