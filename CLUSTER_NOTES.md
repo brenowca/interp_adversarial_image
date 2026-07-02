@@ -225,3 +225,4 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [~] **Trilha A1 (5.1a PGD)** job 798796 RUNNING (poti5): H1 sweep + mede L2@0.004. Ao terminar: decidir calibração benigna do H2 PGD (pgd_l2.json) e rodar H2.
 - [ ] **Trilha A2 (5.3)**: scaffold pendente + custo estimado (~3-4 GPU-h + ~6 CPU-h) — aguarda OK de compute do Breno antes de submeter.
 - [ ] **Fix aplicado** evaluate_detector.py: família positiva genérica (fgsm|pgd) — additivo, re-deriva nada de fgsm mas muda a fonte única; validado por compile + segue o gate H2 igual.
+- [~] **5.3 gap-robustness** array 798863 (0-9) RUNNING — smoke 798861 passou. Ao terminar: aggregate.py → veredito G5.3.
