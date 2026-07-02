@@ -54,3 +54,6 @@ experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/latents/
 # Decomposition @ε=0.004 (2026-06-30): assembled activation symlinks (point at
 # gitignored heavy dirs). decomposition_metrics.csv + .log stay tracked.
 experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10/
+
+# PGD H1 (2026-07-02) heavy intermediates. Top-level CSV + pgd_l2.json stay tracked.
+experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep/*/

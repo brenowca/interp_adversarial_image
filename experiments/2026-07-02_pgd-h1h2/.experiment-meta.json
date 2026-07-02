@@ -1,0 +1,16 @@
+{
+  "slug": "pgd-h1h2",
+  "created_at": "2026-07-02T00:00:00-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "320b4f92d24b9024c05e5fd08e50e808b38b003d",
+  "kind": "rerun",
+  "status": "submitted",
+  "preregistered_decision": "PLAN Fase 5.1a: PGD H1 sweep (most rigorous H1 test). No new gate. Also measures PGD L2@0.004 to decide H2 benign calibration.",
+  "head": "outputs/checkpoints/vit_b16_cifar10.pt (MAIO, val_acc 0.952, seed 42)",
+  "target_layer": "encoder.layers.encoder_layer_10.mlp",
+  "estimated_cost": "~1-2 GPU-h",
+  "submitted_jobs": []
+}
