@@ -43,18 +43,23 @@ TARGET_LAYER=${TARGET_LAYER:-encoder.layers.encoder_layer_10.mlp}
 MAX_BATCHES=${MAX_BATCHES:-50}
 N_SPLITS=${N_SPLITS:-5}
 L2_TOL=${L2_TOL:-0.20}
+# Positive attack family (fgsm | pgd): the gate foil is measured against it, and its
+# clean/<family> latents+images are reused from the main run.
+ATTACK_FAMILY=${ATTACK_FAMILY:-fgsm}
 # Matched benigns: config/attack/benign_<type>_${MATCHED_SUFFIX}.yaml (calibrated to
-# the main run's FGSM L2). Control benigns: config/attack/benign_<type>.yaml (L2≈20.5).
+# the main run's ATTACK_FAMILY L2). Control benigns: config/attack/benign_<type>.yaml (L2≈20.5).
 MATCHED_SUFFIX=${MATCHED_SUFFIX:-l2_0004}
 CONTROL_BENIGN=${CONTROL_BENIGN:-1}
-BENIGN_TYPES=(gaussian_noise gaussian_blur jpeg_compression random_dropout)
+# Benign foil families. Overridable: e.g. drop jpeg when the target L2 is below JPEG's
+# compression floor (PGD ε=0.002 L2≈3.06 → jpeg can't be matched, floor ~5.9).
+BENIGN_TYPES=(${BENIGN_TYPES:-gaussian_noise gaussian_blur jpeg_compression random_dropout})
 RESULTS_DIR=${RESULTS_DIR:-outputs/cross_validation_corrected}
 
 COMBINED="${RESULTS_DIR}/latents"
 mkdir -p "${COMBINED}"
 
 [[ -f "${SAE_PT}" ]] || { echo "ERROR: ${SAE_PT} não existe."; exit 1; }
-for d in clean fgsm; do
+for d in clean "${ATTACK_FAMILY}"; do
   [[ -d "${MAIN_LATENTS}/${d}" ]] || { echo "ERROR: ${MAIN_LATENTS}/${d} não existe."; exit 1; }
   [[ -d "${MAIN_ATTACKS}/${d}" ]] || { echo "ERROR: ${MAIN_ATTACKS}/${d} não existe."; exit 1; }
 done
@@ -63,11 +68,11 @@ echo "=== Fase 3 cross-validation (corrected + hardened + H2-v2) ==="
 echo "  SAE=${SAE_PT}"
 echo "  MAIN_LATENTS=${MAIN_LATENTS}  MAIN_ATTACKS=${MAIN_ATTACKS}"
 echo "  TARGET_LAYER=${TARGET_LAYER}  N_SPLITS=${N_SPLITS}  L2_TOL=±${L2_TOL}"
-echo "  MATCHED_SUFFIX=${MATCHED_SUFFIX}  CONTROL_BENIGN=${CONTROL_BENIGN}"
+echo "  ATTACK_FAMILY=${ATTACK_FAMILY}  MATCHED_SUFFIX=${MATCHED_SUFFIX}  CONTROL_BENIGN=${CONTROL_BENIGN}"
 
-# Reuse clean + fgsm (+ stego if present) latents from the main run (same SAE).
+# Reuse clean + <attack> (+ stego if present) latents from the main run (same SAE).
 ln -sfn "$(readlink -f "${MAIN_LATENTS}/clean")" "${COMBINED}/clean"
-ln -sfn "$(readlink -f "${MAIN_LATENTS}/fgsm")"  "${COMBINED}/fgsm"
+ln -sfn "$(readlink -f "${MAIN_LATENTS}/${ATTACK_FAMILY}")"  "${COMBINED}/${ATTACK_FAMILY}"
 HAVE_STEGO=0
 if [[ -d "${MAIN_LATENTS}/stego" ]]; then
   ln -sfn "$(readlink -f "${MAIN_LATENTS}/stego")" "${COMBINED}/stego"
@@ -111,12 +116,12 @@ fi
 python -m adv_interp.cli.evaluate_detector \
   --latents-dir "${COMBINED}" --output "${RESULTS_DIR}" --n-splits "${N_SPLITS}"
 
-# --- ASR/accuracy for fgsm and stego (context for the detector AUCs) ---
-echo "--- ASR/accuracy: fgsm, stego ---"
+# --- ASR/accuracy for the attack family and stego (context for the detector AUCs) ---
+echo "--- ASR/accuracy: ${ATTACK_FAMILY}, stego ---"
 python -m adv_interp.cli.compute_asr \
   --config "${BASE_CONFIG}" --model-config "${MODEL_CONFIG}" \
-  --attacks-dir "${MAIN_ATTACKS}" --attack-name fgsm --clean-name clean \
-  --output "${RESULTS_DIR}/asr_fgsm.json" > /dev/null
+  --attacks-dir "${MAIN_ATTACKS}" --attack-name "${ATTACK_FAMILY}" --clean-name clean \
+  --output "${RESULTS_DIR}/asr_${ATTACK_FAMILY}.json" > /dev/null
 if [[ "${HAVE_STEGO}" == "1" ]] || [[ -d "${MAIN_ATTACKS}/stego" ]]; then
   python -m adv_interp.cli.compute_asr \
     --config "${BASE_CONFIG}" --model-config "${MODEL_CONFIG}" \
@@ -126,7 +131,8 @@ fi
 
 # --- matched-L2 control (R-C1/R-C5) + alignment guard + ASR, into metrics.json ---
 RESULTS_DIR="${RESULTS_DIR}" MAIN_ATTACKS="${MAIN_ATTACKS}" L2_TOL="${L2_TOL}" \
-BENIGN_TYPES="${BENIGN_TYPES[*]}" CONTROL_BENIGN="${CONTROL_BENIGN}" python - <<'PY'
+BENIGN_TYPES="${BENIGN_TYPES[*]}" CONTROL_BENIGN="${CONTROL_BENIGN}" \
+ATTACK_FAMILY="${ATTACK_FAMILY}" python - <<'PY'
 import glob, json, os
 from pathlib import Path
 import torch
@@ -134,6 +140,7 @@ import torch
 results = Path(os.environ["RESULTS_DIR"]); main = Path(os.environ["MAIN_ATTACKS"])
 tol = float(os.environ["L2_TOL"]); benigns = os.environ["BENIGN_TYPES"].split()
 control = os.environ["CONTROL_BENIGN"] == "1"
+af = os.environ["ATTACK_FAMILY"]           # positive family: fgsm | pgd
 
 def load_imgs(d):
     fs = sorted(glob.glob(str(Path(d) / "batch_*.pt")))
@@ -146,13 +153,13 @@ def per_image_l2(a_batches, b_batches):
     return l2
 
 ref_clean = load_imgs(main / "clean")                         # main-run clean (eval baseline)
-fgsm_l2 = per_image_l2(load_imgs(main / "fgsm"), ref_clean)
-fgsm_mean = sum(fgsm_l2) / len(fgsm_l2)
-report = {"fgsm": {"l2_mean": fgsm_mean, "n": len(fgsm_l2)}}
+atk_l2 = per_image_l2(load_imgs(main / af), ref_clean)        # positive family (fgsm|pgd)
+atk_mean = sum(atk_l2) / len(atk_l2)
+report = {af: {"l2_mean": atk_mean, "n": len(atk_l2)}}
 if (main / "stego").is_dir():
     st = per_image_l2(load_imgs(main / "stego"), ref_clean)
     report["stego"] = {"l2_mean": sum(st) / len(st), "n": len(st),
-                       "ratio_to_fgsm": (sum(st) / len(st)) / fgsm_mean, "in_gate": False}
+                       "ratio_to_attack": (sum(st) / len(st)) / atk_mean, "in_gate": False}
 
 alignment_ok = True
 # (combined family label, run subdir, in H2 gate)
@@ -168,8 +175,8 @@ for label, sub, in_gate in specs:
     l2 = per_image_l2(load_imgs(run / f"benign_{bt}"), run_clean)
     mean = sum(l2) / len(l2)
     report[label] = {
-        "l2_mean": mean, "n": len(l2), "ratio_to_fgsm": mean / fgsm_mean,
-        "within_tol": abs(mean / fgsm_mean - 1.0) <= tol,
+        "l2_mean": mean, "n": len(l2), "ratio_to_attack": mean / atk_mean,
+        "within_tol": abs(mean / atk_mean - 1.0) <= tol,
         "clean_aligned_to_main": aligned, "in_gate": in_gate,
     }
 
@@ -180,7 +187,7 @@ m["l2_report"] = report
 m["matched_l2_ok"] = bool(matched)          # gate-eligible (benign_*) families only
 m["clean_alignment_ok"] = bool(alignment_ok)
 asr = {}
-for k in ("fgsm", "stego"):
+for k in (af, "stego"):
     p = results / f"asr_{k}.json"
     if p.exists():
         a = json.load(open(p))
@@ -188,15 +195,15 @@ for k in ("fgsm", "stego"):
 m["asr"] = asr
 json.dump(m, open(mpath, "w"), indent=2)
 
-print("L2: fgsm=%.2f" % fgsm_mean)
+print("L2: %s=%.2f" % (af, atk_mean))
 for label, sub, in_gate in specs:
     r = report[label]
     print("   %-22s L2=%.2f ratio=%.2f within±%d%%=%s gate=%s aligned=%s"
-          % (label, r["l2_mean"], r["ratio_to_fgsm"], int(tol*100),
+          % (label, r["l2_mean"], r["ratio_to_attack"], int(tol*100),
              r["within_tol"], r["in_gate"], r["clean_aligned_to_main"]))
 if "stego" in report:
     print("   %-22s L2=%.2f ratio=%.2f (reported, outside gate)"
-          % ("stego", report["stego"]["l2_mean"], report["stego"]["ratio_to_fgsm"]))
+          % ("stego", report["stego"]["l2_mean"], report["stego"]["ratio_to_attack"]))
 print("matched_l2_ok(benign_*)=%s  clean_alignment_ok=%s" % (matched, alignment_ok))
 for k, v in asr.items():
     print("   ASR[%s]: clean_acc=%.3f attack_acc=%.3f ASR=%.3f"

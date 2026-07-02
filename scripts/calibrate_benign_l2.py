@@ -41,10 +41,12 @@ SEARCH = {
 }
 
 
-def load_clean(clean_dir: Path) -> list[torch.Tensor]:
+def load_clean(clean_dir: Path, max_batches: int = 0) -> list[torch.Tensor]:
     files = sorted(glob.glob(str(clean_dir / "batch_*.pt")))
     if not files:
         raise SystemExit(f"No batch_*.pt under {clean_dir}")
+    if max_batches > 0:
+        files = files[:max_batches]  # L2 mean is stable on a subset; speeds slow blur/jpeg
     return [torch.load(f, weights_only=False, map_location="cpu")["images"].float() for f in files]
 
 
@@ -95,9 +97,11 @@ def main() -> None:
     ap.add_argument("--out-dir", default=Path("config/attack"), type=Path)
     ap.add_argument("--suffix", required=True, help="e.g. l2_0004 -> benign_<type>_<suffix>.yaml")
     ap.add_argument("--types", nargs="*", default=list(SEARCH))
+    ap.add_argument("--max-batches", type=int, default=0,
+                    help="Limit clean batches loaded (0=all); L2 mean is stable on a subset.")
     args = ap.parse_args()
 
-    clean = load_clean(args.clean_dir)
+    clean = load_clean(args.clean_dir, args.max_batches)
     n = sum(b.shape[0] for b in clean)
     print(f"clean: {len(clean)} batches, {n} images, from {args.clean_dir}")
     print(f"target L2 = {args.target_l2:.3f}  (report band ±{int(args.tol*100)}%)\n")
