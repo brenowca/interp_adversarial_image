@@ -218,3 +218,10 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
   Revisar e commitar se aprovado.
 - [ ] Pendências de 2026-06-30 seguem abertas: registrar v2 no RESEARCH_LOG;
   pushes `c136251..8f3ce36`.
+
+### 2026-07-02 (sessão Fase 5 — arranque paralelo 5.1/5.2)
+- [ ] git push: 15 commits locais novos (01f7b04..0fa47c0) — h2-v2/decomp + Fase 5 (signals, zoo, PGD prep+scaffold).
+- [~] **Trilha B (5.2 zoo)** job 798793 RUNNING (CPU, tupi5): S6/S7/S8 + N1/N2/N3 @ε=0.004; S1-S5 lidos do decomp. Ao terminar: consolidar tabela + registrar.
+- [~] **Trilha A1 (5.1a PGD)** job 798796 RUNNING (poti5): H1 sweep + mede L2@0.004. Ao terminar: decidir calibração benigna do H2 PGD (pgd_l2.json) e rodar H2.
+- [ ] **Trilha A2 (5.3)**: scaffold pendente + custo estimado (~3-4 GPU-h + ~6 CPU-h) — aguarda OK de compute do Breno antes de submeter.
+- [ ] **Fix aplicado** evaluate_detector.py: família positiva genérica (fgsm|pgd) — additivo, re-deriva nada de fgsm mas muda a fonte única; validado por compile + segue o gate H2 igual.
