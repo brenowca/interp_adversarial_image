@@ -1,0 +1,11 @@
+name: vit_b16
+pretrained: true
+num_classes: 10
+# Fase 5.3 gap-robustness: hook 3 layers in ONE forward (mlp_0/6/10) so the
+# decomposition x-vs-z gap can be measured across depth (G5.3 needs ≥2 layers).
+target_layers:
+  - encoder.layers.encoder_layer_0.mlp
+  - encoder.layers.encoder_layer_6.mlp
+  - encoder.layers.encoder_layer_10.mlp
+image_size: 224
+finetuned_head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt
