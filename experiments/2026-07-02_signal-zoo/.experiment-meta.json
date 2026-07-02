@@ -11,6 +11,22 @@
   "preregistered_decision": "PLAN Fase 5.2 (zoo de sinais, forma C&W). Gates congelados 2026-07-02 (D12). CPU, reusa ativacoes 0004 + SAE 0004. S1-S5 lidos do decomp; S6/S7/S8 + sondas 5.1c novos.",
   "reuse_from": "2026-06-30_decomp-eps0004/outputs/acts_mlp10 (activations) + 0004 SAE + 2026-06-29 l2_report",
   "compute": "CPU-only, ~0 GPU-h",
-  "signals": ["S1-S5 (decomp)", "S6 cosine-x", "S7 featfreq", "S8 maha-x", "N1 mlp-x", "N2 mlp-z", "N3 logit-xmax"],
-  "submitted_jobs": []
+  "signals": [
+    "S1-S5 (decomp)",
+    "S6 cosine-x",
+    "S7 featfreq",
+    "S8 maha-x",
+    "N1 mlp-x",
+    "N2 mlp-z",
+    "N3 logit-xmax"
+  ],
+  "submitted_jobs": [
+    {
+      "jobid": "798793",
+      "submitted_at": "2026-07-02T00:00:00-03:00",
+      "partition_requested": "tupi,poti,cidia (CPU)",
+      "sbatch": "sbatch/job.sh",
+      "state": "PENDING"
+    }
+  ]
 }
