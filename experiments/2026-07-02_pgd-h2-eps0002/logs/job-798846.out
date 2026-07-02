@@ -1,0 +1,72 @@
+===[17:56:27] node=tupi5 job=798846
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4090, 24564 MiB
+===[17:56:27] git worktree add /scratch/bwsrdcarvalho//worktree-798846 @ 04ca944cbde2979c1871ff176674ac28b2015da3
+HEAD is now at 04ca944 feat(5.1a): PGD H2 support — ATTACK_FAMILY in cross_validation + pgd0002 benigns
+===[17:56:40] pre-flight: 0002 PGD reuse artifacts
+  all 0002 PGD reuse artifacts present
+===[17:56:40] PGD H2: matched (L2≈3.06, 3 benigns) + control (L2≈20.5) + stego + ASR
+=== Fase 3 cross-validation (corrected + hardened + H2-v2) ===
+  SAE=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep/0002/sae/sae/sae.pt
+  MAIN_LATENTS=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep/0002/sae/latents  MAIN_ATTACKS=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep/0002/attacks/attacks
+  TARGET_LAYER=encoder.layers.encoder_layer_10.mlp  N_SPLITS=5  L2_TOL=±0.20
+  ATTACK_FAMILY=pgd  MATCHED_SUFFIX=l2_pgd0002  CONTROL_BENIGN=1
+  + reusing stego latents (reported, outside H2 gate)
+--- benign(matched): gaussian_noise  cfg=config/attack/benign_gaussian_noise_l2_pgd0002.yaml  -> family benign_gaussian_noise ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(matched): gaussian_blur  cfg=config/attack/benign_gaussian_blur_l2_pgd0002.yaml  -> family benign_gaussian_blur ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(matched): random_dropout  cfg=config/attack/benign_random_dropout_l2_pgd0002.yaml  -> family benign_random_dropout ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(control): gaussian_noise  cfg=config/attack/benign_gaussian_noise.yaml  -> family ctrl_gaussian_noise ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(control): gaussian_blur  cfg=config/attack/benign_gaussian_blur.yaml  -> family ctrl_gaussian_blur ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- benign(control): random_dropout  cfg=config/attack/benign_random_dropout.yaml  -> family ctrl_random_dropout ---
+Files already downloaded and verified
+Files already downloaded and verified
+--- ASR/accuracy: pgd, stego ---
+L2: pgd=3.06
+   benign_gaussian_noise  L2=3.07 ratio=1.00 within±20%=True gate=True aligned=True
+   benign_gaussian_blur   L2=3.06 ratio=1.00 within±20%=True gate=True aligned=True
+   benign_random_dropout  L2=2.88 ratio=0.94 within±20%=True gate=True aligned=True
+   ctrl_gaussian_noise    L2=17.08 ratio=5.58 within±20%=False gate=False aligned=True
+   ctrl_gaussian_blur     L2=20.49 ratio=6.69 within±20%=False gate=False aligned=True
+   ctrl_random_dropout    L2=19.91 ratio=6.50 within±20%=False gate=False aligned=True
+   stego                  L2=2.24 ratio=0.73 (reported, outside gate)
+matched_l2_ok(benign_*)=True  clean_alignment_ok=True
+   ASR[pgd]: clean_acc=0.960 attack_acc=0.075 ASR=0.922
+   ASR[stego]: clean_acc=0.960 attack_acc=0.959 ASR=0.001
+=== done. H2-v2 report (gate + L2 control + ASR): /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_pgd-h2-eps0002/outputs/h2_crossval/metrics.json ===
+===[19:24:32] PGD H2 gate + L2 + ASR:
+gate: {
+  "auc_on_fgsm": 0.8273427734375,
+  "max_auc_on_benign": 0.6029453124999999,
+  "min_auc_on_benign": 0.5117451171874999,
+  "gap": 0.22439746093750002,
+  "gap_threshold": 0.3,
+  "gap_pass": false,
+  "max_benign_threshold": 0.7,
+  "max_benign_pass": true,
+  "H2_pass": false,
+  "positive_family": "pgd"
+}
+matched_l2_ok: True  clean_alignment_ok: True
+asr: {
+  "pgd": {
+    "clean_accuracy": 0.96,
+    "attack_accuracy": 0.075,
+    "attack_success_rate": 0.921875
+  },
+  "stego": {
+    "clean_accuracy": 0.96,
+    "attack_accuracy": 0.959375,
+    "attack_success_rate": 0.0006510416666666529
+  }
+}
+===[19:24:32] DONE — PGD H2 (ε=0.002) on the May head

@@ -7,7 +7,7 @@
   "source_repo_branch": "main",
   "source_repo_sha": "04ca944cbde2979c1871ff176674ac28b2015da3",
   "kind": "rerun",
-  "status": "submitted",
+  "status": "done",
   "preregistered_decision": "PLAN Fase 5.1a PGD H2 in the non-saturated regime (Breno chose \u03b5 n\u00e3o-saturado 2026-07-02 \u2192 \u03b5=0.002, AUC(z)~0.83). Matched benigns @L2 3.06; jpeg excluded (compression floor).",
   "reuse_from": "2026-07-02_pgd-h1h2/outputs/h1_sweep/0002 (SAE clean-only + clean/pgd/stego latents + attacks)",
   "target_layer": "encoder.layers.encoder_layer_10.mlp",
@@ -23,7 +23,19 @@
       "submitted_at": "2026-07-02T00:00:00-03:00",
       "partition_requested": "tupi,poti,cidia",
       "sbatch": "sbatch/job.sh",
-      "state": "PENDING"
+      "state": "COMPLETED",
+      "wall": "01:28:06"
     }
-  ]
+  ],
+  "result_summary": {
+    "H2_pass": false,
+    "auc_pgd_eps0002": 0.8273,
+    "max_benign_matched": 0.6029,
+    "gap": 0.2244,
+    "max_benign_family": "benign_gaussian_blur",
+    "matched_l2_ok": true,
+    "asr_pgd": 0.922,
+    "asr_stego": 0.001,
+    "note": "PGD gap 0.224 > FGSM v2 gap 0.199 (PGD slightly more separable) but both fail frozen gate 0.3. Blur again strongest foil. Controls @20.5 = 0.84-0.92 (norm effect reproduced). Consistency: pgd AUC 0.827 = H1 sweep."
+  }
 }

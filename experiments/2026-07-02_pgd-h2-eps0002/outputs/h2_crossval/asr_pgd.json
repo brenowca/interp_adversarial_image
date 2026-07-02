@@ -1,0 +1,10 @@
+{
+  "attacks_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep/0002/attacks/attacks",
+  "clean_name": "clean",
+  "attack_name": "pgd",
+  "clean_accuracy": 0.96,
+  "attack_accuracy": 0.075,
+  "attack_success_rate": 0.921875,
+  "n_clean": 1600,
+  "n_attack": 1600
+}
