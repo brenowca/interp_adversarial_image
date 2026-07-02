@@ -57,3 +57,8 @@ experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10/
 
 # PGD H1 (2026-07-02) heavy intermediates. Top-level CSV + pgd_l2.json stay tracked.
 experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep/*/
+
+# PGD H2 (2026-07-02) heavy intermediates. metrics.json + asr_*.json stay tracked.
+experiments/2026-07-02_pgd-h2-eps0002/outputs/h2_crossval/matched/
+experiments/2026-07-02_pgd-h2-eps0002/outputs/h2_crossval/control/
+experiments/2026-07-02_pgd-h2-eps0002/outputs/h2_crossval/latents/
