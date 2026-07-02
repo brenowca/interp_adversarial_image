@@ -139,6 +139,18 @@ def main() -> None:
     t0 = time.time()
 
     rows = []
+    csv_path = out_dir / "decomposition_metrics.csv"
+
+    def flush_csv():
+        """Persist accumulated rows now, so a walltime cut keeps completed tasks
+        (the per-task grouped-CV is expensive in the non-saturated regime)."""
+        if not rows:
+            return
+        with csv_path.open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            w.writeheader()
+            w.writerows(rows)
+
     for layer in params["layers"]:
         name = layer["name"]
         act_dir = resolve(layer["activations"])
@@ -151,7 +163,18 @@ def main() -> None:
         if "clean" not in sources:
             logger.warning("layer %s: no 'clean' source, skipping", name)
             continue
-        adv_sources = [s for s in sources if s != "clean"]
+        others = [s for s in sources if s != "clean"]
+        # Gap-critical tasks first (fgsm + matched benigns), so a walltime cut still
+        # yields the x-vs-z gap; control (ctrl_*) and stego run last.
+        def _prio(s):
+            if s == "fgsm":
+                return 0
+            if s.startswith("benign_"):
+                return 1
+            if s == "stego":
+                return 2
+            return 3
+        adv_sources = sorted(others, key=lambda s: (_prio(s), s))
         logger.info("  sources: clean + %s", adv_sources)
 
         sae = load_sae(sae_path, arch)
@@ -184,14 +207,14 @@ def main() -> None:
                     "pr_auc": round(res["pr_auc_mean"], 4),
                     "n_folds": res["n_splits"], "n": res["n"], "fve": fve,
                 })
-            logger.info("  %s done", task)
+            flush_csv()  # persist after every task (crash/timeout-safe)
+            fg = next((r["roc_auc"] for r in rows
+                       if r["task"] == "clean_vs_fgsm" and r["representation"] == "x"), None)
+            zg = next((r["roc_auc"] for r in rows
+                       if r["task"] == "clean_vs_fgsm" and r["representation"] == "z"), None)
+            logger.info("  %s done (%.0fs; fgsm x=%s z=%s)", task, time.time() - t0, fg, zg)
 
-    # write CSV
-    csv_path = out_dir / "decomposition_metrics.csv"
-    with csv_path.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-        w.writeheader()
-        w.writerows(rows)
+    flush_csv()
     logger.info("wrote %s (%d rows, %.0fs total)", csv_path, len(rows), time.time() - t0)
 
     # H2 gap per representation (per layer): AUC(fgsm) - max AUC(benign families)
