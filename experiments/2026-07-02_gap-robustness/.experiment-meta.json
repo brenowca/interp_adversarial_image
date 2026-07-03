@@ -6,7 +6,7 @@
   "source_repo_branch": "main",
   "source_repo_sha": "b6d8aca4e72eb6e0a870d29792e8e59188a2934a",
   "kind": "derived-grid",
-  "status": "submitted",
+  "status": "done",
   "preregistered_decision": "PLAN Fase 5.3 + gate G5.3 (frozen D12 2026-07-02). Breno OK'd ~6 GPU-h. Tests gap_z robustness: 2 eps x 3 layers x 5 seeds, logit anti-condition.",
   "grid": {
     "eps": [
@@ -33,8 +33,13 @@
       "jobid": "798863",
       "array": "0-9",
       "submitted_at": "2026-07-02T00:00:00-03:00",
-      "state": "RUNNING",
+      "state": "COMPLETED (10/10 cells)",
       "note": "smoke 798861 passed (3:02, chain OK)"
     }
-  ]
+  ],
+  "result_summary": {
+    "G5.3": "PASS \u2014 gap_z\u22122std>0.05 in \u22652 layers per eps (\u03b50002: mlp_6 0.079, mlp_10 0.148; \u03b50004: mlp_6 0.117, mlp_10 0.176). mlp_0 fails both (NEGATIVE gap: blur>fgsm at layer 0).",
+    "anti_condition": "FIRES at \u03b5=0.004 (logit gap_x compatible with z at mlp_6/10 \u2192 'SAE amplifies' FORBIDDEN there; x ceiling-compressed at 0.99). At \u03b5=0.002 z IS logit-distinct from x (mlp_6/10) \u2192 SAE-adds defensible only in the deepest non-saturated regime.",
+    "reading": "gap_z is a REAL robust specificity component (first frozen gate to PASS). But 'SAE amplifies over raw x' only holds at \u03b5=0.002; specificity is a MID/LATE-layer phenomenon (layer 0 negative). Narrative = advisor call."
+  }
 }

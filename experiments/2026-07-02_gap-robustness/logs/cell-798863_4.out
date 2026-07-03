@@ -1,0 +1,69 @@
+===[20:04:14] node=poti4 task=4 ε=0002 seed=46 benigns=[gaussian_noise gaussian_blur random_dropout]
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+===[20:04:14] git worktree add /scratch/bwsrdcarvalho//worktree-798863-4 @ b6d8aca4e72eb6e0a870d29792e8e59188a2934a
+HEAD is now at b6d8aca feat(5.3): 3-layer model config + FGSM ε=0.002 matched benigns + calibrator comment fix
+seed: 46
+===[20:04:18] cell ε=0002 seed=46: generate fgsm@0002
+Files already downloaded and verified
+Files already downloaded and verified
+===[20:07:38] cell ε=0002 seed=46: generate benign_gaussian_noise (l2_fgsm0002)
+Files already downloaded and verified
+Files already downloaded and verified
+===[20:10:19] cell ε=0002 seed=46: generate benign_gaussian_blur (l2_fgsm0002)
+Files already downloaded and verified
+Files already downloaded and verified
+===[20:12:53] cell ε=0002 seed=46: generate benign_random_dropout (l2_fgsm0002)
+Files already downloaded and verified
+Files already downloaded and verified
+===[20:15:23] cell ε=0002 seed=46: collect_activations (3 layers)
+===[20:28:13] cell ε=0002 seed=46: train_sae mlp_0 (clean-only)
+===[20:28:41] cell ε=0002 seed=46: train_sae mlp_6 (clean-only)
+===[20:29:05] cell ε=0002 seed=46: train_sae mlp_10 (clean-only)
+===[20:29:25] cell ε=0002 seed=46: decomposition (x,z × 3 layers)
+2026-07-02 20:29:44,679 | INFO | === layer mlp_0 | fve=0.7515 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/runs/cell_0002_seed46/acts/activations
+2026-07-02 20:29:44,683 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_random_dropout']
+2026-07-02 20:29:47,023 | INFO |   built reps for benign_gaussian_blur   n=1600 (2s)
+2026-07-02 20:29:49,044 | INFO |   built reps for benign_gaussian_noise  n=1600 (4s)
+2026-07-02 20:29:50,963 | INFO |   built reps for benign_random_dropout  n=1600 (6s)
+2026-07-02 20:29:52,862 | INFO |   built reps for clean                  n=1600 (8s)
+2026-07-02 20:29:54,738 | INFO |   built reps for fgsm                   n=1600 (10s)
+2026-07-02 20:33:17,886 | INFO |   clean_vs_fgsm done (213s; fgsm x=0.9468 z=0.674)
+2026-07-02 20:34:55,052 | INFO |   clean_vs_benign_gaussian_blur done (310s; fgsm x=0.9468 z=0.674)
+2026-07-02 20:38:55,747 | INFO |   clean_vs_benign_gaussian_noise done (551s; fgsm x=0.9468 z=0.674)
+2026-07-02 20:42:57,195 | INFO |   clean_vs_benign_random_dropout done (793s; fgsm x=0.9468 z=0.674)
+2026-07-02 20:42:57,195 | INFO | === layer mlp_6 | fve=0.7201 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/runs/cell_0002_seed46/acts/activations
+2026-07-02 20:42:57,197 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_random_dropout']
+2026-07-02 20:42:59,473 | INFO |   built reps for benign_gaussian_blur   n=1600 (795s)
+2026-07-02 20:43:01,646 | INFO |   built reps for benign_gaussian_noise  n=1600 (797s)
+2026-07-02 20:43:03,828 | INFO |   built reps for benign_random_dropout  n=1600 (799s)
+2026-07-02 20:43:06,001 | INFO |   built reps for clean                  n=1600 (801s)
+2026-07-02 20:43:08,168 | INFO |   built reps for fgsm                   n=1600 (803s)
+2026-07-02 20:44:52,148 | INFO |   clean_vs_fgsm done (907s; fgsm x=0.9468 z=0.674)
+2026-07-02 20:46:49,519 | INFO |   clean_vs_benign_gaussian_blur done (1025s; fgsm x=0.9468 z=0.674)
+2026-07-02 20:49:01,093 | INFO |   clean_vs_benign_gaussian_noise done (1156s; fgsm x=0.9468 z=0.674)
+2026-07-02 20:51:19,256 | INFO |   clean_vs_benign_random_dropout done (1295s; fgsm x=0.9468 z=0.674)
+2026-07-02 20:51:19,256 | INFO | === layer mlp_10 | fve=0.9381 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/runs/cell_0002_seed46/acts/activations
+2026-07-02 20:51:19,257 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_random_dropout']
+2026-07-02 20:51:21,101 | INFO |   built reps for benign_gaussian_blur   n=1600 (1296s)
+2026-07-02 20:51:22,916 | INFO |   built reps for benign_gaussian_noise  n=1600 (1298s)
+2026-07-02 20:51:24,708 | INFO |   built reps for benign_random_dropout  n=1600 (1300s)
+2026-07-02 20:51:26,539 | INFO |   built reps for clean                  n=1600 (1302s)
+2026-07-02 20:51:28,319 | INFO |   built reps for fgsm                   n=1600 (1304s)
+2026-07-02 20:54:31,862 | INFO |   clean_vs_fgsm done (1487s; fgsm x=0.9468 z=0.674)
+2026-07-02 20:58:15,667 | INFO |   clean_vs_benign_gaussian_blur done (1711s; fgsm x=0.9468 z=0.674)
+2026-07-02 21:01:42,175 | INFO |   clean_vs_benign_gaussian_noise done (1917s; fgsm x=0.9468 z=0.674)
+2026-07-02 21:05:38,001 | INFO |   clean_vs_benign_random_dropout done (2153s; fgsm x=0.9468 z=0.674)
+2026-07-02 21:05:38,082 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/runs/cell_0002_seed46/decomp/decomposition_metrics.csv (24 rows, 2153s total)
+2026-07-02 21:05:38,082 | INFO | ---- H2 gap (AUC(fgsm) - max AUC(benign)) per layer/representation ----
+2026-07-02 21:05:38,082 | INFO |   mlp_0   x           gap=-0.0530 (fgsm=0.947 maxben=1.000)
+2026-07-02 21:05:38,083 | INFO |   mlp_0   z           gap=-0.2602 (fgsm=0.674 maxben=0.934)
+2026-07-02 21:05:38,083 | INFO |   mlp_10  x           gap=+0.0622 (fgsm=0.862 maxben=0.800)
+2026-07-02 21:05:38,083 | INFO |   mlp_10  z           gap=+0.1831 (fgsm=0.802 maxben=0.619)
+2026-07-02 21:05:38,083 | INFO |   mlp_6   x           gap=+0.0440 (fgsm=0.869 maxben=0.825)
+2026-07-02 21:05:38,083 | INFO |   mlp_6   z           gap=+0.0859 (fgsm=0.776 maxben=0.690)
+2026-07-02 21:05:39,276 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/runs/cell_0002_seed46/decomp/auc_vs_fve.png
+===[21:05:39] cell ε=0002 seed=46: write tagged cell CSV
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/cells/cell_0002_seed46.csv (24 rows)
+===[21:05:40] cell ε=0002 seed=46: DONE
+===[21:05:40] DONE cell ε=0002 seed=46

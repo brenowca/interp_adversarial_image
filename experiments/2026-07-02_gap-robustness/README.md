@@ -27,4 +27,14 @@ Cost ~3 GPU-h + ~6 CPU-h. Outputs: `outputs/cells/cell_*.csv`,
 `outputs/gap_robustness_summary.csv`.
 
 ## Status
-- [ ] smoke / full array / aggregated.
+- [x] DONE — smoke 798861 + array 798863 (10/10 COMPLETED). Verdict below.
+
+### G5.3 verdict (`outputs/gap_robustness_summary.csv`)
+**G5.3 = PASS.** gap_z − 2·std > 0.05 in ≥2 layers per ε:
+- ε=0.002: mlp_6 +0.079, mlp_10 +0.148 (mlp_0 −0.261 fail — blur>fgsm at layer 0)
+- ε=0.004: mlp_6 +0.117, mlp_10 +0.176 (mlp_0 −0.046 fail)
+
+**Anti-condition (logit):** FIRES at ε=0.004 (gap_x compatible with gap_z at mlp_6/10 →
+x is ceiling-compressed at 0.99, so gap_z>gap_x there is NOT amplification). At ε=0.002
+z is logit-distinct from x (mlp_6/10) → 'SAE adds specificity' defensible only in the
+deepest non-saturated regime. Specificity is a MID/LATE-layer effect (layer 0 negative).

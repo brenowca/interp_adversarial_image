@@ -1,0 +1,78 @@
+===[21:02:39] node=tupi6 task=7 ε=0004 seed=44 benigns=[gaussian_noise gaussian_blur jpeg_compression random_dropout]
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4090, 24564 MiB
+===[21:02:39] git worktree add /scratch/bwsrdcarvalho//worktree-798863-7 @ b6d8aca4e72eb6e0a870d29792e8e59188a2934a
+HEAD is now at b6d8aca feat(5.3): 3-layer model config + FGSM ε=0.002 matched benigns + calibrator comment fix
+seed: 44
+===[21:02:40] cell ε=0004 seed=44: generate fgsm@0004
+Files already downloaded and verified
+Files already downloaded and verified
+===[21:03:33] cell ε=0004 seed=44: generate benign_gaussian_noise (l2_0004)
+Files already downloaded and verified
+Files already downloaded and verified
+===[21:04:22] cell ε=0004 seed=44: generate benign_gaussian_blur (l2_0004)
+Files already downloaded and verified
+Files already downloaded and verified
+===[21:05:13] cell ε=0004 seed=44: generate benign_jpeg_compression (l2_0004)
+Files already downloaded and verified
+Files already downloaded and verified
+===[21:06:05] cell ε=0004 seed=44: generate benign_random_dropout (l2_0004)
+Files already downloaded and verified
+Files already downloaded and verified
+===[21:07:05] cell ε=0004 seed=44: collect_activations (3 layers)
+===[21:13:28] cell ε=0004 seed=44: train_sae mlp_0 (clean-only)
+===[21:13:39] cell ε=0004 seed=44: train_sae mlp_6 (clean-only)
+===[21:13:51] cell ε=0004 seed=44: train_sae mlp_10 (clean-only)
+===[21:14:06] cell ε=0004 seed=44: decomposition (x,z × 3 layers)
+2026-07-02 21:14:11,304 | INFO | === layer mlp_0 | fve=0.7513 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/runs/cell_0004_seed44/acts/activations
+2026-07-02 21:14:11,305 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-02 21:14:13,181 | INFO |   built reps for benign_gaussian_blur   n=1600 (2s)
+2026-07-02 21:14:14,781 | INFO |   built reps for benign_gaussian_noise  n=1600 (3s)
+2026-07-02 21:14:16,382 | INFO |   built reps for benign_jpeg_compression n=1600 (5s)
+2026-07-02 21:14:17,919 | INFO |   built reps for benign_random_dropout  n=1600 (7s)
+2026-07-02 21:14:19,459 | INFO |   built reps for clean                  n=1600 (8s)
+2026-07-02 21:14:21,016 | INFO |   built reps for fgsm                   n=1600 (10s)
+2026-07-02 21:15:59,344 | INFO |   clean_vs_fgsm done (108s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:17:15,060 | INFO |   clean_vs_benign_gaussian_blur done (184s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:19:44,264 | INFO |   clean_vs_benign_gaussian_noise done (333s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:22:43,353 | INFO |   clean_vs_benign_jpeg_compression done (512s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:25:54,452 | INFO |   clean_vs_benign_random_dropout done (703s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:25:54,452 | INFO | === layer mlp_6 | fve=0.7173 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/runs/cell_0004_seed44/acts/activations
+2026-07-02 21:25:54,453 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-02 21:25:56,023 | INFO |   built reps for benign_gaussian_blur   n=1600 (705s)
+2026-07-02 21:25:57,522 | INFO |   built reps for benign_gaussian_noise  n=1600 (706s)
+2026-07-02 21:25:58,998 | INFO |   built reps for benign_jpeg_compression n=1600 (708s)
+2026-07-02 21:26:00,494 | INFO |   built reps for benign_random_dropout  n=1600 (709s)
+2026-07-02 21:26:01,982 | INFO |   built reps for clean                  n=1600 (711s)
+2026-07-02 21:26:03,847 | INFO |   built reps for fgsm                   n=1600 (713s)
+2026-07-02 21:26:26,096 | INFO |   clean_vs_fgsm done (735s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:27:23,722 | INFO |   clean_vs_benign_gaussian_blur done (792s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:29:39,010 | INFO |   clean_vs_benign_gaussian_noise done (928s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:31:36,708 | INFO |   clean_vs_benign_jpeg_compression done (1045s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:33:40,646 | INFO |   clean_vs_benign_random_dropout done (1169s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:33:40,647 | INFO | === layer mlp_10 | fve=0.9395 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/runs/cell_0004_seed44/acts/activations
+2026-07-02 21:33:40,649 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-02 21:33:42,219 | INFO |   built reps for benign_gaussian_blur   n=1600 (1171s)
+2026-07-02 21:33:43,718 | INFO |   built reps for benign_gaussian_noise  n=1600 (1172s)
+2026-07-02 21:33:45,207 | INFO |   built reps for benign_jpeg_compression n=1600 (1174s)
+2026-07-02 21:33:46,693 | INFO |   built reps for benign_random_dropout  n=1600 (1175s)
+2026-07-02 21:33:48,178 | INFO |   built reps for clean                  n=1600 (1177s)
+2026-07-02 21:33:49,671 | INFO |   built reps for fgsm                   n=1600 (1178s)
+2026-07-02 21:35:07,512 | INFO |   clean_vs_fgsm done (1256s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:37:35,198 | INFO |   clean_vs_benign_gaussian_blur done (1404s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:41:20,018 | INFO |   clean_vs_benign_gaussian_noise done (1629s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:45:14,321 | INFO |   clean_vs_benign_jpeg_compression done (1863s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:48:51,223 | INFO |   clean_vs_benign_random_dropout done (2080s; fgsm x=0.9974 z=0.9332)
+2026-07-02 21:48:51,226 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/runs/cell_0004_seed44/decomp/decomposition_metrics.csv (30 rows, 2080s total)
+2026-07-02 21:48:51,226 | INFO | ---- H2 gap (AUC(fgsm) - max AUC(benign)) per layer/representation ----
+2026-07-02 21:48:51,226 | INFO |   mlp_0   x           gap=-0.0022 (fgsm=0.997 maxben=1.000)
+2026-07-02 21:48:51,226 | INFO |   mlp_0   z           gap=-0.0357 (fgsm=0.933 maxben=0.969)
+2026-07-02 21:48:51,226 | INFO |   mlp_10  x           gap=+0.0564 (fgsm=0.983 maxben=0.927)
+2026-07-02 21:48:51,226 | INFO |   mlp_10  z           gap=+0.1848 (fgsm=0.918 maxben=0.733)
+2026-07-02 21:48:51,226 | INFO |   mlp_6   x           gap=+0.0299 (fgsm=0.993 maxben=0.963)
+2026-07-02 21:48:51,226 | INFO |   mlp_6   z           gap=+0.1268 (fgsm=0.979 maxben=0.853)
+2026-07-02 21:48:52,009 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/runs/cell_0004_seed44/decomp/auc_vs_fve.png
+===[21:48:52] cell ε=0004 seed=44: write tagged cell CSV
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-02_gap-robustness/outputs/cells/cell_0004_seed44.csv (30 rows)
+===[21:48:52] cell ε=0004 seed=44: DONE
+===[21:48:52] DONE cell ε=0004 seed=44
