@@ -1,0 +1,16 @@
+Preparing worktree (detached HEAD 643dd6c)
+Updating files:  82% (382/465)Updating files:  83% (386/465)Updating files:  84% (391/465)Updating files:  85% (396/465)Updating files:  86% (400/465)Updating files:  87% (405/465)Updating files:  88% (410/465)Updating files:  89% (414/465)Updating files:  90% (419/465)Updating files:  91% (424/465)Updating files:  92% (428/465)Updating files:  93% (433/465)Updating files:  94% (438/465)Updating files:  95% (442/465)Updating files:  96% (447/465)Updating files:  97% (452/465)Updating files:  98% (456/465)Updating files:  99% (461/465)Updating files: 100% (465/465)Updating files: 100% (465/465), done.
+[Parallel(n_jobs=16)]: Using backend LokyBackend with 16 concurrent workers.
+[Parallel(n_jobs=16)]: Done   9 tasks      | elapsed:   13.8s
+[Parallel(n_jobs=16)]: Done  18 tasks      | elapsed:   23.2s
+[Parallel(n_jobs=16)]: Done  29 tasks      | elapsed:   25.2s
+[Parallel(n_jobs=16)]: Done  40 tasks      | elapsed:   33.3s
+[Parallel(n_jobs=16)]: Done  53 tasks      | elapsed:   40.4s
+[Parallel(n_jobs=16)]: Done  66 tasks      | elapsed:   46.3s
+[Parallel(n_jobs=16)]: Done  81 tasks      | elapsed:   52.9s
+[Parallel(n_jobs=16)]: Done  96 tasks      | elapsed:   58.7s
+[Parallel(n_jobs=16)]: Done 113 tasks      | elapsed:  1.1min
+[Parallel(n_jobs=16)]: Done 130 tasks      | elapsed:  1.3min
+[Parallel(n_jobs=16)]: Done 149 tasks      | elapsed:  1.4min
+[Parallel(n_jobs=16)]: Done 186 out of 197 | elapsed:  1.7min remaining:    6.2s
+[Parallel(n_jobs=16)]: Done 197 out of 197 | elapsed:  1.8min finished

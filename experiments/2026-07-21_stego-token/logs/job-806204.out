@@ -1,0 +1,17 @@
+===[17:59:49] node=tupi6 job=806204 sha=643dd6c1c368dfde7309555e9971564bcdd2c0c5
+===[17:59:49] materialize code at SHA via git worktree -> /scratch/bwsrdcarvalho//worktree-806204
+HEAD is now at 643dd6c docs(report): research status report 2026-07-21 — evidence by claim + E1-E13 roadmap
+===[17:59:53] clean dir: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10/clean (50 batches)
+===[17:59:53] stego dir: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10/stego (50 batches)
+===[17:59:53] run token_probe_driver.py (meanpool/cls/maxpool + per-token scan)
+===[18:00:11] load clean acts from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10/clean
+===[18:00:45] load stego acts from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10/stego
+===[18:01:15] clean shape=(1600, 197, 768) stego shape=(1600, 197, 768)
+===[18:01:15] pooled probe mode=meanpool
+===[18:03:08]   meanpool: roc_auc=0.5422 ± 0.0055
+===[18:03:08] pooled probe mode=cls
+===[18:03:37]   cls: roc_auc=0.5173 ± 0.0015
+===[18:03:37] pooled probe mode=maxpool
+===[18:04:22]   maxpool: roc_auc=0.5118 ± 0.0053
+===[18:04:22] per-token scan over T=197 positions
+===[18:04:54] per-token scan t=0/197 auc=0.5173

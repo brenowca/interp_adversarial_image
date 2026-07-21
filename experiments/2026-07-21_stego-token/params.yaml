@@ -1,0 +1,31 @@
+experiment:
+  slug: 2026-07-21_stego-token
+  plan_ref: EXPERIMENT_PLAN_ATTACKS.md#E9
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_sha: 643dd6c1c368dfde7309555e9971564bcdd2c0c5
+  kind: derived            # reuses frozen activations; no model, no GPU, no re-attack
+  output_dir: outputs
+
+slurm:
+  partition: tupi,poti,cidia
+  time: "00:50:00"
+  cpus_per_task: 8
+  mem: 32G
+  gpu: 0
+
+model:
+  arch: vit_b16
+  layer: mlp_10            # encoder.layers.encoder_layer_10.mlp
+  eps: 0.004
+
+reuse:
+  clean_acts: experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10/clean
+  stego_acts: experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10/stego
+  # raw token-resolved (N, 197, 768); NOT regenerated.
+
+analysis:
+  eval_contract: adv_interp.detection.evaluation.grouped_cv_auc   # frozen, k=5, grouped by source image
+  library: adv_interp.analysis.token_probe                        # Unit D (frozen)
+  views: [meanpool, cls, maxpool, per_token_scan]
+  n_splits: 5
+  baseline_meanpool_x: 0.5423   # decomposition_metrics.csv, mlp_10,clean_vs_stego,x

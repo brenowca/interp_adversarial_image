@@ -290,3 +290,37 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
   On completion: fill README Results table from outputs/stat_package.json; draft
   RESEARCH_LOG entry (interpretation advisor-pending — narrative touch).
 - [ ] git: experiments/2026-07-21_stat-package/ untracked (stat_package.py/params/README/sbatch) — pending commit (Breno pushes).
+- [ ] E9 resubmitted as job 806219 (806204 cancelled: serial 197-token scan too slow — each
+      768-dim logistic ~20s/fold). Fix: joblib-parallel per-token scan across 16 CPUs, BLAS
+      pinned to 1 thread/worker, walltime 2h. Pooled numbers from 806204 already validated
+      (meanpool 0.5422 == decomp baseline 0.5423).
+
+### 2026-07-21 (E12 j-space Jacobian decomposition — FIRST real-data run of compute_jacobian.py)
+- Job **806221** submitted: `experiments/2026-07-21_jacobian/sbatch/job.sh`
+  (tupi,poti,cidia; 1 GPU, 32G, 45 min). SHA-pinned @ 8740fea (compute_jacobian.py +
+  jspace.py committed there). Reuses ε=0.004 attack IMAGES from
+  2026-06-23_corrected-rerun (clean/fgsm, paired). Stages: smoke_e12a (32 pairs) →
+  e12a_full (1600 pairs, J=W exact, projection-ablation AUC full/⊥/∥) → e12b_tiny
+  (8 imgs, differentiable forward @ mlp_10, NON-FATAL) → e12b_64 (only if tiny ok).
+  E12b isolated via --e12b-max-images 0 in the E12a stages so a crash there cannot
+  destroy E12a metrics.json. No source edits; jspace/evaluation/signals untouched.
+- [ ] git: experiments/2026-07-21_jacobian/ untracked (README/params/sbatch) — pending commit (Breno pushes).
+
+### 2026-07-21 (E3 success rates + success-conditioned detection AUC)
+- Job **806222** submitted: `experiments/2026-07-21_success-conditioned/sbatch/job.sh`
+  (tupi,poti,cidia; 1 GPU, 32G, 40 min). SHA-pinned @ 8740fea. Pure analysis over the
+  2026-06-23 corrected-rerun H1 sweep (ε ∈ {0002,0004,0008,0012}): per-example flips
+  (per_example_flips, one model forward on saved clean/fgsm images) + out-of-fold
+  z-latent detector scores (grouped_cv_scores) → success_conditioned_auc (min_n=30,
+  I-3 power caveat). In-job smoke (ε=0004, 4 batches) runs before the full pass.
+  Outputs: outputs/success_conditioned.csv + metrics.json.
+- [ ] git: experiments/2026-07-21_success-conditioned/ untracked (driver.py/params/README/sbatch) — pending commit (Breno pushes).
+- [x] E9 job 806219 COMPLETED (~3.5 min, cidia). Results in
+      experiments/2026-07-21_stego-token/outputs/token_probe_metrics.json + README.
+      meanpool 0.5422 (==decomp x 0.5423) / cls 0.5174 / maxpool 0.5118 / best-per-token
+      0.6668 (token 5; coherent cluster tokens 1-6 @0.60-0.67, rest of 197 at chance).
+- [ ] ADVISOR-PENDING (Breno, narrative): E9 gate → stego IS detectable per-token (localized
+      ~6-token signal) though undetectable when pooled → per pre-registered E9 rule, **L4 must
+      be rescoped to the pooled instrument** (CW carries the low-displacement anchor alone).
+      Do NOT rewrite the paper's L4 claim without Breno. Draft RESEARCH_LOG entry pending.
+- [ ] git: experiments/2026-07-21_stego-token/ untracked; CLUSTER_NOTES edits — pending commit (Breno pushes).
