@@ -140,6 +140,13 @@ Run these BEFORE reporting any AUC; emit them into `metrics.json`:
 - Smoke-test locally or with a tiny `MAX_BATCHES` before burning cluster time
   (`SMOKE_PLAYBOOK.md`). A pipeline smoke is not a methodology smoke — include the
   §5 checks in smokes.
+- **Login/current node is memory- and disk-tight (~2GB free observed 2026-07-21).**
+  Never load a full activation family on it — each `<family>/` dir is ~1GB
+  (50 batches × 32 × 197 × 768 float32 ≈ 970MB), so clean+perturbed alone blows past
+  2GB. Any step that reads full activation/latent dirs or writes GB artifacts
+  (`compute_displacement`, `emit_scores`, `compute_jacobian`, decomposition, SAE
+  train, real-data smokes) runs via `sbatch`/`srun` on a compute node, not here.
+  On this node stick to tiny synthetic fixtures and unit tests.
 - Long-running jobs: heartbeat lines (`hb`) so a stalled job is diagnosable from
   the `.out` alone.
 - Commits stay local (guardrail 1); track them in `CLUSTER_NOTES.md` under the
