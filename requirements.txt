@@ -17,6 +17,7 @@ transformers>=4.35.0
 accelerate>=0.24.0
 
 # Attacks / robustness
+torchattacks>=3.5.0  # CW-L2 minimal-norm attack (E7); on PyPI
 # autoattack==0.1  # 2026-05-27 (agent): removed — not importable from PyPI (pin
 # 0.1 doesn't exist) and not referenced anywhere in src/scripts/config.
 # Use git+https://github.com/fra31/auto-attack if ever needed.

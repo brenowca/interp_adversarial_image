@@ -13,8 +13,10 @@ from adv_interp.analysis.success_conditioning import success_conditioned_auc
 def test_subset_aucs_counts_and_powered_flag():
     rng = np.random.RandomState(0)
     nc, ns, nf = 200, 120, 90
-    # clean low scores; both perturbed subsets shifted up (both detectable here)
-    score = np.concatenate([rng.randn(nc), rng.randn(ns) + 2.0, rng.randn(nf) + 2.0])
+    # clean low scores; both perturbed subsets shifted up (both detectable here).
+    # shift 2.5 (not 2.0): at 2.0 this RandomState(0) draw gives the fail block sample
+    # mean 1.80 → AUC 0.887, below the intended "both strongly detectable" (>0.9).
+    score = np.concatenate([rng.randn(nc), rng.randn(ns) + 2.5, rng.randn(nf) + 2.5])
     y = np.concatenate([np.zeros(nc), np.ones(ns), np.ones(nf)])
     flipped = np.concatenate([                       # only defined for perturbed rows
         np.zeros(nc, bool), np.ones(ns, bool), np.zeros(nf, bool)])

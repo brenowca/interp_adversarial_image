@@ -8,6 +8,7 @@ import torch
 
 from adv_interp.attacks.fgsm import fgsm_attack
 from adv_interp.attacks.pgd import pgd_attack
+from adv_interp.attacks.carlini_wagner import cw_attack
 from adv_interp.attacks.stego_text import embed_hidden_text
 from adv_interp.attacks.benign_perturbations import apply_benign_perturbation
 from adv_interp.config import load_config
@@ -41,6 +42,23 @@ def _build_attackers(attack_cfg: Any):
                     steps=getattr(attack_cfg, "steps", 40),
                     step_size=getattr(attack_cfg, "step_size", 0.01),
                     random_start=getattr(attack_cfg, "random_start", True),
+                ),
+            )
+        ]
+    if name == "cw":
+        # CW-L2 returns NORMALIZED adversarial images (like fgsm/pgd), so the main
+        # loop must NOT renormalize it — only `benign*` outputs are renormalized.
+        return [
+            (
+                "cw",
+                lambda m, x, y: cw_attack(
+                    m,
+                    x,
+                    y,
+                    steps=getattr(attack_cfg, "steps", 50),
+                    c=getattr(attack_cfg, "c", 1.0),
+                    kappa=getattr(attack_cfg, "kappa", 0.0),
+                    lr=getattr(attack_cfg, "lr", 0.01),
                 ),
             )
         ]

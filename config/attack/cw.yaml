@@ -1,0 +1,5 @@
+name: cw
+steps: 50
+c: 1.0
+kappa: 0.0
+lr: 0.01
