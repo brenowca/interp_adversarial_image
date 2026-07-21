@@ -237,3 +237,11 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
   emit_scores on frozen mlp_10 acts → collapse_test → E5 overlap figure), then the
   experiment scaffolds (E1/E2/E5/E6/E7/E8/E9/E12) which all read GB activations.
 - [ ] torchattacks-3.5.1 added to requirements + venv (Agent B); dev-only pytest installed.
+
+### 2026-07-21 (research status report)
+- [x] `RESEARCH_REPORT_2026-07-21.md` written (exec summary + evidence-by-claim + E1-E13
+  roadmap with "already covered" column + T1-T9 threats). Committed locally.
+- [ ] git push: report commit on top of 01f7b04..HEAD backlog — Breno's action.
+- [ ] Breno review of the report, esp. §4 execution reading and C8 wording (touch
+  interpretation); update EXPERIMENT_PLAN_ATTACKS.md with the "already covered"
+  overlaps (E1≈2026-06-29 run, E2@mlp_10, E3 ASR, E8≈zoo S8) if confirmed.
