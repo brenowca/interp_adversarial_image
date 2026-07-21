@@ -9,6 +9,7 @@ coexist with adequate n, hence the ``powered`` flag.
 from __future__ import annotations
 
 import numpy as np
+import torch
 from sklearn.metrics import roc_auc_score
 
 
@@ -61,3 +62,27 @@ def success_conditioned_auc(score, y, flipped, min_n=30) -> dict:
         "n_fail": n_fail,
         "powered": powered,
     }
+
+
+@torch.no_grad()
+def per_example_flips(model, clean_images, attack_images, labels, device=None) -> np.ndarray:
+    """Per-image `flipped` label for E3: True where the model is CORRECT on the clean
+    image and WRONG on the attacked image (the attack flipped this example).
+
+    ``clean_images``/``attack_images`` are paired tensors ``(N, ...)`` in the model's input
+    space (same source order); ``labels`` are the true labels. Returns a bool array ``(N,)``
+    to feed ``success_conditioned_auc(..., flipped=...)``. This is the un-reduced form of
+    ``compute_asr._accuracy_on_batches`` (per-row argmax instead of a summed accuracy).
+    """
+    if device is None:
+        device = next(model.parameters()).device
+    was_training = model.training
+    model.eval()
+    clean_pred = model(torch.as_tensor(clean_images).to(device)).argmax(1).cpu()
+    adv_pred = model(torch.as_tensor(attack_images).to(device)).argmax(1).cpu()
+    labels = torch.as_tensor(labels).cpu()
+    if was_training:
+        model.train()
+    clean_correct = clean_pred == labels
+    adv_wrong = adv_pred != labels
+    return (clean_correct & adv_wrong).numpy().astype(bool)

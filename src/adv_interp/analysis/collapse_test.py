@@ -10,6 +10,8 @@ mechanism level.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 from scipy import stats
 
@@ -82,3 +84,42 @@ def collapse_test(dx_norm, score, family, degree: int = 3, alpha: float = 0.05) 
         "f_stat": float(f_stat),
         "n": n,
     }
+
+
+def plot_collapse(dx_norm, score, family, out_path, n_bins: int = 12, degree: int = 3):
+    """Render the E5 title figure and return the collapse_test verdict.
+
+    Per-example detector ``score`` vs activation displacement ``‖Δx‖``, colored by family,
+    with each family's binned-mean curve overlaid. If the curves lie on top of each other
+    (collapse), the detector is family-blind at equal ‖Δx‖ — the thesis. The nested-model
+    verdict (does family add power over ‖Δx‖?) is annotated in the title.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    dx = np.asarray(dx_norm, dtype=np.float64)
+    y = np.asarray(score, dtype=np.float64)
+    fam = np.asarray(list(map(str, family)))
+    res = collapse_test(dx, y, fam, degree=degree)
+
+    fig, ax = plt.subplots(figsize=(6.5, 4.5))
+    edges = np.linspace(dx.min(), dx.max(), n_bins + 1)
+    centers = 0.5 * (edges[:-1] + edges[1:])
+    for lv in sorted(set(fam)):
+        m = fam == lv
+        ax.scatter(dx[m], y[m], s=6, alpha=0.25, label=None)
+        idx = np.digitize(dx[m], edges) - 1
+        binned = [y[m][idx == b].mean() if np.any(idx == b) else np.nan for b in range(n_bins)]
+        ax.plot(centers, binned, marker="o", lw=2, label=lv)
+    ax.set_xlabel("activation displacement ‖Δx‖")
+    ax.set_ylabel("detector score")
+    verdict = ("family adds power (curves separate) — NOT collapse"
+               if res["family_adds_power"] else "collapse: one family-blind curve")
+    ax.set_title("Score vs ‖Δx‖ — %s\n(p=%.2g, Δr²=%.3f)" % (verdict, res["p_value"], res["delta_r2"]))
+    ax.legend(title="family")
+    fig.tight_layout()
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=120)
+    plt.close(fig)
+    return res
