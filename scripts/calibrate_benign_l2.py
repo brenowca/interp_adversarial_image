@@ -63,6 +63,25 @@ def measure_l2(clean: list[torch.Tensor], ptype: str, cfg: dict) -> float:
     return torch.cat(l2s).mean().item()
 
 
+def measure_displacement(clean: list[torch.Tensor], ptype: str, cfg: dict, forward_fn) -> float:
+    """Mean per-image ACTIVATION displacement ‖Δx‖ of the benign perturbation.
+
+    ``forward_fn`` maps a normalized image batch → activation ``(B, T, D)`` at the probed
+    layer (e.g. the model + a hook). ‖Δx‖ = ‖mean_T(act_pert) − mean_T(act_clean)‖₂ per image,
+    averaged. Same generate_attacks transform as ``measure_l2`` (unnormalize → perturb →
+    renormalize), just measured after the forward instead of in input space. With an identity
+    forward it reduces to ``measure_l2``. Seeded for stochastic families.
+    """
+    torch.manual_seed(SEED)
+    dxs = []
+    for x in clean:
+        act_clean = forward_fn(x)
+        pert_norm = _renormalize(apply_benign_perturbation(_unnormalize(x), ptype, cfg))
+        act_pert = forward_fn(pert_norm)
+        dxs.append((act_pert.mean(1) - act_clean.mean(1)).flatten(1).norm(dim=1))
+    return torch.cat(dxs).mean().item()
+
+
 def bisect(l2_fn: Callable[[float], float], lo: float, hi: float, target: float,
            increasing: bool, is_int: bool, max_iter: int = 40, tol_rel: float = 1e-3):
     """Bisect the knob so l2_fn(knob) ≈ target. `increasing`: L2 rises with the knob."""
