@@ -9,5 +9,13 @@
   "status": "submitted",
   "preregistered_decision": "Validate the tests-first attack-plan library (units A-F) end-to-end on real frozen activations on a compute node (login ~2GB). CPU-only.",
   "compute": "CPU-only, ~0 GPU-h, ~15 min, 32G",
-  "submitted_jobs": []
+  "submitted_jobs": [
+    {
+      "jobid": "806191",
+      "submitted_at": "2026-07-21T00:00:00-03:00",
+      "partition_requested": "tupi,poti,cidia (CPU)",
+      "sbatch": "sbatch/job.sh",
+      "state": "PENDING"
+    }
+  ]
 }
