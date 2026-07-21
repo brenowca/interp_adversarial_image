@@ -17,4 +17,9 @@ sbatch experiments/2026-07-21_attack-lib-smoke/sbatch/job.sh
 ```
 
 ## Status
-- [ ] submitted / done.
+- [x] DONE — job 806191 (tupi4, 4:49). 17/17 unit tests on-node; both CLIs OK;
+  grouped_cv_scores reproduces decomp x-AUCs; keystone chain runs.
+- **Finding:** at matched INPUT-L2, FGSM ‖Δx‖=2.00 vs benigns 0.19–0.59 → the network
+  amplifies the adversarial input 3–10× in activation space (C-1). Collapse test flags
+  family_adds_power=True but the ‖Δx‖ supports barely overlap → E5 needs matched-‖Δx‖
+  benigns (E1 support-overlap check), not matched-input-L2.

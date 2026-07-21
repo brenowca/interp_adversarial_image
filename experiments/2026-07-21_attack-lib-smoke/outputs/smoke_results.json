@@ -1,0 +1,22 @@
+{
+  "per_family_x_auc_gcv": {
+    "fgsm": 0.988663671875,
+    "benign_gaussian_blur": 0.922674609375,
+    "benign_gaussian_noise": 0.6713058593750001,
+    "benign_random_dropout": 0.703869140625
+  },
+  "displacement_mean_dx": {
+    "fgsm": 2.001108407974243,
+    "benign_gaussian_blur": 0.5862696766853333,
+    "benign_gaussian_noise": 0.19040407240390778,
+    "benign_random_dropout": 0.21472373604774475
+  },
+  "collapse_test_one_detector": {
+    "family_adds_power": true,
+    "p_value": 0.0,
+    "delta_r2": 0.2823166578309312,
+    "f_stat": 32258.96421751225,
+    "n": 6400
+  },
+  "n_pooled": 6400
+}

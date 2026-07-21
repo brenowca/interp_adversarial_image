@@ -6,7 +6,7 @@
   "source_repo_branch": "main",
   "source_repo_sha": "5d4c05dfba85a37b54608c6cdd3566bee4b24d2e",
   "kind": "validation-smoke",
-  "status": "submitted",
+  "status": "done",
   "preregistered_decision": "Validate the tests-first attack-plan library (units A-F) end-to-end on real frozen activations on a compute node (login ~2GB). CPU-only.",
   "compute": "CPU-only, ~0 GPU-h, ~15 min, 32G",
   "submitted_jobs": [
@@ -15,7 +15,15 @@
       "submitted_at": "2026-07-21T00:00:00-03:00",
       "partition_requested": "tupi,poti,cidia (CPU)",
       "sbatch": "sbatch/job.sh",
-      "state": "PENDING"
+      "state": "COMPLETED",
+      "wall": "00:04:49"
     }
-  ]
+  ],
+  "result_summary": {
+    "unit_suite": "17 passed on compute node",
+    "clis": "compute_displacement (1600 rows) + emit_scores (6400 rows) OK",
+    "grouped_cv_scores_consistency": "per-family x-AUC reproduces decomp exactly (fgsm 0.989, blur 0.923, noise 0.671, dropout 0.704)",
+    "displacement_finding": "at MATCHED INPUT-L2, FGSM \u2016\u0394x\u2016=2.00 vs benigns 0.19-0.59 \u2014 the network AMPLIFIES the adversarial input into a 3-10x larger activation move; confirms C-1 (input-L2 != \u2016\u0394x\u2016) on real data",
+    "collapse_caveat": "family_adds_power=True but \u2016\u0394x\u2016 supports barely overlap (fgsm~2.0 vs benign~0.2-0.6) -> collapse test not yet meaningful; E5 needs benigns recalibrated to matched \u2016\u0394x\u2016 (or lower FGSM \u03b5), exactly the E1 support-overlap check"
+  }
 }

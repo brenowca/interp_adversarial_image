@@ -1,0 +1,44 @@
+===[17:27:48] node=tupi4 job=806191
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi       4.1Gi        20Gi       1.7Mi       101Gi       121Gi
+===[17:27:48] 1/4 full unit suite on the compute node
+[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                        [100%][0m
+[32m[32m[1m17 passed[0m[32m in 12.39s[0m[0m
+===[17:28:02] 2/4 CLI: compute_displacement (clean vs fgsm @ mlp_10)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_attack-lib-smoke/outputs/displacement_fgsm.csv (1600 rows, family=fgsm layer=mlp_10)
+source_idx,family,eps,layer,dx_norm,x_clean_norm
+0,fgsm,0.004,mlp_10,1.5110547542572021,13.22899055480957
+1,fgsm,0.004,mlp_10,1.1817971467971802,8.44821834564209
+  rows: 1601
+===[17:28:41] 3/4 CLI: emit_scores (0004 z-latents clean/fgsm)
+  fgsm: 3200 scored rows
+  stego: 3200 scored rows
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_attack-lib-smoke/outputs/scores_z.csv (6400 rows, families=['fgsm', 'stego'])
+source_idx,family,eps,layer,rep,score,y_true,fold
+0,fgsm,0.004,mlp_10,z,0.043012510443793464,0,4
+1,fgsm,0.004,mlp_10,z,0.9998218126869318,0,3
+  rows: 6401
+===[17:29:26] 4/4 keystone smoke (displacement + scores + collapse on real mlp_10 activations)
+{
+  "per_family_x_auc_gcv": {
+    "fgsm": 0.988663671875,
+    "benign_gaussian_blur": 0.922674609375,
+    "benign_gaussian_noise": 0.6713058593750001,
+    "benign_random_dropout": 0.703869140625
+  },
+  "displacement_mean_dx": {
+    "fgsm": 2.001108407974243,
+    "benign_gaussian_blur": 0.5862696766853333,
+    "benign_gaussian_noise": 0.19040407240390778,
+    "benign_random_dropout": 0.21472373604774475
+  },
+  "collapse_test_one_detector": {
+    "family_adds_power": true,
+    "p_value": 0.0,
+    "delta_r2": 0.2823166578309312,
+    "f_stat": 32258.96421751225,
+    "n": 6400
+  },
+  "n_pooled": 6400
+}
+===[17:32:36] DONE — attack-lib smoke; results: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_attack-lib-smoke/outputs/smoke_results.json
