@@ -1,0 +1,36 @@
+===[17:59:06] node=tupi4 job=806203
+===[17:59:06] git worktree add /scratch/bwsrdcarvalho//worktree-806203 @ 643dd6c1c368dfde7309555e9971564bcdd2c0c5
+HEAD is now at 643dd6c docs(report): research status report 2026-07-21 — evidence by claim + E1-E13 roadmap
+===[17:59:12] PGD ‖Δx‖ eps=0.001 (label=0001) layer=mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_pgd-displacement/outputs/displacement_per_image/displacement_pgd_0001_mlp10.csv (1600 rows, family=pgd layer=mlp_10)
+===[17:59:53] PGD ‖Δx‖ eps=0.002 (label=0002) layer=mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_pgd-displacement/outputs/displacement_per_image/displacement_pgd_0002_mlp10.csv (1600 rows, family=pgd layer=mlp_10)
+===[18:00:52] PGD ‖Δx‖ eps=0.004 (label=0004) layer=mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_pgd-displacement/outputs/displacement_per_image/displacement_pgd_0004_mlp10.csv (1600 rows, family=pgd layer=mlp_10)
+===[18:01:42] PGD ‖Δx‖ eps=0.008 (label=0008) layer=mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_pgd-displacement/outputs/displacement_per_image/displacement_pgd_0008_mlp10.csv (1600 rows, family=pgd layer=mlp_10)
+===[18:02:20] PGD ‖Δx‖ eps=0.012 (label=0012) layer=mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_pgd-displacement/outputs/displacement_per_image/displacement_pgd_0012_mlp10.csv (1600 rows, family=pgd layer=mlp_10)
+===[18:02:59] PGD ‖Δx‖ eps=0.016 (label=0016) layer=mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_pgd-displacement/outputs/displacement_per_image/displacement_pgd_0016_mlp10.csv (1600 rows, family=pgd layer=mlp_10)
+===[18:03:47] PGD ‖Δx‖ eps=0.024 (label=0024) layer=mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_pgd-displacement/outputs/displacement_per_image/displacement_pgd_0024_mlp10.csv (1600 rows, family=pgd layer=mlp_10)
+===[18:04:39] PGD ‖Δx‖ eps=0.032 (label=0032) layer=mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_pgd-displacement/outputs/displacement_per_image/displacement_pgd_0032_mlp10.csv (1600 rows, family=pgd layer=mlp_10)
+===[18:05:18] FGSM ‖Δx‖ reference eps=0.004 layer=mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_pgd-displacement/outputs/displacement_per_image/displacement_fgsm_0004_mlp10.csv (1600 rows, family=fgsm layer=mlp_10)
+===[18:05:56] assemble summary CSV (mean ‖Δx‖ per family/ε)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_pgd-displacement/outputs/pgd_displacement_summary.csv
+FGSM eps=0.004 dx_mean=2.0011; PGD dx_mean range=[1.2405,3.1061]; FGSM-within-PGD-range=True
+===[18:05:56] summary:
+family  eps    layer   n     dx_norm_mean        dx_norm_std         dx_norm_min          dx_norm_max         x_clean_norm_mean
+pgd     0.001  mlp_10  1600  1.2404547529481351  0.9000370116756213  0.17165865004062653  7.129085063934326   10.00045453131199
+pgd     0.002  mlp_10  1600  2.006668440103531   1.2443072144704364  0.372747004032135    9.118590354919434   10.00045453131199
+pgd     0.004  mlp_10  1600  2.499241017252207   1.3381562005158398  0.6407601237297058   10.772392272949219  10.00045453131199
+pgd     0.008  mlp_10  1600  2.64222199331969    1.281660947082127   0.6782828569412231   9.840104103088379   10.00045453131199
+pgd     0.012  mlp_10  1600  2.758116321079433   1.2212163714246314  0.9433013796806335   10.15178394317627   10.00045453131199
+pgd     0.016  mlp_10  1600  2.8692846074700356  1.245693769523568   1.0945669412612915   10.136348724365234  10.00045453131199
+pgd     0.024  mlp_10  1600  2.992156862691045   1.1733270796885942  1.3130779266357422   9.77913761138916    10.00045453131199
+pgd     0.032  mlp_10  1600  3.10612030223012    1.155059815577188   1.3139886856079102   11.651457786560059  10.00045453131199
+fgsm    0.004  mlp_10  1600  2.0011084744520486  1.190588472862671   0.48726359009742737  10.191452980041504  10.00045453131199
+===[18:05:56] DONE — PGD ‖Δx‖ sweep + FGSM reference

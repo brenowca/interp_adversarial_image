@@ -1,0 +1,37 @@
+experiment:
+  slug: 2026-07-21_pgd-displacement
+  question: >
+    Per-image activation-space displacement ‖Δx‖ (mean-pooled, layer mlp_10) for
+    PGD across the ε-sweep, vs the FGSM ε=0.004 reference. E6 ‖Δx‖ axis.
+  plan_ref: EXPERIMENT_PLAN_ATTACKS.md §E6
+  kind: reuse-only  # no attack, no SAE, no GPU
+
+slurm:
+  partition: tupi,poti,cidia
+  gres: none
+  time: "00:30:00"
+  cpus_per_task: 8
+  mem: 32G
+
+model:
+  arch: vit_b16
+  layer: encoder.layers.encoder_layer_10.mlp   # mlp_10 (canonical)
+  seed: 42
+
+reuse:
+  pgd_activations: experiments/2026-07-02_pgd-h1h2/outputs/h1_sweep/<label>/activations/activations/{clean,pgd}
+  pgd_eps_labels: [0001, 0002, 0004, 0008, 0012, 0016, 0024, 0032]
+  fgsm_activations: experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10/{clean,fgsm}
+  fgsm_eps: 0.004
+
+analysis:
+  metric: mean_pool_displacement  # dx_norm, x_clean_norm per image
+  cli: adv_interp.cli.compute_displacement
+  outputs:
+    per_image_dir: outputs/displacement_per_image/
+    summary: outputs/pgd_displacement_summary.csv
+
+source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+source_repo_branch: main
+source_repo_sha: 643dd6c1c368dfde7309555e9971564bcdd2c0c5
+output_dir: outputs

@@ -65,3 +65,12 @@ experiments/2026-07-02_pgd-h2-eps0002/outputs/h2_crossval/latents/
 
 # Gap-robustness grid (2026-07-02) heavy intermediates. cells/*.csv + summary stay tracked.
 experiments/2026-07-02_gap-robustness/outputs/runs/
+
+# 2026-07-21 CW attack (E7): heavy intermediates ignored; metrics.json/*.csv/*.json summaries tracked.
+experiments/2026-07-21_cw-attack/outputs/*/gen/
+experiments/2026-07-21_cw-attack/outputs/*/act/
+experiments/2026-07-21_cw-attack/outputs/*/lat/
+
+# E2 decomp-6layer (2026-07-21) heavy intermediates: regenerated attacks +
+# 6-layer activations + 6 SAEs. decomposition_metrics.csv + decomp_params.yaml stay tracked.
+experiments/2026-07-21_decomp-6layer/outputs/runs/

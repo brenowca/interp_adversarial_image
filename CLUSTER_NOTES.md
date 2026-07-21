@@ -245,3 +245,48 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [ ] Breno review of the report, esp. §4 execution reading and C8 wording (touch
   interpretation); update EXPERIMENT_PLAN_ATTACKS.md with the "already covered"
   overlaps (E1≈2026-06-29 run, E2@mlp_10, E3 ASR, E8≈zoo S8) if confirmed.
+
+### 2026-07-21 (E6 ‖Δx‖ axis — PGD activation displacement)
+- Job **806203** COMPLETED (00:06:50): `experiments/2026-07-21_pgd-displacement/`
+  (tupi,poti,cidia; CPU-only, 32G). Pure reuse of PGD (h1_sweep 8 ε) + FGSM
+  (decomp-eps0004) activations → per-image ‖Δx‖ at mlp_10 + summary CSV. SHA-pinned
+  @ 643dd6c. Result: PGD mean ‖Δx‖ 1.240→3.106 across ε 0.001→0.032; FGSM ε=0.004
+  = 2.001, inside the PGD range (PGD ε=0.002 ≈ FGSM ε=0.004 → matched-‖Δx‖ pair).
+  Artifacts: `outputs/pgd_displacement_summary.csv` + `outputs/displacement_per_image/`.
+- [ ] uncommitted: new experiment dir `experiments/2026-07-21_pgd-displacement/`
+  (README/params/sbatch/logs/outputs) — commit + push is Breno's action.
+
+## 2026-07-21
+- [ ] E9 token-resolved stego probe (defends L4) — job 806204 submitted (tupi,poti,cidia; CPU; ~50min).
+      exp: experiments/2026-07-21_stego-token/. Reuses frozen mlp_10 ε=0.004 clean/stego acts.
+      Views: meanpool/cls/maxpool + 197-token per-token scan via frozen grouped_cv_auc.
+      On completion: fill README Results, draft RESEARCH_LOG entry (verdict L4 safe vs rescope — advisor-pending if narrative).
+- [ ] git: experiments/2026-07-21_stego-token/ is untracked (driver/params/README/sbatch) — pending commit (Breno pushes).
+- [ ] E8 Mahalanobis-on-raw-x baseline (Lee 2018; reviewer's mandatory OOD baseline) — job 806206 submitted (tupi,poti,cidia; CPU; ≤1h).
+      exp: experiments/2026-07-21_mahalanobis/. Imports grouped_cv_mahalanobis UNMODIFIED; reuses frozen decomp mlp_10 ε=0.004 (all families incl ctrl/stego) + gap-robustness mlp_0/6/10 ε∈{0.002,0.004} seeds 42..46.
+      Feature = mean-pooled raw x; compares maha_auc vs logit-x refs (decomposition_metrics.csv + gap cells). Outputs maha_vs_logit.csv + maha_gap_per_seed.csv.
+      On completion: fill README Results; report whether generic Mahalanobis reproduces the logistic-probe pattern (generic-displacement support) or is weaker.
+- [ ] git: experiments/2026-07-21_mahalanobis/ is untracked (driver/params/README/sbatch/meta) — pending commit (Breno pushes).
+
+### 2026-07-21 (E7 CW-L2 minimal-norm attack)
+- Job **806205** submitted (SMOKE, MAX_BATCHES=3): `experiments/2026-07-21_cw-attack/sbatch/job.sh`
+  (tupi,poti,cidia; 1 GPU, 32G, 1.5h). CW-L2 the successful low-input-norm anchor (E7).
+  SHA-pinned @ 643dd6c. Reuses clean-only ε=0.004 SAE (mlp_10, encode-only).
+  Pipeline: generate_attacks(cw) → collect_activations → compute_asr → encode_latents
+  → evaluate_detector(grouped-CV clean-vs-cw) → compute_displacement(‖Δx‖ mlp_10)
+  → input-L2 (norm+pixel). Full run (MAX_BATCHES=50) pending smoke pass.
+- [ ] git: experiments/2026-07-21_cw-attack/ untracked (meta/params/README/sbatch) — pending commit (Breno pushes).
+
+### 2026-07-21 (E4 statistical-rigor package — nulls + gap CI)
+- Job **806210** submitted: `experiments/2026-07-21_stat-package/sbatch/job.sh`
+  (tupi,poti,cidia; CPU-only, 32G, 1h). Reporting-only over FROZEN mlp_10 z-latents
+  (ε=0.004); additive to the frozen H2 gate — no re-attack, no SAE retrain, frozen
+  evaluation.py/signals.py untouched. SHA-pinned @ 643dd6c. Uses
+  adv_interp.detection.uncertainty (bootstrap_auc_ci / paired_gap_ci /
+  label_permutation_null) UNMODIFIED.
+  (b) clean-vs-clean null (10 random splits, expect ≈0.5); (c) label-permutation null
+  clean-vs-fgsm (n_perm=200); (a) H2 gap = AUC(fgsm)−AUC(benign_gaussian_blur) point +
+  paired bootstrap CI (2000) + 5-seed spread from gap_robustness_summary.csv.
+  On completion: fill README Results table from outputs/stat_package.json; draft
+  RESEARCH_LOG entry (interpretation advisor-pending — narrative touch).
+- [ ] git: experiments/2026-07-21_stat-package/ untracked (stat_package.py/params/README/sbatch) — pending commit (Breno pushes).
