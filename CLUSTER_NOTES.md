@@ -226,3 +226,14 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [ ] **Trilha A2 (5.3)**: scaffold pendente + custo estimado (~3-4 GPU-h + ~6 CPU-h) — aguarda OK de compute do Breno antes de submeter.
 - [ ] **Fix aplicado** evaluate_detector.py: família positiva genérica (fgsm|pgd) — additivo, re-deriva nada de fgsm mas muda a fonte única; validado por compile + segue o gate H2 igual.
 - [~] **5.3 gap-robustness** array 798863 (0-9) RUNNING — smoke 798861 passou. Ao terminar: aggregate.py → veredito G5.3.
+
+### 2026-07-21 (attack-plan library build — units A-F)
+- [x] Tests-first library for EXPERIMENT_PLAN_ATTACKS.md: 8 contract tests → 5 parallel
+  agents (A-E) + F in-house → 17/17 pytest green; frozen evaluation.py/signals.py 0 diff.
+  Commits: 71b949c (tests), 39534e4 (units A-F), 8e28c06 (CLAUDE 2GB note).
+- [ ] git push: now 31 commits ahead of origin/main (01f7b04..HEAD) — Breno's action.
+- [ ] **Real-data validation deferred to a compute node** (login node ~2GB, can't load a
+  full activation family ~1GB×N). Next: sbatch the keystone smoke (compute_displacement +
+  emit_scores on frozen mlp_10 acts → collapse_test → E5 overlap figure), then the
+  experiment scaffolds (E1/E2/E5/E6/E7/E8/E9/E12) which all read GB activations.
+- [ ] torchattacks-3.5.1 added to requirements + venv (Agent B); dev-only pytest installed.
