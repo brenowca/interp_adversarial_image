@@ -1,0 +1,38 @@
+# E4 — statistical-rigor package (nulls + gap CI). Reporting-only over frozen
+# artifacts; additive to the frozen H2 gate. No re-attack / no SAE retrain.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_sha: 643dd6c1c368dfde7309555e9971564bcdd2c0c5
+  kind: analysis
+  output_dir: outputs
+  closes: E4(a,b,c)          # EXPERIMENT_PLAN_ATTACKS.md §E4
+
+slurm:
+  partition: tupi,poti,cidia
+  gpus: 0
+  cpus_per_task: 8
+  mem: 32G
+  time: "00:30:00"
+
+target:
+  layer: encoder.layers.encoder_layer_10.mlp   # mlp_10 (canonical)
+  rep: z                                        # SAE latent code
+  eps: 0.004                                    # non-saturated FGSM regime
+  seed: 42                                      # of the reused artifacts
+
+reuse:
+  clean_fgsm_latents: experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/latents
+  benign_max_latents: experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/latents/benign_gaussian_blur
+  h2_metrics: experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json
+  gap_robustness_csv: experiments/2026-07-02_gap-robustness/outputs/gap_robustness_summary.csv
+
+analysis:
+  library: adv_interp.detection.uncertainty      # bootstrap_auc_ci, paired_gap_ci, label_permutation_null
+  canonical_auc: adv_interp.detection.evaluation.grouped_cv_auc
+  gap_definition: AUC(clean-vs-fgsm) - AUC(clean-vs-benign_gaussian_blur)  # max-benign gate gap
+  n_splits: 5
+  n_boot: 2000
+  n_perm: 200
+  n_repeats_clean_vs_clean: 10
+  driver_seed: 0

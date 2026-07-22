@@ -1,0 +1,31 @@
+===[12:28:42] node=cidia job=806588 source_sha=643dd6c1c368dfde7309555e9971564bcdd2c0c5
+188924bb6c4b8b29601b62ceef84309f70ebe278
+               total        used        free      shared  buff/cache   available
+Mem:           313Gi       8.0Gi       205Gi       2.2Mi       102Gi       305Gi
+===[12:28:42] run stat_package driver (b clean-vs-clean | c permutation | a gap CI)
+[12:28:47] === E4 statistical-rigor package — mlp_10, z-rep, eps=0.004 ===
+[12:28:47] loading latents ...
+[12:28:48]   clean=(1600, 1024)  fgsm=(1600, 1024)  benign_gaussian_blur=(1600, 1024)
+[12:28:48] (c) label-permutation null: clean vs fgsm (n_perm=100) ...
+[15:02:23]     observed AUC=0.9319 | null=0.4999±0.0134 | p=0.009901
+[15:02:23] (b) clean-vs-clean null (10 random splits) ...
+[15:03:24]     (b) split  1/10  clean-vs-clean AUC=0.4736
+[15:04:22]     (b) split  2/10  clean-vs-clean AUC=0.4887
+[15:05:21]     (b) split  3/10  clean-vs-clean AUC=0.5148
+[15:06:16]     (b) split  4/10  clean-vs-clean AUC=0.5254
+[15:07:17]     (b) split  5/10  clean-vs-clean AUC=0.4771
+[15:08:11]     (b) split  6/10  clean-vs-clean AUC=0.4910
+[15:09:09]     (b) split  7/10  clean-vs-clean AUC=0.5225
+[15:10:05]     (b) split  8/10  clean-vs-clean AUC=0.5059
+[15:11:10]     (b) split  9/10  clean-vs-clean AUC=0.5087
+[15:12:08]     (b) split 10/10  clean-vs-clean AUC=0.4877
+[15:12:08]     clean-vs-clean AUC = 0.4995 ± 0.0175  [0.4736, 0.5254]
+[15:12:08] (a) H2 gap = AUC(fgsm) - AUC(benign_gaussian_blur), paired bootstrap ...
+[15:14:14]     grouped_cv AUC  fgsm=0.9319  benign_gaussian_blur=0.7327  (mean-of-folds gap=0.1992)
+[15:16:34]     paired gap=0.1995  95% CI [0.1880, 0.2116]
+[15:16:34]     AUC(fgsm)=0.9319 CI[0.9246,0.9394] | AUC(benign_gaussian_blur)=0.7324 CI[0.7225,0.7422]
+[15:16:34]     canonical mean-of-folds gap (metrics.json) = 0.1993
+[15:16:34]     5-seed gap_z = 0.2039 ± 0.0141 (n=5, gap-robustness)
+[15:16:34] wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_stat-package/outputs/stat_package.json
+[15:16:34] === DONE ===
+===[15:16:34] DONE — artifact: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_stat-package/outputs/stat_package.json

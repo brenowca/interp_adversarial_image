@@ -1,0 +1,9 @@
+===[18:19:08] node=tupi1 job=806210 source_sha=643dd6c1c368dfde7309555e9971564bcdd2c0c5
+d87ffd8ebefa591ce6152369b48edf25e917870f
+               total        used        free      shared  buff/cache   available
+Mem:           251Gi       4.1Gi       9.5Gi       1.4Mi       240Gi       247Gi
+===[18:19:08] run stat_package driver (b clean-vs-clean | c permutation | a gap CI)
+[18:19:22] === E4 statistical-rigor package — mlp_10, z-rep, eps=0.004 ===
+[18:19:22] loading latents ...
+[18:19:24]   clean=(1600, 1024)  fgsm=(1600, 1024)  benign_gaussian_blur=(1600, 1024)
+[18:19:24] (c) label-permutation null: clean vs fgsm (n_perm=200) ...
