@@ -1,0 +1,12 @@
+{
+  "slug": "2026-07-21_cw-attack",
+  "created": "2026-07-21",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "643dd6c1c368dfde7309555e9971564bcdd2c0c5",
+  "output_dir": "outputs",
+  "plan_ref": "EXPERIMENT_PLAN_ATTACKS.md §E7",
+  "reuse": {
+    "sae": "experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae.pt"
+  }
+}

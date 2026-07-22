@@ -1,0 +1,10 @@
+{
+  "attacks_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_cw-attack/outputs/smoke/gen/attacks",
+  "clean_name": "clean",
+  "attack_name": "cw",
+  "clean_accuracy": 0.96875,
+  "attack_accuracy": 0.0,
+  "attack_success_rate": 1.0,
+  "n_clean": 96,
+  "n_attack": 96
+}

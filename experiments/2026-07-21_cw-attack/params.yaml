@@ -1,0 +1,52 @@
+experiment:
+  slug: 2026-07-21_cw-attack
+  plan_ref: EXPERIMENT_PLAN_ATTACKS.md §E7
+  tier: 2
+  label: EXPLORATORY
+  question: >
+    Carlini-Wagner L2 is the minimal-input-norm *successful* adversarial attack
+    (replaces stego as the low-input-norm anchor in the design matrix §0). On the
+    same 1600 CIFAR source images, measure CW success rate (~100% by construction),
+    realized input-L2, detection AUC (SAE latents, mlp_10), and per-image ‖Δx‖
+    (activation displacement) — then place CW in the design matrix: (a) low ‖Δx‖ +
+    low AUC (thesis-supporting), (b) low ‖Δx‖ + high AUC (falsifying), or
+    (c) low input-L2 + high ‖Δx‖ (amplification).
+
+slurm:
+  partition: tupi,poti,cidia
+  gres: gpu:1
+  time: "01:30:00"
+  cpus_per_task: 8
+  mem: 32G
+
+model:
+  config: config/model/vit_b16.yaml         # ViT-B/16, May head (val_acc 0.952)
+  target_layer: encoder.layers.encoder_layer_10.mlp   # canonical mlp_10
+  checkpoint: outputs/checkpoints/vit_b16_cifar10.pt
+
+attack:
+  config: config/attack/cw.yaml
+  name: cw
+  steps: 50
+  c: 1.0
+  kappa: 0.0
+  lr: 0.01
+  space: normalized                          # cw_attack returns NORMALIZED images (like fgsm/pgd)
+
+reuse:
+  sae: experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae.pt
+  sae_note: >
+    clean-only SAE trained on mlp_10 clean activations at ε=0.004 (input_dim=768,
+    latent_dim=1024). Encode-only here (no retrain), per the cross-eval contract.
+
+analysis:
+  max_batches: 50                            # 1600 imgs/variant (safe floor; smoke uses 3)
+  n_splits: 5
+  detection_rep: sae_latents_z               # canonical grouped-CV protocol
+  displacement_rep: mean_pooled_activation   # ‖Δx‖ at mlp_10, the thesis variable
+  input_l2_spaces: [normalized, pixel]
+
+refs:
+  fgsm_eps0004_input_l2_normalized: 6.85     # from 2026-07-02_pgd-h1h2/outputs/pgd_l2.json (FGSM ref)
+  fgsm_eps0004_dx_mlp10: 2.0                 # measured earlier (task brief) — design-matrix placement
+  benign_dx_mlp10_range: [0.19, 0.59]

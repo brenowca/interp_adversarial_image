@@ -1,0 +1,15 @@
+{
+  "layer": "mlp_10",
+  "family": "cw",
+  "n": 1600,
+  "dx_norm_mean": 1.8109355782158674,
+  "dx_norm_std": 1.3884546734964005,
+  "dx_norm_min": 0.0,
+  "dx_norm_max": 10.28303337097168,
+  "x_clean_norm_mean": 10.00045453131199,
+  "fgsm_eps0004_dx_ref": 2.0,
+  "benign_dx_range_ref": [
+    0.19,
+    0.59
+  ]
+}

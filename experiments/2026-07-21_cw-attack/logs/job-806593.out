@@ -1,0 +1,65 @@
+===[14:07:16] node=poti5 job=806593  RUN_TAG=full  MAX_BATCHES=50
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+===[14:07:16] git worktree add /scratch/bwsrdcarvalho//worktree-806593 @ 643dd6c1c368dfde7309555e9971564bcdd2c0c5
+HEAD is now at 643dd6c docs(report): research status report 2026-07-21 — evidence by claim + E1-E13 roadmap
+===[14:07:19] activate venv
+===[14:07:19] 1. generate_attacks: CW-L2 (steps=50) — the slow stage (~20-40 min @ full)
+Files already downloaded and verified
+Files already downloaded and verified
+===[14:14:28] 2. collect_activations: clean/cw/stego at mlp_10 + mlp_11
+===[14:17:35] 3. compute_asr: cw (expect attack_accuracy to drop hard; ASR high)
+{
+  "attacks_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_cw-attack/outputs/full/gen/attacks",
+  "clean_name": "clean",
+  "attack_name": "cw",
+  "clean_accuracy": 0.96,
+  "attack_accuracy": 0.0,
+  "attack_success_rate": 1.0,
+  "n_clean": 1600,
+  "n_attack": 1600
+}
+===[14:17:59] 4. encode_latents: clean/cw/stego through reused clean-only ε=0.004 SAE
+===[14:18:14] 5. evaluate_detector: grouped-CV clean-vs-cw (+ clean-vs-stego)
+===[14:20:39] 6. compute_displacement: clean-vs-cw ‖Δx‖ at mlp_10 (the thesis variable)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_cw-attack/outputs/full/displacement_cw_mlp10.csv (1600 rows, family=cw layer=mlp_10)
+===[14:20:44] 7. realized input-L2 (normalized + pixel space) and displacement summary
+input-L2: {
+  "n": 1600,
+  "input_l2_normalized_space": {
+    "mean": 4.96577172027148,
+    "std": 1.5258005010384486,
+    "min": 1.52452457768959e-05,
+    "max": 10.575064659118652
+  },
+  "input_l2_pixel_space": {
+    "mean": 1.1209843372883055,
+    "std": 0.34447994779501234,
+    "min": 3.0368771604116773e-06,
+    "max": 2.390748977661133
+  },
+  "fgsm_ref_normalized_l2_eps0004": 6.85,
+  "ratio_norm_to_fgsm_0004": 0.7249301781418219
+}
+displacement: {
+  "layer": "mlp_10",
+  "family": "cw",
+  "n": 1600,
+  "dx_norm_mean": 1.8109355782158674,
+  "dx_norm_std": 1.3884546734964005,
+  "dx_norm_min": 0.0,
+  "dx_norm_max": 10.28303337097168,
+  "x_clean_norm_mean": 10.00045453131199,
+  "fgsm_eps0004_dx_ref": 2.0,
+  "benign_dx_range_ref": [
+    0.19,
+    0.59
+  ]
+}
+===[14:20:48] SUMMARY (all numbers from files under /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_cw-attack/outputs/full)
+CW ASR        : clean_acc=0.960 attack_acc=0.000 ASR=1.000 (n_attack=1600)
+CW detect AUC : roc_auc=0.8655±0.0152 pr_auc=0.8831 (SAE-z, mlp_10, grouped-CV)
+stego AUC(ref): roc_auc=0.5190±0.0044
+CW input-L2   : normalized mean=4.966 (FGSM@0004 ref 6.85, ratio=0.725) | pixel mean=1.1210
+CW ‖Δx‖ mlp_10: mean=1.8109±1.3885  (FGSM@0004 ref ~2.0 | benign ~0.19-0.59)
+===[14:20:48] DONE — CW-L2 E7 (full)
