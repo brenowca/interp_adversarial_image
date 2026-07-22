@@ -338,3 +338,30 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [ ] FULL run pending smoke PASS: sbatch experiments/2026-07-22_h2-matched-dx/sbatch/job.sh
 - [ ] git: experiments/2026-07-22_h2-matched-dx/ untracked (README/params/meta/sbatch/
       calibrate_dx.py/decomp_driver.py/run_pipeline.sh) + .gitignore edit — pending commit (Breno pushes).
+
+### 2026-07-22 (E5 collapse-e5 — the title figure)
+- Job **806639** submitted: `experiments/2026-07-22_collapse-e5/sbatch/job.sh`
+  (tupi,poti,cidia; CPU-only, 8 CPU, 32G, 30m). SHA-pinned @ a48b3fb (worktree + src on
+  PYTHONPATH). E5 = score↔‖Δx‖ COLLAPSE test (NOT correlation): ONE clean-vs-fgsm
+  logistic on mean-pooled SAE latents z (held-out grouped-CV via
+  detection.scores.grouped_cv_scores), benigns scored out-of-sample by the SAME
+  detector (held out by source); pair per-example score with per-example ‖Δx‖
+  (E1 displacement.csv, mlp_10); analysis.collapse_test nested F-test. Read-only reuse
+  of E1 (2026-07-22_h2-matched-dx) latents + displacement.csv — no GPU/attack/SAE.
+  Outputs: outputs/{metrics.json, collapse_table.csv, collapse_e5_mlp_10.png}.
+- [ ] git: experiments/2026-07-22_collapse-e5/ untracked (README/params/meta/sbatch/
+      collapse_driver.py) — pending commit (Breno pushes).
+- Job **806639** FAILED (too-strict guard: float32 vs float64 in benign fold replication
+  vs grouped_cv_scores, max|Δ|=0.05). Fixed (load latents as float64). Re-run **806642**
+  COMPLETED (1:48, tupi1), fold_replication Δ=0.0, label_alignment_ok.
+- **E5 verdict:** `family_adds_power=True` (p=0.0, Δr²=0.373, F=1204, n=8000) → the
+  clean-vs-fgsm detector score does **NOT** collapse onto one family-blind ‖Δx‖ curve at
+  mlp_10. Per-family mean score @ matched ‖Δx‖≈2.0: fgsm 0.877, gaussian_noise 0.890,
+  random_dropout 0.519, jpeg 0.291, gaussian_blur 0.206. Single detector AUC(z)=0.9325
+  (matches E1 z fgsm 0.933). Figure: outputs/collapse_e5_mlp_10.png.
+- [ ] **ADVISOR (narrative, guardrail 4):** E5 collapse FAILS at mlp_10 — detector reads
+      a family-specific direction beyond pure ‖Δx‖ magnitude. But FGSM's nearest curve is
+      a *benign* family (gaussian_noise), so the axis looks like "noise-like vs smooth"
+      not "adversarial vs benign". Whether this reopens H2 / changes the title-figure
+      claim is Breno's call. (Only mlp_10 tested; E5 could be swept over the 6 layers.)
+- [ ] draft RESEARCH_LOG entry for E5 added (interpretation marked advisor-pending).

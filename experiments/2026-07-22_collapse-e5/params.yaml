@@ -1,0 +1,51 @@
+# E5 — the title figure: score↔‖Δx‖ COLLAPSE test. [EXPLORATORY]
+# NOT a correlation test. Tests whether the detector score is a family-BLIND function
+# of activation displacement ‖Δx‖: at equal ‖Δx‖, do benign and adversarial examples
+# get the SAME score? Collapse (one curve) → detector reads magnitude, not
+# adversarialness (thesis). Reuses E1 (2026-07-22_h2-matched-dx) on-disk artifacts.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_repo_sha: a48b3fbba98532dc57a1ced25644428b9131af08
+  kind: exploratory
+  output_dir: outputs
+  plan_ref: EXPERIMENT_PLAN_ATTACKS.md §E5 (consumes E1)
+
+slurm:
+  partition: tupi,poti,cidia
+  gpus: 0                     # CPU-only: read-only over frozen latents + displacement
+  cpus_per_task: 8
+  mem: 32G
+  time: "00:30:00"
+
+model:
+  layer: mlp_10               # canonical layer; SAE FVE=0.9364 (OK) at E1
+  seed: 42
+
+method:
+  detector: >
+    ONE clean-vs-fgsm logistic on mean-pooled SAE latents z (standardized), held-out
+    grouped k-fold CV (k=5, source-keyed) via adv_interp.detection.scores.grouped_cv_scores.
+  benign_scoring: >
+    out-of-sample by the SAME clean-vs-fgsm detector; grouped folds replicated
+    (deterministic), each benign scored by the fold-model that held out its source_idx.
+    Benigns never enter detector training.
+  pairing: per-example score paired with per-example ‖Δx‖ (displacement.csv, layer=mlp_10)
+    by source_idx; pool fgsm + 4 benigns → (dx_norm, score, family) table.
+  statistic: >
+    adv_interp.analysis.collapse_test.collapse_test — nested F-test, reduced model
+    score~poly(‖Δx‖) vs full model +family dummies. family_adds_power=True → families
+    separate beyond ‖Δx‖ (collapse NOT supported); False → collapse (thesis supported).
+  matched_band: [1.8, 2.2]    # ‖Δx‖ band around FGSM mean (~2.0) for "same score at matched ‖Δx‖"
+
+reuse:
+  # Read-only; nothing regenerated. Frozen E1 artifacts by absolute path.
+  latents_dir: experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_10/latents
+  displacement_csv: experiments/2026-07-22_h2-matched-dx/outputs/displacement.csv
+  families: [fgsm, benign_gaussian_noise, benign_gaussian_blur, benign_jpeg_compression, benign_random_dropout]
+  n_per_family: 1600          # realized mean ‖Δx‖ @ mlp_10: fgsm 2.00, benigns 1.78–2.11 (overlapping)
+
+outputs:
+  metrics_json: outputs/metrics.json       # verdict + per-family mean score + sanity guards
+  table_csv: outputs/collapse_table.csv    # {source_idx,family,layer,dx_norm,score} — plotted object
+  figure: outputs/collapse_e5_mlp_10.png   # score vs ‖Δx‖, per-family binned curves + verdict

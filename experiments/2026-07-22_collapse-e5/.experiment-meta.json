@@ -1,0 +1,15 @@
+{
+  "slug": "2026-07-22_collapse-e5",
+  "created": "2026-07-22",
+  "plan_ref": "EXPERIMENT_PLAN_ATTACKS.md §E5",
+  "title": "E5 — the title figure: score↔‖Δx‖ collapse test (family-blind detector)",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "a48b3fbba98532dc57a1ced25644428b9131af08",
+  "output_dir": "outputs",
+  "run_mode": "cpu-only read-only reuse (SHA-pinned worktree, src prepended to PYTHONPATH; driver is untracked experiment file)",
+  "reuse": [
+    "experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_10/latents",
+    "experiments/2026-07-22_h2-matched-dx/outputs/displacement.csv"
+  ]
+}

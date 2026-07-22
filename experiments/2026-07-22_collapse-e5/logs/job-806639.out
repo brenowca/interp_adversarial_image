@@ -1,0 +1,14 @@
+===[15:31:49] node=tupi1 job=806639 sha=a48b3fbba98532dc57a1ced25644428b9131af08
+===[15:31:49] pre-flight: check frozen E1 inputs
+  inputs OK
+===[15:31:49] git worktree add /scratch/bwsrdcarvalho//worktree-806639 @ a48b3fbba98532dc57a1ced25644428b9131af08
+HEAD is now at a48b3fb exp(2026-07-21/22): secure all run results — E1/E2/E8/E12/E7 + E3/E4 scaffolds
+===[15:31:52] collapse_test.py at pinned SHA: a48b3fb
+===[15:31:52] run collapse_driver.py (single clean-vs-fgsm detector, score all families, collapse test)
+===[15:32:01] loading latents from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_10/latents
+===[15:32:02] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[15:32:02] label_alignment_ok=True
+===[15:32:02] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[15:32:47] single clean-vs-fgsm detector held-out AUC(z)=0.9325
+===[15:32:47] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[15:33:30] fold_replication max|Δ|=4.96e-02 ok=False
