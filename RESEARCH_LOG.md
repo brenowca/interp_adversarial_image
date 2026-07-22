@@ -6,7 +6,111 @@ Convenção: entradas em ordem cronológica inversa (mais recente no topo). Data
 
 ---
 
-## 2026-06-24 — Recalibração metodológica + re-run corrigido + crítica adversarial
+## 2026-07-22 — Campanha EXPERIMENT_PLAN_ATTACKS (E1–E12): fechamento experimental [interpretação advisor-pending]
+
+Execução completa do plano de ataques (rev. 2026-07-21), 10 experimentos obrigatórios,
+todos rodados no cluster e commitados. Reeixa a leitura de **input-L2** para
+**deslocamento de ativação ‖Δx‖** (o que o detector de fato lê). Biblioteca (unidades
+A–F, tests-first, 19/19 verdes; `IMPLEMENTATION_PLAN_ATTACKS.md`) e todos os runs
+commitados localmente (push pendente — Breno).
+
+### Resultados por experimento (números lidos dos artefatos citados)
+
+- **E1 — H2 matched-‖Δx‖, 6 camadas** (`2026-07-22_h2-matched-dx`, job 806626). Calibração
+  model-in-loop convergiu: alvo FGSM ‖Δx‖=1.994 @ mlp_10; benignos recalibrados a
+  1.78–2.005 (todos `within_tol`) — pela 1ª vez benigno e adversarial compartilham o eixo
+  ‖Δx‖. Emite `displacement.csv` (por-exemplo, 6 camadas) + `scores.csv` (inputs do E5).
+  A ‖Δx‖ casado, o melhor benigno é tão/mais detectável que o FGSM → **sem gap de
+  especificidade adversarial** (ver E5). Ressalva: SAE FVE ruim fora de mlp_10 (ver E2).
+- **E2 — decomposição 6 camadas @ε=0.004** (`2026-07-21_decomp-6layer`). `gap_x` cresce com
+  profundidade: mlp_0 +0.018 → mlp_10 +0.180 (especificidade é late-layer). **SAE FVE
+  péssima nas camadas iniciais** (mlp_0/3/6/9 = 0.08–0.35; só mlp_10/11 ~0.80) → os números
+  `z` fora de mlp_10 **não são confiáveis** (advisor-pending: config de SAE por camada).
+- **E3 — AUC condicionada a sucesso** (`2026-07-21_success-conditioned`, job 806635). Na
+  banda com poder: AUC(sucesso)≈AUC(falha) em todo ε — ε=0.002 0.780/0.782, ε=0.004
+  0.928/0.939, ε=0.008 0.997/0.999. **A detecção independe de o ataque ter flipado o
+  rótulo** → lê deslocamento, não eficácia.
+- **E4 — pacote estatístico** (`2026-07-21_stat-package`, job 806588). Null clean-vs-clean
+  AUC **0.500±0.018** (chance quando deve); permutação p=0.0099. (Bootstrap do gap `(a)`
+  não gravou — pendência.)
+- **E5 — figura-título (colapso)** — ver entrada abaixo. Em ‖Δx‖ casado as curvas
+  **separam** (family_adds_power, p=0, Δr²=0.373), mas ao longo de eixo de **textura**
+  (fgsm 0.877 ≈ gaussian_noise 0.890; blur/jpeg/dropout ≤0.52), **não** adversarialidade.
+- **E6 — ‖Δx‖ do PGD** (`2026-07-21_pgd-displacement`). PGD ‖Δx‖ 1.24→3.11 (satura); FGSM
+  ε=0.004 (2.00) cai **dentro** da faixa; PGD@0.002 (2.007) ≈ FGSM@0.004 — par matched.
+- **E7 — CW-L2** (`2026-07-21_cw-attack`, job 806593). ASR **1.0**, input-L2 4.94 (< FGSM
+  6.85, norma mínima) mas ‖Δx‖ **1.81** (≈ FGSM, ≫ benignos) e detecção **0.865** →
+  **branch (c) amplificação**: a rede amplifica a direção adversarial de input mínimo num
+  deslocamento grande. O cell "ataque bem-sucedido de baixo deslocamento" **fica vazio**.
+- **E8 — Mahalanobis-on-x** (`2026-07-21_mahalanobis`). maha-x 0.48–0.68 vs logística
+  0.67–0.99 (Δ −0.18 a −0.45): a distância genérica **não** reproduz o probe treinado.
+- **E9 — stego token-resolvido** (`2026-07-21_stego-token`, job 806219). meanpool 0.542,
+  cls 0.517, maxpool 0.512, **mas best-per-token 0.667** (cluster tokens 1–6, mediana
+  0.508). Stego é indetectável **quando mean-poolado**, não em princípio → **L4 rescope**
+  ao instrumento pooled (advisor-pending); CW carrega sozinho a âncora de baixo input.
+- **E12 — Jacobiano j-space** (`2026-07-21_jacobian`). Projection-ablation (J=W exato,
+  n=1600): **auc_full 0.968, auc_⊥ 0.967, auc_∥ 0.694**; **88% da energia de ‖Δx‖ em ⊥**.
+  O detector lê o componente off-manifold, é **quase cego à direção funcional Δx∥** que
+  constitui o ataque. E12b (Jacobiano per-exemplo, forward diferenciável) validado (n=8,
+  95% em ⊥).
+
+### Leitura proposta (advisor-pending — guardrail 4)
+
+Três linhas independentes convergem: **E3** (detecção independe do sucesso do ataque),
+**E12** (detector lê Δx⊥ off-manifold, cego a Δx∥ funcional) e **E5** (a ‖Δx‖ casado o
+eixo residual é textura/frequência — fgsm ≈ gaussian_noise — não adversarialidade).
+Proposta de refinamento da tese *"Magnitude, Not Meaning"*: **o detector lê magnitude de
+deslocamento off-manifold + textura da perturbação, não significado adversarial** — mais
+afiado que "só magnitude", e sustentado por gap de especificidade ≈0 a ‖Δx‖ casado (E1/E5).
+Decisões de narrativa/escopo (incorporar o eixo-textura; L4 rescope; SAE health;
+E5 6-camadas; gap-CI do E4) ficam com Breno + orientadores.
+
+---
+
+## 2026-07-22 — E5: a figura-título (score↔‖Δx‖) — o teste de colapso [interpretação advisor-pending]
+
+### O que rodou
+
+`experiments/2026-07-22_collapse-e5/` (job 806642, CPU-only, 1:48, SHA a48b3fb).
+Consome os artefatos de E1 (`2026-07-22_h2-matched-dx`), que tornou o teste possível:
+os quatro benignos foram casados no eixo de **deslocamento de ativação ‖Δx‖** ao FGSM
+(≈2.0 @ mlp_10) — antes os benignos ficavam em 0.19–0.59 e os suportes nunca
+sobrepunham. Realizado @ mlp_10: fgsm 2.00, benignos 1.78–2.11 (sobrepostos).
+
+**Não é teste de correlação.** UM único detector clean-vs-fgsm (logística sobre `z`
+mean-pooled, grouped-CV k=5 via `detection.scores.grouped_cv_scores`); benignos
+pontuados **out-of-sample pelo MESMO detector** (folds replicados, cada benigno
+pontuado pelo fold-model que segurou fora a sua imagem-fonte — nunca entram no treino).
+Score por-exemplo pareado ao ‖Δx‖ por-exemplo (`displacement.csv`, mlp_10). Teste F
+aninhado (`analysis.collapse_test`): `family` adiciona poder sobre `poly(‖Δx‖)`?
+
+### Achado
+
+**Colapso FALHA em mlp_10.** `family_adds_power=True` (p=0.0, Δr²=0.373, F=1204,
+n=8000). Score médio por família **no ‖Δx‖ casado ≈2.0**: fgsm **0.877**,
+gaussian_noise **0.890**, random_dropout **0.519**, jpeg **0.291**, gaussian_blur
+**0.206**. AUC do detector único = 0.9325 (bate com o z-fgsm de E1, 0.933). Guards:
+`label_alignment_ok=True`, `fold_replication_max_abs_diff=0.0`.
+
+Ou seja: a MESMO ‖Δx‖, o detector **não** dá o mesmo score — as curvas por família se
+separam nitidamente. Este detector não lê magnitude pura de deslocamento; lê uma
+direção/estrutura família-específica.
+
+### Leitura (advisor-pending — guardrail 4, não decide narrativa)
+
+- Resultado **contra** a tese "detector família-cego de magnitude" *nesta camada por
+  este teste*. A figura-título, como pré-imaginada (um colapso), **não** se materializa
+  em mlp_10.
+- Nuance importante pra narrativa: o vizinho mais próximo do FGSM na curva é um benigno
+  (**gaussian_noise**, 0.89 ≈ 0.88), não um cluster adversarial separado. Blur/jpeg/
+  dropout ficam muito abaixo. O eixo que o detector lê parece "ruído-alta-frequência vs
+  perturbação-suave/estruturada", não "adversarial vs benigno". Isso é consistente com
+  o gap_z ≈ 0 de E1 (nenhuma especificidade adversarial), mas mostra que o detector
+  **tem** poder discriminativo — só que ao longo de um eixo que não é adversarialidade.
+- Só mlp_10 foi testado. E5 pode ser varrido nas 6 camadas de E1 (latents já em disco)
+  — decisão de escopo do Breno. Nada de gate frozen tocado (E5 é [EXPLORATORY]).
+
+
 
 ### O que aconteceu
 
