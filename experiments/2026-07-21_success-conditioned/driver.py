@@ -162,7 +162,7 @@ def run_eps(model, sweep_root: Path, eps: str, max_batches, min_n, n_splits,
     }
     sources = {
         "attacks": str(attacks_dir),
-        "latents": str(latents_dir),
+        "z_recomputed_from": str(base / "sae" / "sae" / "sae.pt"),  # single-pass, dataset-order
         "canonical_eval": str(canon_path),
     }
     return row, sources
