@@ -1,0 +1,41 @@
+# E3 — attack success rates + success-conditioned detection AUC [EXPLORATORY]
+# EXPERIMENT_PLAN_ATTACKS.md §E3: split fgsm@ε into {successful, unsuccessful}
+# per-example flips and compute detection AUC separately on each subset vs clean.
+# Power caveat I-3: inference restricted to the ε band where both subsets have
+# n ≥ min_n (powered flag); outside it, descriptive only.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_sha: 8740fea3a5deacef99fed70a7db40ffdc4eb5b65
+  kind: derived                  # reuses corrected-rerun H1 sweep artifacts; one model forward
+  output_dir: outputs
+  closes: E3
+
+slurm:
+  partition: tupi,poti,cidia
+  gpus: 1
+  cpus_per_task: 8
+  mem: 32G
+  time: "00:40:00"
+
+model:
+  config: config/model/vit_b16.yaml
+  head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt   # May head (val_acc 0.952)
+  seed: 42
+
+reuse:                            # from 2026-06-23_corrected-rerun (job 797211)
+  from: experiments/2026-06-23_corrected-rerun/outputs/h1_sweep
+  per_eps:
+    attacks: <eps>/attacks/attacks     # clean/ fgsm/ images+labels → per-example flips
+    latents: <eps>/sae/latents         # clean/ fgsm/ SAE z-latents → detector scores
+    canonical_eval: <eps>/eval/metrics.json   # context column only
+
+analysis:
+  eps: ["0002", "0004", "0008", "0012"]   # discriminative band + 0012 context
+  flips: analysis.success_conditioning.per_example_flips   # clean-correct ∧ attack-wrong
+  scores: detection.scores.grouped_cv_scores               # out-of-fold, grouped by source image
+  conditioning: analysis.success_conditioning.success_conditioned_auc
+  rep: sae_z_latents
+  n_splits: 5
+  min_n: 30
+  smoke: {eps: ["0004"], max_batches: 4, min_n: 5}

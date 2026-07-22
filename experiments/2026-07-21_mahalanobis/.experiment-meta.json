@@ -1,0 +1,17 @@
+{
+  "slug": "2026-07-21_mahalanobis",
+  "created": "2026-07-21",
+  "plan_ref": "EXPERIMENT_PLAN_ATTACKS.md §E8",
+  "title": "E8 — Mahalanobis-on-raw-activations baseline (Lee et al. 2018)",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "643dd6c1c368dfde7309555e9971564bcdd2c0c5",
+  "output_dir": "outputs",
+  "run_mode": "cpu-only read-only reuse (runs from source working tree; driver is untracked experiment file)",
+  "reuse": [
+    "experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10",
+    "experiments/2026-06-30_decomp-eps0004/outputs/decomposition_metrics.csv",
+    "experiments/2026-07-02_gap-robustness/outputs/runs",
+    "experiments/2026-07-02_gap-robustness/outputs/cells"
+  ]
+}

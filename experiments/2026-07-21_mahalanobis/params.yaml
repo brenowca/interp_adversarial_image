@@ -1,0 +1,43 @@
+experiment:
+  slug: 2026-07-21_mahalanobis
+  plan_ref: "EXPERIMENT_PLAN_ATTACKS.md §E8 — Mahalanobis-on-raw-activations (Lee et al. 2018)"
+  question: >
+    Does a generic class-conditional-Gaussian + Mahalanobis distance on mean-pooled
+    RAW activations x reproduce the logistic-probe-on-x AUC pattern across layers and
+    families? If yes → independent support for the generic-displacement reading.
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_repo_branch: main
+  source_repo_sha: 643dd6c1c368dfde7309555e9971564bcdd2c0c5
+  output_dir: outputs
+
+slurm:
+  partition: tupi,poti,cidia
+  time: "01:00:00"
+  cpus_per_task: 8
+  mem: 32G
+  gpu: 0
+
+estimator:
+  fn: adv_interp.detection.signals.grouped_cv_mahalanobis  # imported UNMODIFIED
+  n_splits: 5
+  feature: mean_pooled_raw_activation_x   # x = acts.mean(dim=tokens), 768-dim
+  grouping: source_image_id               # clean_i and family_i share a fold
+
+reuse:
+  # All FROZEN upstream artifacts — read-only, no re-attack / no SAE / no model.
+  decomp_mlp10_acts: experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10   # ε=0.004
+  decomp_logit_ref:  experiments/2026-06-30_decomp-eps0004/outputs/decomposition_metrics.csv
+  gap_runs:          experiments/2026-07-02_gap-robustness/outputs/runs         # mlp_0/6/10
+  gap_logit_ref:     experiments/2026-07-02_gap-robustness/outputs/cells        # per-cell CSVs
+
+grid:
+  decomp: {eps: "0004", layer: mlp_10, families: [fgsm, benign_*, ctrl_*, stego]}
+  gap:
+    eps: ["0002", "0004"]     # 0002 has 3 benigns (jpeg excluded), 0004 has 4
+    layers: [mlp_0, mlp_6, mlp_10]
+    seeds: [42, 43, 44, 45, 46]  # maha averaged over seeds; logit ref averaged too
+    families: [fgsm, benign_*]
+
+analysis:
+  compare: maha_auc vs logit_auc_ref (delta = maha - logit) per (source, eps, layer, family)
+  reference_x_auc_mlp10_eps0004: {fgsm: 0.9888, blur: 0.9231, noise: 0.6725, dropout: 0.7052}

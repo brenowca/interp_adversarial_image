@@ -1,0 +1,11 @@
+Preparing worktree (detached HEAD 8740fea)
+Updating files:  83% (401/482)Updating files:  84% (405/482)Updating files:  85% (410/482)Updating files:  86% (415/482)Updating files:  87% (420/482)Updating files:  88% (425/482)Updating files:  89% (429/482)Updating files:  90% (434/482)Updating files:  91% (439/482)Updating files:  92% (444/482)Updating files:  93% (449/482)Updating files:  94% (454/482)Updating files:  95% (458/482)Updating files:  96% (463/482)Updating files:  97% (468/482)Updating files:  98% (473/482)Updating files:  99% (478/482)Updating files: 100% (482/482)Updating files: 100% (482/482), done.
+Traceback (most recent call last):
+  File "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_success-conditioned/driver.py", line 214, in <module>
+    main()
+  File "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_success-conditioned/driver.py", line 182, in main
+    row, sources = run_eps(
+                   ^^^^^^^^
+  File "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_success-conditioned/driver.py", line 108, in run_eps
+    raise RuntimeError(f"[{eps}] latent labels do not match attack labels")
+RuntimeError: [0004] latent labels do not match attack labels

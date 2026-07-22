@@ -1,0 +1,54 @@
+# E2 — full residual decomposition at SIX layers, FGSM ε=0.004 (sub-saturated).
+# EXPERIMENT SPEC (human-facing). The params ACTUALLY consumed by the driver are
+# regenerated at run time into outputs/decomp_params.yaml (SAE paths + measured FVE
+# filled per layer by run_pipeline.sh STAGE=gen). This file documents intent + reuse.
+#
+# Why 6 layers: the ε=0.004 decomposition existed only at mlp_10
+# (2026-06-30_decomp-eps0004: gap_x=0.0657, gap_z=0.1994). The "z vs x" and
+# "layer-0 refutes late-semantic" claims (EXPERIMENT_PLAN_ATTACKS §E2 / L2,L3) were
+# vacuous at saturated ε=0.012 (AUC=1.0 everywhere) and untested across depth at
+# ε=0.004. This makes both testable along the full depth profile.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_repo_sha: 643dd6c1c368dfde7309555e9971564bcdd2c0c5
+  kind: full                 # regenerates attacks + activations + SAEs (not derived)
+  output_dir: outputs
+  seed: 42
+
+model:
+  config: config/model/vit_b16_6layer.yaml   # NEW: 6 hooks in one forward
+  layers: [mlp_0, mlp_3, mlp_6, mlp_9, mlp_10, mlp_11]
+  ckpt: outputs/checkpoints/vit_b16_cifar10.pt  # May head, val_acc 0.952
+
+attack:
+  fgsm: config/attack/fgsm_eps_0004.yaml        # ε=0.004, sub-saturated (ASR≈0.76)
+  benigns_matched_l2_0004:                      # matched to FGSM L2≈6.85 (±20%)
+    - config/attack/benign_gaussian_noise_l2_0004.yaml
+    - config/attack/benign_gaussian_blur_l2_0004.yaml
+    - config/attack/benign_jpeg_compression_l2_0004.yaml
+    - config/attack/benign_random_dropout_l2_0004.yaml
+  max_batches: 50            # 1600 clean + 1600 per family (smoke uses 3)
+
+decomposition:
+  pooling: mean              # matches the detector (mean-pool over tokens)
+  sae_frozen: true           # clean-only SAE per layer; NEVER re-trains during decomp
+  representations: [x, z, x_hat, r, r_norm, x_hat_norm, z_l1]
+  detector: {type: logistic, standardize: true, split: grouped_kfold, n_splits: 5}
+  metrics: [roc_auc, pr_auc]
+  # tasks auto-discovered: clean_vs_fgsm + clean_vs_benign_* (4). gap per rep per
+  # layer = AUC(fgsm) − max AUC(clean_vs_benign_*).
+
+sae_arch:
+  class: SparseAutoencoder
+  input_dim: 768
+  latent_dim: 1024
+  sparsity_coeff: 0.1
+  health_gates: {fve_min: 0.9, dead_max: 0.30, train_mode: clean_only}
+
+pipeline:
+  # stage GEN (GPU, gen.sh): attacks → collect 6-layer acts (one forward) → 6 SAEs
+  # stage DECOMP (CPU, decomp.sh): residual_decomposition.py, incremental CSV
+  gen_sbatch: sbatch/gen.sh
+  decomp_sbatch: sbatch/decomp.sh
+  smoke: "sbatch --export=ALL,STAGE=all,MAX_BATCHES=3 sbatch/gen.sh"

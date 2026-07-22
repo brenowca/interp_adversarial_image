@@ -1,0 +1,35 @@
+{
+  "protocol": {
+    "scores": "detection.scores.grouped_cv_scores (out-of-fold, grouped by source image)",
+    "flips": "analysis.success_conditioning.per_example_flips (clean-correct AND attack-wrong)",
+    "conditioning": "analysis.success_conditioning.success_conditioned_auc",
+    "n_splits": 5,
+    "min_n": 5,
+    "max_batches": 4,
+    "rep": "sae_z_latents"
+  },
+  "rows": [
+    {
+      "eps": "0004",
+      "eps_float": 0.004,
+      "n_clean": 128,
+      "n_adv": 128,
+      "clean_acc": 0.9765625,
+      "flip_rate": 0.796875,
+      "auc_success": 0.7798713235294117,
+      "n_success": 102,
+      "auc_fail": 0.8161057692307693,
+      "n_fail": 26,
+      "powered": true,
+      "auc_all_oof": 0.7872314453125,
+      "auc_canonical_mean": 0.931896484375
+    }
+  ],
+  "sources": {
+    "0004": {
+      "attacks": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/attacks/attacks",
+      "z_recomputed_from": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae.pt",
+      "canonical_eval": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/eval/metrics.json"
+    }
+  }
+}

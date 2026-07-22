@@ -1,0 +1,11 @@
+===[12:28:02] node=cidia job=806587
+name, memory.total [MiB]
+NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+===[12:28:02] git worktree add /scratch/bwsrdcarvalho//worktree-806587 @ 8740fea3a5deacef99fed70a7db40ffdc4eb5b65
+HEAD is now at 8740fea feat(E3/E5): per_example_flips (#1) + plot_collapse (#2) — tests-first, 19/19 green
+===[12:28:07] activate venv
+===[12:28:07] pre-flight: sweep reuse artifacts
+  all reuse artifacts present
+===[12:28:07] SMOKE: eps=0004, 4 batches/side (128 imgs)
+=== eps=0004 ===

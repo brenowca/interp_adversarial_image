@@ -1,0 +1,10 @@
+===[14:59:30] node=tupi1 job=806627
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4090, 24564 MiB
+===[14:59:30] git worktree add /scratch/bwsrdcarvalho//worktree-806627 @ 8740fea3a5deacef99fed70a7db40ffdc4eb5b65
+HEAD is now at 8740fea feat(E3/E5): per_example_flips (#1) + plot_collapse (#2) — tests-first, 19/19 green
+===[14:59:42] activate venv
+===[14:59:42] pre-flight: sweep reuse artifacts
+  all reuse artifacts present
+===[14:59:42] SMOKE: eps=0004, 4 batches/side (128 imgs)
+=== eps=0004 ===

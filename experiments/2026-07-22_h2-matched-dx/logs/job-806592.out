@@ -1,0 +1,393 @@
+===[14:00:31] node=poti5 job=806592 MAX_BATCHES=3 CALIB_BATCHES=3
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+===[14:00:31] git worktree add /scratch/bwsrdcarvalho//worktree-806592 @ 188924bb6c4b8b29601b62ceef84309f70ebe278
+HEAD is now at 188924b exp(2026-07-21_stego-token): E9 done — stego NOT at chance without pooling (L4 rescope, advisor-pending)
+seed: 42
+===[14:00:37] STAGE 1: calibrate benigns to FGSM ε=0.004 ‖Δx‖ @ mlp_10 (calib_batches=3)
+model on cuda:0; hooking encoder.layers.encoder_layer_10.mlp
+calib images: 96 (from 3 batches)
+FGSM ε=0.004 target ‖Δx‖ @ mlp_10 = 2.0893 (mean over 96 imgs)
+
+family              param            value       dx   ratio  within
+gaussian_noise      sigma        0.0298264   2.0906    1.00  True
+gaussian_blur       sigma          7.99976   1.7703    0.85  True
+jpeg_compression    quality             17   2.0346    0.97  True
+random_dropout      p           0.00357666   2.0906    1.00  True
+
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/calib/dx_calibration.json  (all_within_tol=True)
+===[14:02:46] calibration report:
+{
+  "layer": "encoder.layers.encoder_layer_10.mlp",
+  "fgsm_target_dx": 2.0892550945281982,
+  "n_calib_images": 96,
+  "tol": 0.2,
+  "families": {
+    "gaussian_noise": {
+      "param": "sigma",
+      "value": 0.029826416015624996,
+      "realized_dx": 2.0905821323394775,
+      "ratio_to_target": 1.0006351727056955,
+      "within_tol": true,
+      "config": "config/attack/benign_gaussian_noise_dx.yaml"
+    },
+    "gaussian_blur": {
+      "param": "sigma",
+      "value": 7.999757385253906,
+      "realized_dx": 1.77034330368042,
+      "ratio_to_target": 0.8473562219936595,
+      "within_tol": true,
+      "config": "config/attack/benign_gaussian_blur_dx.yaml"
+    },
+    "jpeg_compression": {
+      "param": "quality",
+      "value": 17,
+      "realized_dx": 2.0346338748931885,
+      "ratio_to_target": 0.9738561271057499,
+      "within_tol": true,
+      "config": "config/attack/benign_jpeg_compression_dx.yaml"
+    },
+    "random_dropout": {
+      "param": "p",
+      "value": 0.0035766601562500005,
+      "realized_dx": 2.0905630588531494,
+      "ratio_to_target": 1.0006260433818621,
+      "within_tol": true,
+      "config": "config/attack/benign_random_dropout_dx.yaml"
+    }
+  },
+  "all_within_tol": true
+}===[14:02:46] STAGE 2: generate fgsm@0004 + 4 matched-‖Δx‖ benigns (max_batches=3)
+Files already downloaded and verified
+Files already downloaded and verified
+===[14:03:11] generate benign_gaussian_noise (dx-matched)
+Files already downloaded and verified
+Files already downloaded and verified
+===[14:03:25] generate benign_gaussian_blur (dx-matched)
+Files already downloaded and verified
+Files already downloaded and verified
+===[14:03:40] generate benign_jpeg_compression (dx-matched)
+Files already downloaded and verified
+Files already downloaded and verified
+===[14:03:55] generate benign_random_dropout (dx-matched)
+Files already downloaded and verified
+Files already downloaded and verified
+===[14:04:17] STAGE 3: collect_activations (6 layers, one forward)
+===[14:05:03] STAGE 4: train_sae mlp_0 (clean-only, encoder_layer_0)
+===[14:05:11] STAGE 4: train_sae mlp_3 (clean-only, encoder_layer_3)
+===[14:05:14] STAGE 4: train_sae mlp_6 (clean-only, encoder_layer_6)
+===[14:05:19] STAGE 4: train_sae mlp_9 (clean-only, encoder_layer_9)
+===[14:05:23] STAGE 4: train_sae mlp_10 (clean-only, encoder_layer_10)
+===[14:05:28] STAGE 4: train_sae mlp_11 (clean-only, encoder_layer_11)
+===[14:05:32] SAE health per layer (FVE flagged if < 0.9):
+  mlp_0: FVE=0.0795 L0=222.7 dead=0.333  UNTRUSTWORTHY(z)
+  mlp_3: FVE=0.2227 L0=194.7 dead=0.001  UNTRUSTWORTHY(z)
+  mlp_6: FVE=0.1833 L0=180.3 dead=0.000  UNTRUSTWORTHY(z)
+  mlp_9: FVE=0.3466 L0=229.9 dead=0.004  UNTRUSTWORTHY(z)
+  mlp_10: FVE=0.8265 L0=299.2 dead=0.015  UNTRUSTWORTHY(z)
+  mlp_11: FVE=0.7903 L0=297.5 dead=0.170  UNTRUSTWORTHY(z)
+===[14:05:33] STAGE 5: decomp_driver.py (per-family AUC x & z, 6 layers) → decomposition_metrics.csv
+2026-07-22 14:05:36,571 | INFO | === layer mlp_0 | fve=0.0795 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/acts/activations
+2026-07-22 14:05:36,572 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-22 14:05:36,918 | INFO |   built reps for benign_gaussian_blur   n=96 (0s)
+2026-07-22 14:05:37,078 | INFO |   built reps for benign_gaussian_noise  n=96 (1s)
+2026-07-22 14:05:37,227 | INFO |   built reps for benign_jpeg_compression n=96 (1s)
+2026-07-22 14:05:37,368 | INFO |   built reps for benign_random_dropout  n=96 (1s)
+2026-07-22 14:05:37,512 | INFO |   built reps for clean                  n=96 (1s)
+2026-07-22 14:05:37,649 | INFO |   built reps for fgsm                   n=96 (1s)
+2026-07-22 14:05:37,873 | INFO |   clean_vs_fgsm done (1s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:38,023 | INFO |   clean_vs_benign_gaussian_blur done (1s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:38,097 | INFO |   clean_vs_benign_gaussian_noise done (2s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:38,181 | INFO |   clean_vs_benign_jpeg_compression done (2s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:38,304 | INFO |   clean_vs_benign_random_dropout done (2s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:38,304 | INFO | === layer mlp_3 | fve=0.2227 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/acts/activations
+2026-07-22 14:05:38,305 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-22 14:05:38,550 | INFO |   built reps for benign_gaussian_blur   n=96 (2s)
+2026-07-22 14:05:38,738 | INFO |   built reps for benign_gaussian_noise  n=96 (2s)
+2026-07-22 14:05:38,927 | INFO |   built reps for benign_jpeg_compression n=96 (2s)
+2026-07-22 14:05:39,122 | INFO |   built reps for benign_random_dropout  n=96 (3s)
+2026-07-22 14:05:39,316 | INFO |   built reps for clean                  n=96 (3s)
+2026-07-22 14:05:39,510 | INFO |   built reps for fgsm                   n=96 (3s)
+2026-07-22 14:05:39,610 | INFO |   clean_vs_fgsm done (3s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:39,708 | INFO |   clean_vs_benign_gaussian_blur done (3s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:39,777 | INFO |   clean_vs_benign_gaussian_noise done (3s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:39,866 | INFO |   clean_vs_benign_jpeg_compression done (3s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:39,953 | INFO |   clean_vs_benign_random_dropout done (3s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:39,954 | INFO | === layer mlp_6 | fve=0.1833 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/acts/activations
+2026-07-22 14:05:39,954 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-22 14:05:40,217 | INFO |   built reps for benign_gaussian_blur   n=96 (4s)
+2026-07-22 14:05:40,352 | INFO |   built reps for benign_gaussian_noise  n=96 (4s)
+2026-07-22 14:05:40,486 | INFO |   built reps for benign_jpeg_compression n=96 (4s)
+2026-07-22 14:05:40,619 | INFO |   built reps for benign_random_dropout  n=96 (4s)
+2026-07-22 14:05:40,757 | INFO |   built reps for clean                  n=96 (4s)
+2026-07-22 14:05:40,898 | INFO |   built reps for fgsm                   n=96 (4s)
+2026-07-22 14:05:40,986 | INFO |   clean_vs_fgsm done (4s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:41,040 | INFO |   clean_vs_benign_gaussian_blur done (4s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:41,100 | INFO |   clean_vs_benign_gaussian_noise done (5s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:41,159 | INFO |   clean_vs_benign_jpeg_compression done (5s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:41,250 | INFO |   clean_vs_benign_random_dropout done (5s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:41,250 | INFO | === layer mlp_9 | fve=0.3466 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/acts/activations
+2026-07-22 14:05:41,251 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-22 14:05:41,425 | INFO |   built reps for benign_gaussian_blur   n=96 (5s)
+2026-07-22 14:05:41,561 | INFO |   built reps for benign_gaussian_noise  n=96 (5s)
+2026-07-22 14:05:41,697 | INFO |   built reps for benign_jpeg_compression n=96 (5s)
+2026-07-22 14:05:41,833 | INFO |   built reps for benign_random_dropout  n=96 (5s)
+2026-07-22 14:05:41,967 | INFO |   built reps for clean                  n=96 (5s)
+2026-07-22 14:05:42,103 | INFO |   built reps for fgsm                   n=96 (6s)
+2026-07-22 14:05:42,225 | INFO |   clean_vs_fgsm done (6s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:42,353 | INFO |   clean_vs_benign_gaussian_blur done (6s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:42,450 | INFO |   clean_vs_benign_gaussian_noise done (6s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:42,519 | INFO |   clean_vs_benign_jpeg_compression done (6s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:42,599 | INFO |   clean_vs_benign_random_dropout done (6s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:42,600 | INFO | === layer mlp_10 | fve=0.8265 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/acts/activations
+2026-07-22 14:05:42,600 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-22 14:05:42,804 | INFO |   built reps for benign_gaussian_blur   n=96 (6s)
+2026-07-22 14:05:42,937 | INFO |   built reps for benign_gaussian_noise  n=96 (6s)
+2026-07-22 14:05:43,071 | INFO |   built reps for benign_jpeg_compression n=96 (7s)
+2026-07-22 14:05:43,209 | INFO |   built reps for benign_random_dropout  n=96 (7s)
+2026-07-22 14:05:43,345 | INFO |   built reps for clean                  n=96 (7s)
+2026-07-22 14:05:43,486 | INFO |   built reps for fgsm                   n=96 (7s)
+2026-07-22 14:05:43,583 | INFO |   clean_vs_fgsm done (7s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:43,670 | INFO |   clean_vs_benign_gaussian_blur done (7s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:43,747 | INFO |   clean_vs_benign_gaussian_noise done (7s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:43,837 | INFO |   clean_vs_benign_jpeg_compression done (7s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:43,919 | INFO |   clean_vs_benign_random_dropout done (7s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:43,920 | INFO | === layer mlp_11 | fve=0.7903 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/acts/activations
+2026-07-22 14:05:43,920 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-22 14:05:44,107 | INFO |   built reps for benign_gaussian_blur   n=96 (8s)
+2026-07-22 14:05:44,242 | INFO |   built reps for benign_gaussian_noise  n=96 (8s)
+2026-07-22 14:05:44,380 | INFO |   built reps for benign_jpeg_compression n=96 (8s)
+2026-07-22 14:05:44,517 | INFO |   built reps for benign_random_dropout  n=96 (8s)
+2026-07-22 14:05:44,652 | INFO |   built reps for clean                  n=96 (8s)
+2026-07-22 14:05:44,789 | INFO |   built reps for fgsm                   n=96 (8s)
+2026-07-22 14:05:44,895 | INFO |   clean_vs_fgsm done (8s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:44,990 | INFO |   clean_vs_benign_gaussian_blur done (8s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:45,071 | INFO |   clean_vs_benign_gaussian_noise done (8s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:45,225 | INFO |   clean_vs_benign_jpeg_compression done (9s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:45,343 | INFO |   clean_vs_benign_random_dropout done (9s; fgsm x=0.9968 z=0.8156)
+2026-07-22 14:05:45,394 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/decomposition_metrics.csv (60 rows, 9s total)
+2026-07-22 14:05:45,394 | INFO | ---- H2 gap (AUC(fgsm) - max AUC(benign)) per layer/representation ----
+2026-07-22 14:05:45,394 | INFO |   mlp_0   x           gap=-0.0032 (fgsm=0.997 maxben=1.000)
+2026-07-22 14:05:45,394 | INFO |   mlp_0   z           gap=-0.1844 (fgsm=0.816 maxben=1.000)
+2026-07-22 14:05:45,394 | INFO |   mlp_10  x           gap=-0.0743 (fgsm=0.925 maxben=0.999)
+2026-07-22 14:05:45,394 | INFO |   mlp_10  z           gap=-0.1860 (fgsm=0.794 maxben=0.980)
+2026-07-22 14:05:45,394 | INFO |   mlp_11  x           gap=-0.0734 (fgsm=0.926 maxben=0.999)
+2026-07-22 14:05:45,394 | INFO |   mlp_11  z           gap=-0.2280 (fgsm=0.757 maxben=0.985)
+2026-07-22 14:05:45,394 | INFO |   mlp_3   x           gap=+0.0000 (fgsm=1.000 maxben=1.000)
+2026-07-22 14:05:45,394 | INFO |   mlp_3   z           gap=-0.0049 (fgsm=0.995 maxben=1.000)
+2026-07-22 14:05:45,394 | INFO |   mlp_6   x           gap=-0.0187 (fgsm=0.981 maxben=1.000)
+2026-07-22 14:05:45,394 | INFO |   mlp_6   z           gap=-0.0708 (fgsm=0.927 maxben=0.998)
+2026-07-22 14:05:45,394 | INFO |   mlp_9   x           gap=-0.1684 (fgsm=0.831 maxben=1.000)
+2026-07-22 14:05:45,394 | INFO |   mlp_9   z           gap=-0.1991 (fgsm=0.743 maxben=0.942)
+2026-07-22 14:05:47,415 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/auc_vs_fve.png
+===[14:05:47] STAGE 6: compute_displacement (per-example ‖Δx‖, SAE-independent) — E5 input
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_fgsm_mlp_0.csv (96 rows, family=fgsm layer=mlp_0)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_noise_mlp_0.csv (96 rows, family=benign_gaussian_noise layer=mlp_0)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_blur_mlp_0.csv (96 rows, family=benign_gaussian_blur layer=mlp_0)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_jpeg_compression_mlp_0.csv (96 rows, family=benign_jpeg_compression layer=mlp_0)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_random_dropout_mlp_0.csv (96 rows, family=benign_random_dropout layer=mlp_0)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_fgsm_mlp_3.csv (96 rows, family=fgsm layer=mlp_3)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_noise_mlp_3.csv (96 rows, family=benign_gaussian_noise layer=mlp_3)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_blur_mlp_3.csv (96 rows, family=benign_gaussian_blur layer=mlp_3)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_jpeg_compression_mlp_3.csv (96 rows, family=benign_jpeg_compression layer=mlp_3)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_random_dropout_mlp_3.csv (96 rows, family=benign_random_dropout layer=mlp_3)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_fgsm_mlp_6.csv (96 rows, family=fgsm layer=mlp_6)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_noise_mlp_6.csv (96 rows, family=benign_gaussian_noise layer=mlp_6)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_blur_mlp_6.csv (96 rows, family=benign_gaussian_blur layer=mlp_6)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_jpeg_compression_mlp_6.csv (96 rows, family=benign_jpeg_compression layer=mlp_6)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_random_dropout_mlp_6.csv (96 rows, family=benign_random_dropout layer=mlp_6)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_fgsm_mlp_9.csv (96 rows, family=fgsm layer=mlp_9)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_noise_mlp_9.csv (96 rows, family=benign_gaussian_noise layer=mlp_9)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_blur_mlp_9.csv (96 rows, family=benign_gaussian_blur layer=mlp_9)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_jpeg_compression_mlp_9.csv (96 rows, family=benign_jpeg_compression layer=mlp_9)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_random_dropout_mlp_9.csv (96 rows, family=benign_random_dropout layer=mlp_9)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_fgsm_mlp_10.csv (96 rows, family=fgsm layer=mlp_10)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_noise_mlp_10.csv (96 rows, family=benign_gaussian_noise layer=mlp_10)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_blur_mlp_10.csv (96 rows, family=benign_gaussian_blur layer=mlp_10)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_jpeg_compression_mlp_10.csv (96 rows, family=benign_jpeg_compression layer=mlp_10)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_random_dropout_mlp_10.csv (96 rows, family=benign_random_dropout layer=mlp_10)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_fgsm_mlp_11.csv (96 rows, family=fgsm layer=mlp_11)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_noise_mlp_11.csv (96 rows, family=benign_gaussian_noise layer=mlp_11)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_gaussian_blur_mlp_11.csv (96 rows, family=benign_gaussian_blur layer=mlp_11)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_jpeg_compression_mlp_11.csv (96 rows, family=benign_jpeg_compression layer=mlp_11)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement/dx_benign_random_dropout_mlp_11.csv (96 rows, family=benign_random_dropout layer=mlp_11)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement.csv (2880 rows from 30 files)
+===[14:06:38] STAGE 7: encode latents + emit_scores (per-example held-out scores, rep=z) — E5 input
+===[14:06:38] encode_latents mlp_0
+  benign_gaussian_blur: 192 scored rows
+  benign_gaussian_noise: 192 scored rows
+  benign_jpeg_compression: 192 scored rows
+  benign_random_dropout: 192 scored rows
+  fgsm: 192 scored rows
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/scores/scores_mlp_0.csv (960 rows, families=['benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout', 'fgsm'])
+===[14:06:46] encode_latents mlp_3
+  benign_gaussian_blur: 192 scored rows
+  benign_gaussian_noise: 192 scored rows
+  benign_jpeg_compression: 192 scored rows
+  benign_random_dropout: 192 scored rows
+  fgsm: 192 scored rows
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/scores/scores_mlp_3.csv (960 rows, families=['benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout', 'fgsm'])
+===[14:06:51] encode_latents mlp_6
+  benign_gaussian_blur: 192 scored rows
+  benign_gaussian_noise: 192 scored rows
+  benign_jpeg_compression: 192 scored rows
+  benign_random_dropout: 192 scored rows
+  fgsm: 192 scored rows
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/scores/scores_mlp_6.csv (960 rows, families=['benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout', 'fgsm'])
+===[14:06:58] encode_latents mlp_9
+  benign_gaussian_blur: 192 scored rows
+  benign_gaussian_noise: 192 scored rows
+  benign_jpeg_compression: 192 scored rows
+  benign_random_dropout: 192 scored rows
+  fgsm: 192 scored rows
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/scores/scores_mlp_9.csv (960 rows, families=['benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout', 'fgsm'])
+===[14:07:03] encode_latents mlp_10
+  benign_gaussian_blur: 192 scored rows
+  benign_gaussian_noise: 192 scored rows
+  benign_jpeg_compression: 192 scored rows
+  benign_random_dropout: 192 scored rows
+  fgsm: 192 scored rows
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/scores/scores_mlp_10.csv (960 rows, families=['benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout', 'fgsm'])
+===[14:07:10] encode_latents mlp_11
+  benign_gaussian_blur: 192 scored rows
+  benign_gaussian_noise: 192 scored rows
+  benign_jpeg_compression: 192 scored rows
+  benign_random_dropout: 192 scored rows
+  fgsm: 192 scored rows
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/scores/scores_mlp_11.csv (960 rows, families=['benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout', 'fgsm'])
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/scores.csv (5760 rows from 6 files)
+===[14:07:15] STAGE 8: summary JSON (H2 gap x&z per layer, realized ‖Δx‖ per family @ mlp_10, FVE)
+{
+  "fgsm_target_dx_mlp10": 2.0892550945281982,
+  "calibration": {
+    "gaussian_noise": {
+      "param": "sigma",
+      "value": 0.029826416015624996,
+      "realized_dx": 2.0905821323394775,
+      "ratio_to_target": 1.0006351727056955,
+      "within_tol": true,
+      "config": "config/attack/benign_gaussian_noise_dx.yaml"
+    },
+    "gaussian_blur": {
+      "param": "sigma",
+      "value": 7.999757385253906,
+      "realized_dx": 1.77034330368042,
+      "ratio_to_target": 0.8473562219936595,
+      "within_tol": true,
+      "config": "config/attack/benign_gaussian_blur_dx.yaml"
+    },
+    "jpeg_compression": {
+      "param": "quality",
+      "value": 17,
+      "realized_dx": 2.0346338748931885,
+      "ratio_to_target": 0.9738561271057499,
+      "within_tol": true,
+      "config": "config/attack/benign_jpeg_compression_dx.yaml"
+    },
+    "random_dropout": {
+      "param": "p",
+      "value": 0.0035766601562500005,
+      "realized_dx": 2.0905630588531494,
+      "ratio_to_target": 1.0006260433818621,
+      "within_tol": true,
+      "config": "config/attack/benign_random_dropout_dx.yaml"
+    }
+  },
+  "realized_mean_dx_mlp10": {
+    "benign_gaussian_blur": 1.8014,
+    "benign_gaussian_noise": 2.2019,
+    "benign_jpeg_compression": 2.1792,
+    "benign_random_dropout": 2.1003,
+    "fgsm": 2.1228
+  },
+  "per_layer": {
+    "mlp_0": {
+      "fve": 0.0795,
+      "fve_ok": false,
+      "gap_x": {
+        "fgsm": 0.9968,
+        "max_benign": 1.0,
+        "gap": -0.0032
+      },
+      "gap_z": {
+        "fgsm": 0.8156,
+        "max_benign": 1.0,
+        "gap": -0.1844
+      }
+    },
+    "mlp_3": {
+      "fve": 0.2227,
+      "fve_ok": false,
+      "gap_x": {
+        "fgsm": 1.0,
+        "max_benign": 1.0,
+        "gap": 0.0
+      },
+      "gap_z": {
+        "fgsm": 0.9951,
+        "max_benign": 1.0,
+        "gap": -0.0049
+      }
+    },
+    "mlp_6": {
+      "fve": 0.1833,
+      "fve_ok": false,
+      "gap_x": {
+        "fgsm": 0.9813,
+        "max_benign": 1.0,
+        "gap": -0.0187
+      },
+      "gap_z": {
+        "fgsm": 0.9275,
+        "max_benign": 0.9983,
+        "gap": -0.0708
+      }
+    },
+    "mlp_9": {
+      "fve": 0.3466,
+      "fve_ok": false,
+      "gap_x": {
+        "fgsm": 0.8311,
+        "max_benign": 0.9995,
+        "gap": -0.1684
+      },
+      "gap_z": {
+        "fgsm": 0.7433,
+        "max_benign": 0.9424,
+        "gap": -0.1991
+      }
+    },
+    "mlp_10": {
+      "fve": 0.8265,
+      "fve_ok": false,
+      "gap_x": {
+        "fgsm": 0.9246,
+        "max_benign": 0.9989,
+        "gap": -0.0743
+      },
+      "gap_z": {
+        "fgsm": 0.7941,
+        "max_benign": 0.9801,
+        "gap": -0.186
+      }
+    },
+    "mlp_11": {
+      "fve": 0.7903,
+      "fve_ok": false,
+      "gap_x": {
+        "fgsm": 0.926,
+        "max_benign": 0.9994,
+        "gap": -0.0734
+      },
+      "gap_z": {
+        "fgsm": 0.7574,
+        "max_benign": 0.9854,
+        "gap": -0.228
+      }
+    }
+  }
+}
+
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/h2_matched_dx_summary.json
+===[14:07:15] DONE — outputs in /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs: decomposition_metrics.csv, displacement.csv, scores.csv, h2_matched_dx_summary.json, calib/
+===[14:07:15] DONE job.sh

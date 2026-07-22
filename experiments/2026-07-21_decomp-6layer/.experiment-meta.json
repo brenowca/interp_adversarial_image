@@ -1,0 +1,27 @@
+{
+  "slug": "decomp-6layer",
+  "created_at": "2026-07-21T00:00:00-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "643dd6c1c368dfde7309555e9971564bcdd2c0c5",
+  "source_repo_dirty": false,
+  "output_dir": "outputs",
+  "kind": "full",
+  "status": "scaffolded",
+  "plan_ref": "EXPERIMENT_PLAN_ATTACKS.md §E2 (full decomposition table at sub-saturated eps)",
+  "new_input": "config/model/vit_b16_6layer.yaml (6 hooks in one forward; copied into worktree at run time, not yet committed at source_repo_sha)",
+  "convention": "experiments-inside-source-repo (2026-05-28)",
+  "driver": "residual_decomposition.py (byte-identical copy of 2026-06-30_decomp-eps0004 driver)",
+  "layers": ["mlp_0", "mlp_3", "mlp_6", "mlp_9", "mlp_10", "mlp_11"],
+  "representations": ["x", "z", "x_hat", "r", "r_norm", "x_hat_norm", "z_l1"],
+  "attack": "FGSM eps=0.004 + 4 benigns matched L2~6.85 (l2_0004)",
+  "compute": "stage GEN = GPU (attacks + 6-layer collect + 6 SAEs, ~1h); stage DECOMP = CPU-only (~3.2h, 0 GPU-h). Split so no single job exceeds the 4 GPU-h guardrail.",
+  "consistency_check": "mlp_10 gap_x/gap_z should reproduce ~0.066/0.199 (2026-06-30_decomp-eps0004)",
+  "submitted_jobs": [],
+  "notes": [
+    "gap per representation per layer = AUC(fgsm) - max AUC(clean_vs_benign_*).",
+    "Smoke first: sbatch --export=ALL,STAGE=all,MAX_BATCHES=3 sbatch/gen.sh; only after a CSV is produced submit full gen.sh then decomp.sh (afterok)."
+  ]
+}

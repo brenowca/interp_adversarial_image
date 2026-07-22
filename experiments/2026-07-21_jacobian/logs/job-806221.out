@@ -1,0 +1,96 @@
+===[18:29:21] node=cidia job=806221
+name, memory.total [MiB]
+NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+===[18:29:21] git worktree add /scratch/bwsrdcarvalho//worktree-806221 @ 8740fea3a5deacef99fed70a7db40ffdc4eb5b65
+HEAD is now at 8740fea feat(E3/E5): per_example_flips (#1) + plot_collapse (#2) — tests-first, 19/19 green
+===[18:29:24] activate venv
+===[18:29:24] pre-flight: reused attack images
+  clean batches: 50  fgsm batches: 50
+===[18:29:24] stage 1/4: smoke_e12a (max_batches=1, E12b off)
+===[18:29:47] smoke_e12a metrics:
+{
+  "variant": "fgsm",
+  "target_layer_e12b": "encoder.layers.encoder_layer_10.mlp",
+  "n_images": 32,
+  "e12a": {
+    "J_shape": [
+      10,
+      768
+    ],
+    "displacement": {
+      "mean_frac_energy_par": 0.13355942916656866,
+      "mean_frac_energy_perp": 0.8664405708334313,
+      "mean_norm_par": 5.405565170501916,
+      "mean_norm_perp": 14.3423890173075,
+      "n": 32
+    },
+    "projection_ablation": {
+      "auc_full": 0.8492063492063492,
+      "auc_perp": 0.8755102040816327,
+      "auc_par": 0.5793650793650793
+    }
+  }
+}
+===[18:29:47] stage 2/4: e12a_full (max_batches=50, E12b off)
+===[18:31:36] e12a_full metrics:
+{
+  "variant": "fgsm",
+  "target_layer_e12b": "encoder.layers.encoder_layer_10.mlp",
+  "n_images": 1600,
+  "e12a": {
+    "J_shape": [
+      10,
+      768
+    ],
+    "displacement": {
+      "mean_frac_energy_par": 0.12252092049591293,
+      "mean_frac_energy_perp": 0.877479079504087,
+      "mean_norm_par": 5.005501673925386,
+      "mean_norm_perp": 13.735549621426038,
+      "n": 1600
+    },
+    "projection_ablation": {
+      "auc_full": 0.9679433593750002,
+      "auc_perp": 0.9667148437499999,
+      "auc_par": 0.6939648437500001
+    }
+  }
+}
+===[18:31:36] stage 3/4: e12b_tiny (8 images, differentiable forward @ encoder.layers.encoder_layer_10.mlp)
+e12b_tiny exit code: 0
+===[18:32:02] stage 4/4: e12b_64 (64 images)
+e12b_64 exit code: 0
+{
+  "variant": "fgsm",
+  "target_layer_e12b": "encoder.layers.encoder_layer_10.mlp",
+  "n_images": 64,
+  "e12a": {
+    "J_shape": [
+      10,
+      768
+    ],
+    "displacement": {
+      "mean_frac_energy_par": 0.12387710039947014,
+      "mean_frac_energy_perp": 0.8761228996005299,
+      "mean_norm_par": 5.2977291070576324,
+      "mean_norm_perp": 14.505545723652261,
+      "n": 64
+    },
+    "projection_ablation": {
+      "auc_full": 0.8830539119000657,
+      "auc_perp": 0.8739973701512163,
+      "auc_par": 0.5975591715976332
+    }
+  },
+  "e12b": {
+    "J_shape": [
+      10,
+      768
+    ],
+    "n_images": 64,
+    "mean_frac_energy_par": 0.048943577868928875,
+    "mean_frac_energy_perp": 0.9510564221310711
+  }
+}
+===[18:32:34] DONE — E12 (E12b rc=0)

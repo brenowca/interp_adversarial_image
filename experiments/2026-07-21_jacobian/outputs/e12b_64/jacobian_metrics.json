@@ -1,0 +1,32 @@
+{
+  "variant": "fgsm",
+  "target_layer_e12b": "encoder.layers.encoder_layer_10.mlp",
+  "n_images": 64,
+  "e12a": {
+    "J_shape": [
+      10,
+      768
+    ],
+    "displacement": {
+      "mean_frac_energy_par": 0.12387710039947014,
+      "mean_frac_energy_perp": 0.8761228996005299,
+      "mean_norm_par": 5.2977291070576324,
+      "mean_norm_perp": 14.505545723652261,
+      "n": 64
+    },
+    "projection_ablation": {
+      "auc_full": 0.8830539119000657,
+      "auc_perp": 0.8739973701512163,
+      "auc_par": 0.5975591715976332
+    }
+  },
+  "e12b": {
+    "J_shape": [
+      10,
+      768
+    ],
+    "n_images": 64,
+    "mean_frac_energy_par": 0.048943577868928875,
+    "mean_frac_energy_perp": 0.9510564221310711
+  }
+}

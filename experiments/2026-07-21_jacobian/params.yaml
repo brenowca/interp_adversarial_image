@@ -1,0 +1,44 @@
+# E12 — head-subspace (j-space) Jacobian decomposition. FIRST real-data run of
+# src/adv_interp/cli/compute_jacobian.py (previously only import-checked).
+# E12a (exact J=W at the head-input rep) is the primary result; E12b (per-example
+# local Jacobian at mlp_10, differentiable forward) is the fragile validation stage
+# and runs in ISOLATED invocations so a crash cannot destroy E12a's metrics.json.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  source_sha: 8740fea3a5deacef99fed70a7db40ffdc4eb5b65
+  kind: validation-first-run
+  output_dir: outputs
+  closes: E12a (E12b if the differentiable forward validates)
+
+slurm:
+  partition: tupi,poti,cidia
+  gpus: 1
+  cpus_per_task: 8
+  mem: 32G
+  time: "00:45:00"
+
+model:
+  config: config/model/vit_b16.yaml
+  head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt   # May head (val_acc 0.952)
+  target_layer: encoder.layers.encoder_layer_10.mlp   # E12b layer; explicit (first-key bug guard)
+  seed: 42
+
+reuse:                              # saved attack IMAGES (paired clean/fgsm, same source order)
+  from: experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004
+  attacks: attacks/attacks          # clean/ fgsm/ (+stego, unused here); ε=0.004, L2/img ≈ 6.85
+  note: E12 needs the MODEL + images (Jacobians), not saved activations — hence image reuse.
+
+e12:
+  variant: fgsm
+  stages:
+    smoke_e12a:   {max_batches: 1,  e12b_max_images: 0}    # 32 pairs — sanity of the CLI path
+    e12a_full:    {max_batches: 50, e12b_max_images: 0}    # 1600 pairs — canonical n (contract §4)
+    e12b_tiny:    {max_batches: 1,  e12b_max_images: 8}    # fragile stage, isolated; may fail
+    e12b_64:      {max_batches: 2,  e12b_max_images: 64}   # only if e12b_tiny exits 0
+  detector:
+    protocol: grouped_cv            # jspace.projection_ablation → evaluation.grouped_cv_auc
+    n_splits: 5
+  prediction:                       # pre-stated (EXPERIMENT_PLAN_ATTACKS.md E12)
+    thesis_supporting: "AUC(perp) ≈ AUC(full) and AUC(par) ≈ chance"
+    thesis_challenging: "AUC(par) high — detector reads the functional direction"

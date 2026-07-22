@@ -1,0 +1,15 @@
+===[15:20:52] node=tupi1 job=806635
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4090, 24564 MiB
+===[15:20:52] git worktree add /scratch/bwsrdcarvalho//worktree-806635 @ 8740fea3a5deacef99fed70a7db40ffdc4eb5b65
+HEAD is now at 8740fea feat(E3/E5): per_example_flips (#1) + plot_collapse (#2) — tests-first, 19/19 green
+===[15:20:54] activate venv
+===[15:20:54] pre-flight: sweep reuse artifacts
+  all reuse artifacts present
+===[15:20:54] SMOKE: eps=0004, 4 batches/side (128 imgs)
+=== eps=0004 ===
+{"eps": "0004", "eps_float": 0.004, "n_clean": 128, "n_adv": 128, "clean_acc": 0.9765625, "flip_rate": 0.796875, "auc_success": 0.7798713235294117, "n_success": 102, "auc_fail": 0.8161057692307693, "n_fail": 26, "powered": true, "auc_all_oof": 0.7872314453125, "auc_canonical_mean": 0.931896484375}
+Wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_success-conditioned/outputs/smoke/success_conditioned.csv and /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_success-conditioned/outputs/smoke/metrics.json
+===[15:21:11] SMOKE passed
+===[15:21:11] FULL: eps=0002 0004 0008 0012, 50 batches/side (1600 imgs each)
+=== eps=0002 ===

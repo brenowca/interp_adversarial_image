@@ -1,0 +1,2 @@
+eps,eps_float,n_clean,n_adv,clean_acc,flip_rate,auc_success,n_success,auc_fail,n_fail,powered,auc_all_oof,auc_canonical_mean
+0004,0.004,128,128,0.9765625,0.796875,0.7798713235294117,102,0.8161057692307693,26,True,0.7872314453125,0.931896484375
