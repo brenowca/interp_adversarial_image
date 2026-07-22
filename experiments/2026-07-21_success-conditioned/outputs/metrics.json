@@ -1,0 +1,95 @@
+{
+  "protocol": {
+    "scores": "detection.scores.grouped_cv_scores (out-of-fold, grouped by source image)",
+    "flips": "analysis.success_conditioning.per_example_flips (clean-correct AND attack-wrong)",
+    "conditioning": "analysis.success_conditioning.success_conditioned_auc",
+    "n_splits": 5,
+    "min_n": 30,
+    "max_batches": null,
+    "rep": "sae_z_latents"
+  },
+  "rows": [
+    {
+      "eps": "0002",
+      "eps_float": 0.002,
+      "n_clean": 1600,
+      "n_adv": 1600,
+      "clean_acc": 0.96,
+      "flip_rate": 0.59375,
+      "auc_success": 0.7802500000000001,
+      "n_success": 950,
+      "auc_fail": 0.7821014423076923,
+      "n_fail": 650,
+      "powered": true,
+      "auc_all_oof": 0.7810021484375,
+      "auc_canonical_mean": 0.7849306640625
+    },
+    {
+      "eps": "0004",
+      "eps_float": 0.004,
+      "n_clean": 1600,
+      "n_adv": 1600,
+      "clean_acc": 0.96,
+      "flip_rate": 0.73125,
+      "auc_success": 0.9283116987179489,
+      "n_success": 1170,
+      "auc_fail": 0.9390828488372095,
+      "n_fail": 430,
+      "powered": true,
+      "auc_all_oof": 0.9312064453125001,
+      "auc_canonical_mean": 0.931896484375
+    },
+    {
+      "eps": "0008",
+      "eps_float": 0.008,
+      "n_clean": 1600,
+      "n_adv": 1600,
+      "clean_acc": 0.96,
+      "flip_rate": 0.78625,
+      "auc_success": 0.9972754372019079,
+      "n_success": 1258,
+      "auc_fail": 0.9986915204678363,
+      "n_fail": 342,
+      "powered": true,
+      "auc_all_oof": 0.997578125,
+      "auc_canonical_mean": 0.9963183593749999
+    },
+    {
+      "eps": "0012",
+      "eps_float": 0.012,
+      "n_clean": 1600,
+      "n_adv": 1600,
+      "clean_acc": 0.96,
+      "flip_rate": 0.79875,
+      "auc_success": 0.9994591158059467,
+      "n_success": 1278,
+      "auc_fail": 0.999893245341615,
+      "n_fail": 322,
+      "powered": true,
+      "auc_all_oof": 0.999546484375,
+      "auc_canonical_mean": 0.999869140625
+    }
+  ],
+  "sources": {
+    "0002": {
+      "attacks": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0002/attacks/attacks",
+      "z_recomputed_from": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0002/sae/sae/sae.pt",
+      "canonical_eval": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0002/eval/metrics.json"
+    },
+    "0004": {
+      "attacks": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/attacks/attacks",
+      "z_recomputed_from": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae.pt",
+      "canonical_eval": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/eval/metrics.json"
+    },
+    "0008": {
+      "attacks": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0008/attacks/attacks",
+      "z_recomputed_from": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0008/sae/sae/sae.pt",
+      "canonical_eval": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0008/eval/metrics.json"
+    },
+    "0012": {
+      "attacks": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0012/attacks/attacks",
+      "z_recomputed_from": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0012/sae/sae/sae.pt",
+      "canonical_eval": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0012/eval/metrics.json"
+    }
+  }
+}
