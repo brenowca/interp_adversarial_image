@@ -1,0 +1,16 @@
+name: vit_b16
+pretrained: true
+num_classes: 10
+# E2 (2026-07-21_decomp-6layer): hook 6 layers in ONE forward so the full
+# residual decomposition (x, z, x̂, r + scalar controls) and the x-vs-z / layer-
+# profile claims can be measured across depth at FGSM ε=0.004 (sub-saturated).
+# Extends config/model/vit_b16_l0_6_10.yaml (3 layers) to the six canonical depths.
+target_layers:
+  - encoder.layers.encoder_layer_0.mlp
+  - encoder.layers.encoder_layer_3.mlp
+  - encoder.layers.encoder_layer_6.mlp
+  - encoder.layers.encoder_layer_9.mlp
+  - encoder.layers.encoder_layer_10.mlp
+  - encoder.layers.encoder_layer_11.mlp
+image_size: 224
+finetuned_head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt

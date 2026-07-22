@@ -1,0 +1,52 @@
+# E1 — H2 re-run @ FGSM ε=0.004 with MATCHED-‖Δx‖ benigns, 6 layers, and the two
+# per-example E5 keystone tables (‖Δx‖ + detector scores). [EXPLORATORY / additive]
+# The frozen ε=0.012 H2 gate is untouched (CLAUDE.md guardrail 3).
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  kind: exploratory
+  output_dir: outputs
+  plan_ref: EXPERIMENT_PLAN_ATTACKS.md §E1 (feeds E5)
+  closes: R-C1 (matched control) at ε=0.004, on the ACTIVATION-displacement axis
+
+slurm:
+  partition: tupi,poti,cidia
+  gpus: 1
+  cpus_per_task: 8
+  mem: 32G
+  time: "04:30:00"
+
+model:
+  config: config/model/vit_b16_6layer.yaml   # 6 hooks in one forward (NEW input)
+  head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt   # May head, val_acc 0.952
+  calibration_layer: encoder.layers.encoder_layer_10.mlp
+  seed: 42
+
+layers: [mlp_0, mlp_3, mlp_6, mlp_9, mlp_10, mlp_11]
+
+calibration:
+  axis: activation_displacement           # ‖Δx‖ = ‖mean_T(act_pert) − mean_T(act_clean)‖₂
+  target: FGSM ε=0.004 ‖Δx‖ @ mlp_10 (measured at run time; ≈2.0 expected)
+  families: [gaussian_noise, gaussian_blur, jpeg_compression, random_dropout]
+  method: bisect (scripts/calibrate_benign_l2.measure_displacement); wider knob bounds
+  tol: 0.20                               # honest within_tol flag; nothing relaxed
+  note: benigns need LARGER input perturbation than FGSM to reach equal ‖Δx‖ (expected)
+
+reuse:
+  # ONLY to measure the FGSM ‖Δx‖ calibration target (paired clean+fgsm images).
+  # The run's own clean/fgsm/benigns are regenerated fresh (seed 42 → aligned).
+  fgsm_target_from: experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/attacks/attacks
+
+analysis:
+  detector: {protocol: grouped_cv, n_splits: 5, standardize: true, estimator: logistic}
+  representations: [x, z]                  # x = raw activation (SAE-free, reliable);
+                                           # z = SAE latents (flag layers with FVE < 0.9)
+  h2_gap: AUC(fgsm) − max_family AUC(benign)  # per layer, per rep — exploratory, additive
+  sae_health_gate: {fve_min: 0.9, dead_max: 0.30}   # reported, not relaxed
+  keystone_outputs:
+    displacement_csv: outputs/displacement.csv   # {source_idx,family,eps,layer,dx_norm,x_clean_norm}
+    scores_csv: outputs/scores.csv               # {source_idx,family,eps,layer,rep,score,y_true,fold}
+
+run:
+  max_batches: 50        # 1600 imgs/family (safe floor); smoke = 3
+  calib_batches: 12      # stable mean ‖Δx‖ for calibration; smoke = 3

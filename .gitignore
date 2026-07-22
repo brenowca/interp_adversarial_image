@@ -74,3 +74,8 @@ experiments/2026-07-21_cw-attack/outputs/*/lat/
 # E2 decomp-6layer (2026-07-21) heavy intermediates: regenerated attacks +
 # 6-layer activations + 6 SAEs. decomposition_metrics.csv + decomp_params.yaml stay tracked.
 experiments/2026-07-21_decomp-6layer/outputs/runs/
+
+# E1 h2-matched-dx (2026-07-22) heavy intermediates: regenerated attacks + 6-layer
+# activations + 6 SAEs + per-layer latents. decomposition_metrics.csv, displacement.csv,
+# scores.csv, h2_matched_dx_summary.json, calib/ stay tracked.
+experiments/2026-07-22_h2-matched-dx/outputs/runs/

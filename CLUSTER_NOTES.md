@@ -324,3 +324,17 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
       be rescoped to the pooled instrument** (CW carries the low-displacement anchor alone).
       Do NOT rewrite the paper's L4 claim without Breno. Draft RESEARCH_LOG entry pending.
 - [ ] git: experiments/2026-07-21_stego-token/ untracked; CLUSTER_NOTES edits — pending commit (Breno pushes).
+
+### 2026-07-22 (E1 h2-matched-dx — keystone for E5)
+- Job **806592** submitted SMOKE (MAX_BATCHES=3, CALIB_BATCHES=3):
+  `experiments/2026-07-22_h2-matched-dx/sbatch/job.sh` (tupi,poti,cidia; 1 GPU, 32G,
+  4:30h). SHA-pinned @ 188924b. E1 = H2 re-run @ FGSM ε=0.004 with benigns matched on
+  the ACTIVATION-displacement axis ‖Δx‖ @ mlp_10 (calibrate_dx.py → benign_*_dx.yaml,
+  generated at run time), 6 layers {mlp_0,3,6,9,10,11}, + per-example ‖Δx‖
+  (compute_displacement) and per-example scores (emit_scores) as the E5 inputs.
+  [EXPLORATORY/additive] — frozen ε=0.012 gate untouched.
+  Outputs: outputs/{decomposition_metrics.csv, displacement.csv, scores.csv,
+  h2_matched_dx_summary.json, calib/dx_calibration.json}.
+- [ ] FULL run pending smoke PASS: sbatch experiments/2026-07-22_h2-matched-dx/sbatch/job.sh
+- [ ] git: experiments/2026-07-22_h2-matched-dx/ untracked (README/params/meta/sbatch/
+      calibrate_dx.py/decomp_driver.py/run_pipeline.sh) + .gitignore edit — pending commit (Breno pushes).
