@@ -1,0 +1,46 @@
+# jpeg-matched-l2-dx — ‖Δx‖ @ mlp_10 (and mlp_11) for benign_jpeg_compression
+# (matched input-L2, ε=0.004) + stego (perturbation control, NOT matched).
+# Closes the missing measurement cell behind the paper's fig_amplification caveat
+# ("JPEG's displacement was not measured in this run"). Measurement only — no gate.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  kind: measurement            # displacement only; no detector, no gate evaluation
+  output_dir: outputs
+  closes: fig_amplification jpeg caveat (paper repo)
+
+slurm:
+  partition: tupi,poti,cidia
+  gpus: 0                      # tensor loading only — CPU job (like 2026-07-21 smoke)
+  cpus_per_task: 8
+  mem: 32G
+  time: "00:40:00"
+
+model:
+  config: config/model/vit_b16.yaml            # provenance of the frozen activations
+  target_layer: encoder.layers.encoder_layer_10.mlp   # canonical; mlp_11 secondary
+  seed: 42
+
+reuse:                         # frozen artifacts, absolute paths — nothing regenerated
+  acts_mlp10: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-30_decomp-eps0004/outputs/acts_mlp10
+    # clean/ benign_jpeg_compression/ stego/ (50 batches × 32 = 1600) — same base as the
+    # 2026-07-21 smoke reference values (fgsm 2.001, blur 0.586, noise 0.190, dropout 0.215)
+  jpeg_run_29: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/matched/jpeg_compression
+    # activations/activations/{clean,benign_jpeg_compression} — keys mlp_10 + mlp_11
+    # attacks/attacks/{clean,benign_jpeg_compression}          — input-L2 recheck
+  base_0004: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004
+    # activations/activations/{clean,fgsm,stego} — keys mlp_10 + mlp_11 (stego @ mlp_11)
+    # attacks/attacks/{clean,fgsm,stego}          — input-L2 recheck (stego, fgsm ref)
+  l2_reference: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json
+    # l2_report: benign_jpeg_compression l2_mean=6.907205, ratio_to_fgsm=1.008;
+    #            stego l2_mean=2.239193 (in_gate=false)
+  smoke_reference: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_attack-lib-smoke/outputs/smoke_results.json
+
+analysis:
+  eps: 0.004                   # calibration target of the matched families
+  max_batches: 50              # 1600 imgs/family (safe floor)
+  layers: [mlp_10, mlp_11]     # mlp_0/3/6/9 activations do not exist for these families
+  families: [benign_jpeg_compression, stego]
+  sanity:
+    l2_tolerance_rel: 0.01     # measured vs l2_report reference
+    clean_allclose_atol: 1.0e-4
