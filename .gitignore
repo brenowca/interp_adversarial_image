@@ -79,3 +79,9 @@ experiments/2026-07-21_decomp-6layer/outputs/runs/
 # activations + 6 SAEs + per-layer latents. decomposition_metrics.csv, displacement.csv,
 # scores.csv, h2_matched_dx_summary.json, calib/ stay tracked.
 experiments/2026-07-22_h2-matched-dx/outputs/runs/
+
+# E1 multi-seed replication (2026-07-23) heavy intermediates: per-seed regenerated
+# attacks + 6-layer activations + SAEs live under work/. Per-seed metrics.json,
+# asr_fgsm.json, alignment.json, decomp/decomposition_metrics.csv + the top-level
+# multiseed_summary.csv / multiseed_verdict.json stay tracked.
+experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed*/work/

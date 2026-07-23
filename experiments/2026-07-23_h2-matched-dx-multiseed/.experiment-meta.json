@@ -1,0 +1,39 @@
+{
+  "slug": "h2-matched-dx-multiseed",
+  "created_at": "2026-07-23T17:30:00-03:00",
+  "user": "bwsrdcarvalho",
+  "cluster": "PCAD/UFRGS",
+  "source_repo": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image",
+  "source_repo_branch": "main",
+  "source_repo_sha": "affb8183f2cc6d15d7dcaf5cc743df43bbd9c9fd",
+  "source_repo_dirty": false,
+  "output_dir": "outputs",
+  "kind": "exploratory",
+  "status": "scaffolded",
+  "plan_ref": "multi-seed replication of EXPERIMENT_PLAN_ATTACKS.md §E1 (2026-07-22_h2-matched-dx, seed 42)",
+  "seeds": [42, 43, 44, 45, 46],
+  "layers": ["mlp_10", "mlp_11", "mlp_0", "mlp_3", "mlp_6", "mlp_9"],
+  "attack": "FGSM eps=0.004 + 4 benigns matched to FGSM ACTIVATION displacement ‖Δx‖ @ mlp_10 (params reused from E1, NOT recalibrated per seed; per-seed within_tol verification)",
+  "reuse": [
+    "experiments/2026-07-22_h2-matched-dx/outputs/calib/benign_*_dx.yaml (calibrated benign params)",
+    "experiments/2026-07-22_h2-matched-dx/outputs/calib/dx_calibration.json (‖Δx‖ target)",
+    "experiments/2026-07-22_h2-matched-dx/decomp_driver.py (frozen driver, by path)"
+  ],
+  "convention": "experiments-inside-source-repo (2026-05-28); multi-seed = D3.b/gap-robustness (sed seed into base.yaml per worktree; fresh attacks + fresh clean-only SAE per seed)",
+  "pre_registered_expectation": "REPLICA: mean(gap_z)+2std<0.05 AND mean(gap_x)+2std<0.05 at mlp_10 AND mlp_11; REVERTE: mean(gap_z)-2std>0.05 at either; else AMBIGUO. Written in README before any run.",
+  "citable_artifacts": [
+    "outputs/runs/seed<s>/metrics.json (per-seed gaps, AUCs, realized dx, sanity)",
+    "outputs/runs/seed<s>/decomp/decomposition_metrics.csv",
+    "outputs/runs/seed<s>/asr_fgsm.json",
+    "outputs/runs/seed<s>/alignment.json",
+    "outputs/multiseed_summary.csv",
+    "outputs/multiseed_verdict.json"
+  ],
+  "frozen_gate_untouched": "no frozen gate re-evaluated; exploratory/additive replication",
+  "submitted_jobs": [],
+  "notes": [
+    "Smoke first: sbatch --array=0 --export=ALL,MAX_BATCHES=3 sbatch/array.sh, then full array 0-4.",
+    "Gate layers mlp_10/mlp_11 run FIRST in the decomposition; driver flushes per task (walltime-cut safe).",
+    "train_sae does not consume the config seed (process randomness) — same as prior multiseed runs; 'seed' labels the attack draws."
+  ]
+}

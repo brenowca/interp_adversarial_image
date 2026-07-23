@@ -1,0 +1,57 @@
+# Multi-seed replication of E1 (2026-07-22_h2-matched-dx): H2 @ FGSM ε=0.004 with
+# MATCHED-‖Δx‖ benigns, 6 layers, seeds 42–46. [EXPLORATORY / additive]
+# Frozen gates untouched (CLAUDE.md guardrail 3). Pre-registered expectation in README.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  kind: exploratory
+  output_dir: outputs
+  plan_ref: replication of EXPERIMENT_PLAN_ATTACKS.md §E1 (paper hinge result, was single-seed)
+  closes: statistical asymmetry E1 (1 seed) vs matched-L2 gap (5 seeds, gap-robustness)
+
+slurm:
+  partition: tupi,poti,cidia
+  gpus: 1
+  cpus_per_task: 8
+  mem: 32G
+  time: "01:00:00"          # per array task (one seed per job; ≤1h rule)
+  array: 0-4                # seed = 42 + task_id
+
+model:
+  config: config/model/vit_b16_6layer.yaml     # committed at source SHA (6 hooks, one forward)
+  head_ckpt: outputs/checkpoints/vit_b16_cifar10.pt   # May head, val_acc 0.952
+  seeds: [42, 43, 44, 45, 46]
+
+layers: [mlp_10, mlp_11, mlp_0, mlp_3, mlp_6, mlp_9]   # gate layers FIRST (walltime-cut safety)
+
+calibration:
+  reused_from: experiments/2026-07-22_h2-matched-dx/outputs/calib   # benign_*_dx.yaml + dx_calibration.json
+  recalibrated_per_seed: false
+  target: fgsm_target_dx from dx_calibration.json (‖Δx‖ @ mlp_10, ≈1.9941)
+  per_seed_check: realized mean ‖Δx‖ @ mlp_10 per family within ±20% of target → within_tol / matched_dx_ok
+  tol: 0.20
+  fallback: family out of tol in a seed → record + recalibrate ONLY that family in that seed (document in README)
+
+reuse:
+  calib_configs: experiments/2026-07-22_h2-matched-dx/outputs/calib/benign_*_dx.yaml
+  calib_target: experiments/2026-07-22_h2-matched-dx/outputs/calib/dx_calibration.json
+  decomp_driver: experiments/2026-07-22_h2-matched-dx/decomp_driver.py   # frozen, by path
+  regenerated_fresh_per_seed: [clean, fgsm, benigns, activations, SAEs]
+
+analysis:
+  detector: {protocol: grouped_cv, n_splits: 5, standardize: true, estimator: logistic}
+  representations: [x, z]
+  h2_gap: AUC(fgsm) − max_family AUC(benign)   # per layer, per rep, per seed
+  sae_health_gate: {fve_min: 0.9, dead_max: 0.30}   # reported, not relaxed; z cell invalid if FVE<0.9
+  aggregation:
+    std: population (ddof=0), same as 2026-07-02_gap-robustness
+    outputs: [outputs/multiseed_summary.csv, outputs/multiseed_verdict.json]
+  expectation:   # pre-registered, evaluated at mlp_10 AND mlp_11 — see README
+    replica: "mean(gap_z)+2std < 0.05 AND mean(gap_x)+2std < 0.05 in BOTH gate layers"
+    reverte: "mean(gap_z)−2std > 0.05 in EITHER gate layer"
+    otherwise: ambiguo (report, do not interpret)
+
+sanity_per_seed: [matched_dx_ok, clean_alignment_ok, labels_align_ok, fve_per_layer, asr_fgsm]
+
+run:
+  max_batches: 50        # 1600 imgs/family (safe floor); smoke = 3
