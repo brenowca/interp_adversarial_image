@@ -398,3 +398,8 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - Job **806936** submitted: SMOKE array=0 (seed 42, MAX_BATCHES=3) — valida reuse dos
   _dx.yaml + alignment check + metrics.json + chain de 8 stages.
 - [ ] git: commit ed60af3 (scaffold) pendente de push (Breno pushuga, guardrail 1).
+- SMOKE 806936_0 COMPLETED (3:40, tupi3, exit 0): chain 8 stages OK; matched_dx_ok,
+  clean_alignment_ok, labels_align_ok todos True; aggregate.py trata FVE-inválido e
+  n<2 corretamente. Artefatos de smoke removidos antes do full.
+- Job **806937** submitted: FULL array 0-4 (seeds 42-46, MAX_BATCHES=50, 1 job/seed,
+  ≤1h cada, ~3.9 GPU-h total estimado).
