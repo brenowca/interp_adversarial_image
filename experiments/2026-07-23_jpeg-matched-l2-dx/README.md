@@ -74,24 +74,33 @@ sbatch experiments/2026-07-23_jpeg-matched-l2-dx/sbatch/job.sh
 
 ## Status
 
-- [ ] Scaffold committed (SHA-pinned job)
-- [ ] Job submitted (job ____, 2026-07-23)
-- [ ] Job COMPLETED
-- [ ] Sanity checks pass (l2_match_ok, clean_alignment_ok, labels_align_ok)
-- [ ] Results table filled from `outputs/`
-- [ ] CLUSTER_NOTES.md + RESEARCH_LOG.md updated
+- [x] Scaffold committed (SHA-pinned job @ dbd9072, commit 47223f0)
+- [x] Job submitted (job 806927, 2026-07-23)
+- [x] Job COMPLETED (2:01 wall, cidia, exit 0:0)
+- [x] Sanity checks pass (l2_match_ok, clean_alignment_ok, labels_align_ok — all true)
+- [x] Results table filled from `outputs/`
+- [x] CLUSTER_NOTES.md + RESEARCH_LOG.md updated
 
 ## Results
 
-_To be filled from `outputs/displacement_summary.json` after the job completes.
-Every number below must have its source file on disk._
+Source: `outputs/displacement_summary.json` (per-image CSVs alongside, n=1600 each).
+Input-L2 recomputed from frozen attack images reproduces the
+`2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json` `l2_report` exactly
+(rel_err 0.0 for jpeg, stego, fgsm).
 
 | family | layer | ‖Δx‖ mean ± std | min / max | x_clean_norm mean | input L2 (measured / ref) |
 |---|---|---|---|---|---|
-| benign_jpeg_compression | mlp_10 | — | — | — | — / 6.9072 (ratio 1.008 FGSM) |
-| stego | mlp_10 | — | — | — | — / 2.2392 (NOT matched) |
-| benign_jpeg_compression | mlp_11 | — | — | — | — |
-| stego | mlp_11 | — | — | — | — |
+| benign_jpeg_compression | mlp_10 | 0.2836 ± 0.1649 | 0.0603 / 1.9210 | 10.0005 | 6.9072 / 6.9072 (ratio 1.008 FGSM) |
+| stego | mlp_10 | 0.0897 ± 0.0920 | 0.0029 / 1.2627 | 10.0005 | 2.2392 / 2.2392 (NOT matched) |
+| benign_jpeg_compression | mlp_11 | 0.1964 ± 0.1257 | 0.0325 / 1.2269 | 8.4004 | (same images as mlp_10) |
+| stego | mlp_11 | 0.0664 ± 0.0683 | 0.0014 / 0.6656 | 8.4004 | (same images as mlp_10) |
 
-Smoke reference @ mlp_10 (same clean base): noise 0.190 · dropout 0.215 · blur 0.586 ·
-fgsm 2.001 — jpeg lands: _pending_.
+Smoke reference @ mlp_10 (same clean base): noise 0.190 · dropout 0.215 · **jpeg 0.284**
+· blur 0.586 · fgsm 2.001.
+
+**Reading (factual)**: jpeg lands inside the pre-declared benign band (~0.2–0.6), between
+dropout and blur — ~7× below FGSM at matched input-L2 (ratio 1.008). Expectation met; the
+fig_amplification caveat can be removed (paper-repo edit pending, not done here). Stego
+(0.090 @ mlp_10) sits below all benigns, consistent with its ~3×-smaller input budget;
+it remains a perturbation control, not an attack. Note the jpeg per-image tail reaches
+1.92 (≈ FGSM mean) — visible in the CSV, mean/std unaffected.

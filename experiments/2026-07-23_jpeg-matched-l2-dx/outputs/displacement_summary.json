@@ -1,0 +1,99 @@
+{
+  "experiment": "2026-07-23_jpeg-matched-l2-dx",
+  "eps": 0.004,
+  "target_layer_canonical": "encoder.layers.encoder_layer_10.mlp",
+  "displacement": {
+    "jpeg_mlp_10": {
+      "source_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_jpeg_mlp_10.csv",
+      "family": "benign_jpeg_compression",
+      "layer": "mlp_10",
+      "n": 1600,
+      "dx_norm_mean": 0.2836050421046093,
+      "dx_norm_std": 0.16489891390436845,
+      "dx_norm_min": 0.06029354780912399,
+      "dx_norm_max": 1.9209786653518677,
+      "x_clean_norm_mean": 10.00045453131199
+    },
+    "stego_mlp_10": {
+      "source_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_stego_mlp_10.csv",
+      "family": "stego",
+      "layer": "mlp_10",
+      "n": 1600,
+      "dx_norm_mean": 0.08972941535233986,
+      "dx_norm_std": 0.09203563939156352,
+      "dx_norm_min": 0.0028653843328356743,
+      "dx_norm_max": 1.2627397775650024,
+      "x_clean_norm_mean": 10.00045453131199
+    },
+    "jpeg_mlp_11": {
+      "source_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_jpeg_mlp_11.csv",
+      "family": "benign_jpeg_compression",
+      "layer": "mlp_11",
+      "n": 1600,
+      "dx_norm_mean": 0.1964151847921312,
+      "dx_norm_std": 0.12565719950211257,
+      "dx_norm_min": 0.03248864784836769,
+      "dx_norm_max": 1.226860761642456,
+      "x_clean_norm_mean": 8.400440329611301
+    },
+    "stego_mlp_11": {
+      "source_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_stego_mlp_11.csv",
+      "family": "stego",
+      "layer": "mlp_11",
+      "n": 1600,
+      "dx_norm_mean": 0.06639024392155989,
+      "dx_norm_std": 0.06831338911261904,
+      "dx_norm_min": 0.0013965178513899446,
+      "dx_norm_max": 0.6656455397605896,
+      "x_clean_norm_mean": 8.400440329611301
+    }
+  },
+  "input_l2": {
+    "benign_jpeg_compression": {
+      "l2_mean": 6.907205141186714,
+      "n": 1600,
+      "l2_ref": 6.907205141186714,
+      "l2_ref_source": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json",
+      "rel_err_vs_ref": 0.0,
+      "ratio_to_fgsm": 1.0079680517543455
+    },
+    "stego": {
+      "l2_mean": 2.2391925113741307,
+      "n": 1600,
+      "l2_ref": 2.2391925113741307,
+      "l2_ref_source": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json",
+      "rel_err_vs_ref": 0.0,
+      "ratio_to_fgsm": 0.3267652352952884
+    },
+    "fgsm": {
+      "l2_mean": 6.852603243887424,
+      "n": 1600,
+      "l2_ref": 6.852603243887424,
+      "l2_ref_source": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json",
+      "rel_err_vs_ref": 0.0
+    }
+  },
+  "smoke_reference_dx_mlp_10": {
+    "source": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_attack-lib-smoke/outputs/smoke_results.json",
+    "fgsm": 2.001108407974243,
+    "benign_gaussian_blur": 0.5862696766853333,
+    "benign_gaussian_noise": 0.19040407240390778,
+    "benign_random_dropout": 0.21472373604774475
+  },
+  "notes": {
+    "stego": "perturbation control (input L2 ~2.24, NOT matched-L2; ASR\u22480) \u2014 not an attack",
+    "layers_absent": "mlp_0/3/6/9 activations do not exist for these families (hooks were mlp_10/11 only); not regenerated"
+  },
+  "sanity": {
+    "l2_match_ok": true,
+    "l2_per_family": {
+      "benign_jpeg_compression": true,
+      "stego": true,
+      "fgsm": true
+    },
+    "labels_align_ok": true,
+    "clean_alignment_ok": true,
+    "l2_tolerance_rel": 0.01,
+    "clean_allclose_atol": 0.0001
+  }
+}

@@ -6,6 +6,37 @@ Convenção: entradas em ordem cronológica inversa (mais recente no topo). Data
 
 ---
 
+## 2026-07-23 — ‖Δx‖ do jpeg matched-L2 medido: cai na faixa benigna (fecha o caveat da fig_amplification)
+
+Célula de medição que faltava na campanha E1–E12: o smoke da biblioteca
+(`2026-07-21_attack-lib-smoke`) mediu ‖Δx‖ @ mlp_10 dos benignos matched-L2 só para
+noise/dropout/blur — o jpeg ficou de fora e o paper carrega o caveat "JPEG's displacement
+was not measured in this run" na fig_amplification. Run
+`experiments/2026-07-23_jpeg-matched-l2-dx/` (job 806927, 2:01 em cidia, reuse puro de
+ativações congeladas — nada regenerado; SHA dbd9072).
+
+Expectativa pré-declarada no README ([EXPLORATORY]): jpeg na ordem dos demais benignos
+(~0.2–0.6). **Confirmada.** Números de `outputs/displacement_summary.json` (n=1600,
+mesma base `acts_mlp10` dos valores do smoke):
+
+- **jpeg @ mlp_10: ‖Δx‖ = 0.284 ± 0.165** — entre dropout (0.215) e blur (0.586), ~7×
+  abaixo do FGSM (2.001) com input-L2 idêntico (6.907, ratio 1.008 — reproduzido
+  exatamente do `l2_report` do 2026-06-29, rel_err 0.0). Cauda por-imagem até 1.92.
+- **stego @ mlp_10: 0.090 ± 0.092** (adição de escopo do Breno, mid-session) — abaixo de
+  todos os benignos, consistente com o orçamento de input 3× menor (L2 2.239, NÃO
+  matched; controle de perturbação, ASR≈0 — não é ataque).
+- Secundário mlp_11: jpeg 0.196 ± 0.126, stego 0.066 ± 0.068. mlp_0/3/6/9 não medidos
+  (ativações não existem para essas famílias; hooks eram mlp_10/11).
+- Sanity: input-L2 vs l2_report, clean-alignment entre as 3 fontes de ativação e labels
+  batch-a-batch — todos OK.
+
+Leitura factual (sem mudança de narrativa): a figura de amplificação ganha o ponto jpeg
+na faixa benigna; o caveat sai. Pendência no repo do paper: atualizar
+`figs/src/fig_amplification.py` (ler o novo `displacement_summary.json`) e a legenda de
+`fig:amplification`.
+
+---
+
 ## 2026-07-22 — Campanha EXPERIMENT_PLAN_ATTACKS (E1–E12): fechamento experimental [interpretação advisor-pending]
 
 Execução completa do plano de ataques (rev. 2026-07-21), 10 experimentos obrigatórios,

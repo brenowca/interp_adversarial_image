@@ -365,3 +365,25 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
       not "adversarial vs benign". Whether this reopens H2 / changes the title-figure
       claim is Breno's call. (Only mlp_10 tested; E5 could be swept over the 6 layers.)
 - [ ] draft RESEARCH_LOG entry for E5 added (interpretation marked advisor-pending).
+
+## 2026-07-23
+- Job **806927** submitted (`experiments/2026-07-23_jpeg-matched-l2-dx/`, partitions
+  tupi,poti,cidia, CPU-only, ≤40min): ‖Δx‖ of benign_jpeg_compression (matched-L2,
+  ε=0.004) @ mlp_10 (canonical, same acts_mlp10 base as the 2026-07-21 smoke) + mlp_11,
+  plus stego (perturbation control, NOT matched) at both layers — closes the paper's
+  fig_amplification "JPEG not measured" caveat. Pure reuse of frozen activations
+  (2026-06-30_decomp-eps0004 / 2026-06-29_h2-v2 / 2026-06-23_corrected-rerun); nothing
+  regenerated. mlp_0/3/6/9 activations don't exist for these families → not measured.
+- [ ] git: commit 47223f0 (scaffold) pending push (Breno pushes, guardrail 1).
+- Job **806927** COMPLETED (2:01, cidia, exit 0:0). jpeg matched-L2 ‖Δx‖ @ mlp_10 =
+  0.284±0.165 (n=1600) — dentro da faixa benigna pré-declarada (dropout 0.215 < jpeg <
+  blur 0.586; FGSM 2.001). stego 0.090±0.092. Sanity: l2_match (rel_err 0.0),
+  clean_alignment, labels — todos OK. Fonte:
+  experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json.
+  README Results + RESEARCH_LOG entry preenchidos (factual, sem advisor-pending).
+- [ ] **PAPER REPO** (`interp_adversarial_image_paper`, não tocado nesta sessão):
+      atualizar `figs/src/fig_amplification.py` para adicionar o ponto jpeg lendo
+      `experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json`, e
+      remover da legenda de `fig:amplification` a frase "JPEG's displacement was not
+      measured in this run".
+- [ ] git: commits do dia (scaffold 47223f0 + resultados/log) pendentes de push (Breno).

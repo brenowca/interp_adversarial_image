@@ -1,0 +1,80 @@
+===[17:14:25] node=cidia job=806927
+               total        used        free      shared  buff/cache   available
+Mem:           313Gi       8.0Gi       205Gi       2.2Mi       102Gi       305Gi
+===[17:14:25] git worktree add /scratch/bwsrdcarvalho//worktree-806927 @ dbd9072d1a55112bb9fbca3bc21235935c719c9f
+HEAD is now at dbd9072 add a summary
+===[17:14:37] activate venv
+===[17:14:37] pre-flight: frozen reuse artifacts
+  all reuse artifacts present
+===[17:14:37] 1/5 dx: benign_jpeg_compression @ mlp_10 (canonical — same base as smoke refs)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_jpeg_mlp_10.csv (1600 rows, family=benign_jpeg_compression layer=mlp_10)
+===[17:15:01] 2/5 dx: stego @ mlp_10 (perturbation control, NOT matched-L2)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_stego_mlp_10.csv (1600 rows, family=stego layer=mlp_10)
+===[17:15:06] 3/5 dx: benign_jpeg_compression @ mlp_11 (secondary; 06-29 run, co-located clean)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_jpeg_mlp_11.csv (1600 rows, family=benign_jpeg_compression layer=mlp_11)
+===[17:15:28] 4/5 dx: stego @ mlp_11 (secondary; 06-23 run, co-located clean)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_stego_mlp_11.csv (1600 rows, family=stego layer=mlp_11)
+===[17:15:32] 5/5 sanity checks (input-L2 vs l2_report, clean alignment, labels) + summary
+l2_match_ok=True  {"benign_jpeg_compression": true, "stego": true, "fgsm": true}
+aligned vs jpeg29_clean: labels=True acts=True
+aligned vs base23_clean: labels=True acts=True
+{
+  "jpeg_mlp_10": {
+    "source_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_jpeg_mlp_10.csv",
+    "family": "benign_jpeg_compression",
+    "layer": "mlp_10",
+    "n": 1600,
+    "dx_norm_mean": 0.2836050421046093,
+    "dx_norm_std": 0.16489891390436845,
+    "dx_norm_min": 0.06029354780912399,
+    "dx_norm_max": 1.9209786653518677,
+    "x_clean_norm_mean": 10.00045453131199
+  },
+  "stego_mlp_10": {
+    "source_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_stego_mlp_10.csv",
+    "family": "stego",
+    "layer": "mlp_10",
+    "n": 1600,
+    "dx_norm_mean": 0.08972941535233986,
+    "dx_norm_std": 0.09203563939156352,
+    "dx_norm_min": 0.0028653843328356743,
+    "dx_norm_max": 1.2627397775650024,
+    "x_clean_norm_mean": 10.00045453131199
+  },
+  "jpeg_mlp_11": {
+    "source_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_jpeg_mlp_11.csv",
+    "family": "benign_jpeg_compression",
+    "layer": "mlp_11",
+    "n": 1600,
+    "dx_norm_mean": 0.1964151847921312,
+    "dx_norm_std": 0.12565719950211257,
+    "dx_norm_min": 0.03248864784836769,
+    "dx_norm_max": 1.226860761642456,
+    "x_clean_norm_mean": 8.400440329611301
+  },
+  "stego_mlp_11": {
+    "source_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_stego_mlp_11.csv",
+    "family": "stego",
+    "layer": "mlp_11",
+    "n": 1600,
+    "dx_norm_mean": 0.06639024392155989,
+    "dx_norm_std": 0.06831338911261904,
+    "dx_norm_min": 0.0013965178513899446,
+    "dx_norm_max": 0.6656455397605896,
+    "x_clean_norm_mean": 8.400440329611301
+  }
+}
+{
+  "l2_match_ok": true,
+  "l2_per_family": {
+    "benign_jpeg_compression": true,
+    "stego": true,
+    "fgsm": true
+  },
+  "labels_align_ok": true,
+  "clean_alignment_ok": true,
+  "l2_tolerance_rel": 0.01,
+  "clean_allclose_atol": 0.0001
+}
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json
+===[17:16:25] DONE — outputs: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json
