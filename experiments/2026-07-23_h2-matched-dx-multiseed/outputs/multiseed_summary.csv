@@ -1,0 +1,13 @@
+layer,rep,n_seeds,gap_mean,gap_std,gap_mean_plus_2std,gap_mean_minus_2std,z_invalid_seeds,verdict
+mlp_10,x,5,-0.0128,0.0021,-0.0086,-0.0169,,replica-part
+mlp_10,z,5,-0.0627,0.0028,-0.057,-0.0683,,replica-part
+mlp_11,x,5,-0.0118,0.001,-0.0098,-0.0138,,replica-part
+mlp_11,z,5,-0.076,0.0049,-0.0662,-0.0858,,replica-part
+mlp_0,x,5,-0.0011,0.0008,0.0005,-0.0027,,n/a (non-gate layer)
+mlp_0,z,0,,,,,42;43;44;45;46,no-valid-cells
+mlp_3,x,5,0.0,0.0,0.0,0.0,,n/a (non-gate layer)
+mlp_3,z,0,,,,,42;43;44;45;46,no-valid-cells
+mlp_6,x,5,-0.0066,0.0007,-0.0053,-0.0079,,n/a (non-gate layer)
+mlp_6,z,0,,,,,42;43;44;45;46,no-valid-cells
+mlp_9,x,5,-0.0317,0.001,-0.0298,-0.0336,,n/a (non-gate layer)
+mlp_9,z,0,,,,,42;43;44;45;46,no-valid-cells

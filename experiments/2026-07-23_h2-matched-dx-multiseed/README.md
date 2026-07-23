@@ -45,12 +45,17 @@ gate layer, the z part of the expectation is not evaluable → AMBÍGUO.
 
 ## Sources of cross-seed variance (honesty notes)
 
-- `generate_attacks` seeds from `config/base.yaml` (sed'd per seed) → **gaussian_noise
-  and random_dropout draws differ per seed**. Blur and JPEG are deterministic given
-  the image, and the CIFAR-10 test loader is unshuffled → their perturbed images are
-  identical across seeds; their cross-seed variance comes only from the retrained SAE
-  and the detector, not from the perturbations.
-- FGSM is deterministic given model + image → same property as blur/JPEG.
+- **[CORRECTED 2026-07-23 post-run]** `generate_attacks` iterates the **train loader
+  with `shuffle=True`**, seeded by `set_seed(cfg.seed)` (verified in
+  `cli/generate_attacks.py:147,155` + `data/datamodules.py:63`) → **each seed samples
+  a different 1600-image CIFAR-10 subset**, for every family. The scaffold-time note
+  here claimed blur/JPEG images were identical across seeds (assuming the unshuffled
+  test loader); that was wrong — evidence: realized blur ‖Δx‖ varies across seeds
+  (1.7597–1.8201) while seed 42 reproduces E1 exactly (1.7808). Blur/JPEG remain
+  deterministic *given the image* (no added perturbation randomness); gaussian_noise
+  and random_dropout additionally redraw their perturbations. Net effect: cross-seed
+  variance includes image-sampling + (where applicable) perturbation draws + SAE
+  retraining — a stronger replication than the scaffold note assumed.
 - `train_sae` does not consume the config seed (verified: no `set_seed` in
   `cli/train_sae.py`) → SAE init/shuffle is fresh process randomness each run. This
   is the same convention as `2026-05-28_fgsm-multiseed-mlp11` and
@@ -97,19 +102,44 @@ Outputs: `outputs/runs/seed<s>/metrics.json` (per-seed, E1 summary format + sani
 
 ## Status
 
-- [ ] smoke (array=0, MAX_BATCHES=3) → chain OK end-to-end, metrics.json + aggregate run
-- [ ] full array 0–4 (MAX_BATCHES=50) → 5 × metrics.json
-- [ ] aggregate → multiseed_summary.csv + verdict vs pre-registered expectation
+- [x] smoke (array=0, MAX_BATCHES=3) → job 806936_0 COMPLETED 3:40, chain OK, smoke
+      artifacts wiped before the full run
+- [x] full array 0–4 (MAX_BATCHES=50) → job 806937_[0-4], 5/5 COMPLETED (24–42 min
+      each, exit 0:0, tupi3/cidia), 5 × `outputs/runs/seed<s>/metrics.json`
+- [x] aggregate → `outputs/multiseed_summary.csv` + `outputs/multiseed_verdict.json`
 
 ## Results
 
+Source: `outputs/multiseed_summary.csv` (gate layers; std = population, n=5):
+
 | layer | rep | n_seeds | gap_mean | gap_std | mean+2std | mean−2std | verdict input |
 |---|---|---|---|---|---|---|---|
-| _(filled from `outputs/multiseed_summary.csv` after the run)_ | | | | | | | |
+| mlp_10 | x | 5 | −0.0128 | 0.0021 | −0.0086 | −0.0169 | replica-part |
+| mlp_10 | z | 5 | −0.0627 | 0.0028 | −0.0570 | −0.0683 | replica-part |
+| mlp_11 | x | 5 | −0.0118 | 0.0010 | −0.0098 | −0.0138 | replica-part |
+| mlp_11 | z | 5 | −0.0760 | 0.0049 | −0.0662 | −0.0858 | replica-part |
 
-Realized ‖Δx‖ @ mlp_10 per family per seed (`within_tol` min/max): filled from
-per-seed `metrics.json` after the run.
+Non-gate layers: gap_x ∈ [−0.0317 (mlp_9), 0.0 (mlp_3)]; all z cells at
+mlp_0/3/6/9 invalid in all 5 seeds (FVE < 0.9, same pattern as E1/E2).
 
-**Verdict vs pre-registered expectation:** _(from `outputs/multiseed_verdict.json`)_
+**Verdict vs pre-registered expectation: REPLICA** (`outputs/multiseed_verdict.json`).
+Both gate layers, both representations: mean+2std < 0.05; the E1 gap ≤ 0 result is
+stable across 5 seeds.
+
+Realized mean ‖Δx‖ @ mlp_10 per family (min–max over seeds; target 1.9941, ±20%;
+**within_tol 25/25 cells, `matched_dx_ok` = True in all seeds** — no per-seed
+recalibration was needed): fgsm 1.9626–2.0076; gaussian_noise 2.0058–2.0715;
+gaussian_blur 1.7597–1.8201; jpeg_compression 2.0180–2.0780; random_dropout
+2.0545–2.1091. Per-seed values in `outputs/runs/seed<s>/metrics.json`.
+
+Sanity, all 5 seeds: `clean_alignment_ok` = `labels_align_ok` = True; FGSM ASR
+0.762–0.785; FVE @ mlp_10 0.9368–0.9388, @ mlp_11 0.9475–0.9487 (all ≥ 0.9).
+
+**Caveat (reported, not relaxed):** SAE `dead_feature_fraction` @ mlp_11 exceeds the
+0.30 health bound in seed 44 (0.349) and seed 45 (0.311); FVE passes in both. The
+pre-registered z-validity rule for this run was FVE ≥ 0.9 (per the commissioning
+spec), so these cells count as valid above. Robustness: excluding both seeds' z cells
+at mlp_11 leaves n=3, gap_z mean −0.0791 — verdict unchanged. Flagged for
+Breno/advisor; whether the dead-fraction bound should also gate z here is their call.
 
 Narrative/interpretation = advisor call (report + archive; do not interpret).

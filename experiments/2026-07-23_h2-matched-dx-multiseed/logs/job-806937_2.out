@@ -1,0 +1,385 @@
+===[18:50:01] node=tupi3 job=806940 array_task=2 SEED=44 MAX_BATCHES=50
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4090, 24564 MiB
+===[18:50:01] git worktree add /scratch/bwsrdcarvalho//worktree-806940 @ affb8183f2cc6d15d7dcaf5cc743df43bbd9c9fd
+HEAD is now at affb818 exp(2026-07-23_jpeg-matched-l2-dx): job 806927 done — jpeg matched-L2 dx=0.284±0.165 @ mlp_10 (benign band); stego 0.090; sanity all-OK
+seed: 44
+===[18:50:03] seed=44: STAGE 1: generate fgsm@0004 + benigns (max_batches=50)
+Files already downloaded and verified
+Files already downloaded and verified
+===[18:51:00] seed=44: generate benign_gaussian_noise (dx-matched, reused E1 calibration)
+Files already downloaded and verified
+Files already downloaded and verified
+===[18:51:51] seed=44: generate benign_gaussian_blur (dx-matched, reused E1 calibration)
+Files already downloaded and verified
+Files already downloaded and verified
+===[18:52:42] seed=44: generate benign_jpeg_compression (dx-matched, reused E1 calibration)
+Files already downloaded and verified
+Files already downloaded and verified
+===[18:53:34] seed=44: generate benign_random_dropout (dx-matched, reused E1 calibration)
+Files already downloaded and verified
+Files already downloaded and verified
+===[18:54:23] seed=44: STAGE 2: compute_asr (fgsm)
+{
+  "attacks_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/atk_fgsm/attacks",
+  "clean_name": "clean",
+  "attack_name": "fgsm",
+  "clean_accuracy": 0.966875,
+  "attack_accuracy": 0.214375,
+  "attack_success_rate": 0.7782805429864253,
+  "n_clean": 1600,
+  "n_attack": 1600
+}
+===[18:54:46] seed=44: STAGE 3: collect_activations (6 layers)
+===[19:02:16] seed=44: STAGE 4: check_alignment (labels + clean images across family runs)
+  fgsm                         labels=True clean_imgs=True pert_pairing=True
+  benign_gaussian_noise        labels=True clean_imgs=True pert_pairing=True
+  benign_gaussian_blur         labels=True clean_imgs=True pert_pairing=True
+  benign_jpeg_compression      labels=True clean_imgs=True pert_pairing=True
+  benign_random_dropout        labels=True clean_imgs=True pert_pairing=True
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/alignment.json: labels_align_ok=True clean_alignment_ok=True
+===[19:03:24] seed=44: STAGE 5: compute_displacement @ mlp_10 (5 families)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/disp/dx_fgsm_mlp_10.csv (1600 rows, family=fgsm layer=mlp_10)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/disp/dx_benign_gaussian_noise_mlp_10.csv (1600 rows, family=benign_gaussian_noise layer=mlp_10)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/disp/dx_benign_gaussian_blur_mlp_10.csv (1600 rows, family=benign_gaussian_blur layer=mlp_10)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/disp/dx_benign_jpeg_compression_mlp_10.csv (1600 rows, family=benign_jpeg_compression layer=mlp_10)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/disp/dx_benign_random_dropout_mlp_10.csv (1600 rows, family=benign_random_dropout layer=mlp_10)
+===[19:05:04] seed=44: STAGE 6: train_sae mlp_10 (clean-only, encoder_layer_10)
+===[19:05:32] seed=44: STAGE 6: train_sae mlp_11 (clean-only, encoder_layer_11)
+===[19:05:50] seed=44: STAGE 6: train_sae mlp_0 (clean-only, encoder_layer_0)
+===[19:06:07] seed=44: STAGE 6: train_sae mlp_3 (clean-only, encoder_layer_3)
+===[19:06:25] seed=44: STAGE 6: train_sae mlp_6 (clean-only, encoder_layer_6)
+===[19:06:42] seed=44: STAGE 6: train_sae mlp_9 (clean-only, encoder_layer_9)
+===[19:07:00] seed=44: SAE health per layer (FVE flagged if < 0.9):
+  mlp_10: FVE=0.9388 L0=134.5 dead=0.046  OK
+  mlp_11: FVE=0.9480 L0=121.2 dead=0.349  OK
+  mlp_0: FVE=0.7637 L0=98.1 dead=0.377  UNTRUSTWORTHY(z)
+  mlp_3: FVE=0.7871 L0=201.9 dead=0.015  UNTRUSTWORTHY(z)
+  mlp_6: FVE=0.7228 L0=263.3 dead=0.001  UNTRUSTWORTHY(z)
+  mlp_9: FVE=0.7017 L0=160.3 dead=0.021  UNTRUSTWORTHY(z)
+===[19:07:01] seed=44: STAGE 7: decomp driver (per-family AUC x & z) → /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/decomp
+2026-07-23 19:07:05,814 | INFO | === layer mlp_10 | fve=0.9388 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/acts/activations
+2026-07-23 19:07:05,815 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-23 19:07:08,522 | INFO |   built reps for benign_gaussian_blur   n=1600 (3s)
+2026-07-23 19:07:11,264 | INFO |   built reps for benign_gaussian_noise  n=1600 (5s)
+2026-07-23 19:07:13,836 | INFO |   built reps for benign_jpeg_compression n=1600 (8s)
+2026-07-23 19:07:16,338 | INFO |   built reps for benign_random_dropout  n=1600 (11s)
+2026-07-23 19:07:18,869 | INFO |   built reps for clean                  n=1600 (13s)
+2026-07-23 19:07:21,362 | INFO |   built reps for fgsm                   n=1600 (16s)
+2026-07-23 19:07:45,594 | INFO |   clean_vs_fgsm done (40s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:08:07,502 | INFO |   clean_vs_benign_gaussian_blur done (62s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:08:16,936 | INFO |   clean_vs_benign_gaussian_noise done (71s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:08:25,237 | INFO |   clean_vs_benign_jpeg_compression done (79s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:08:35,311 | INFO |   clean_vs_benign_random_dropout done (89s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:08:35,312 | INFO | === layer mlp_11 | fve=0.948 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/acts/activations
+2026-07-23 19:08:35,314 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-23 19:08:37,881 | INFO |   built reps for benign_gaussian_blur   n=1600 (92s)
+2026-07-23 19:08:40,405 | INFO |   built reps for benign_gaussian_noise  n=1600 (95s)
+2026-07-23 19:08:42,937 | INFO |   built reps for benign_jpeg_compression n=1600 (97s)
+2026-07-23 19:08:45,479 | INFO |   built reps for benign_random_dropout  n=1600 (100s)
+2026-07-23 19:08:47,990 | INFO |   built reps for clean                  n=1600 (102s)
+2026-07-23 19:08:50,444 | INFO |   built reps for fgsm                   n=1600 (105s)
+2026-07-23 19:09:19,909 | INFO |   clean_vs_fgsm done (134s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:09:41,831 | INFO |   clean_vs_benign_gaussian_blur done (156s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:09:53,176 | INFO |   clean_vs_benign_gaussian_noise done (167s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:10:07,303 | INFO |   clean_vs_benign_jpeg_compression done (181s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:10:19,451 | INFO |   clean_vs_benign_random_dropout done (194s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:10:19,451 | INFO | === layer mlp_0 | fve=0.7637 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/acts/activations
+2026-07-23 19:10:19,454 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-23 19:10:22,003 | INFO |   built reps for benign_gaussian_blur   n=1600 (196s)
+2026-07-23 19:10:23,997 | INFO |   built reps for benign_gaussian_noise  n=1600 (198s)
+2026-07-23 19:10:26,535 | INFO |   built reps for benign_jpeg_compression n=1600 (201s)
+2026-07-23 19:10:28,937 | INFO |   built reps for benign_random_dropout  n=1600 (203s)
+2026-07-23 19:10:31,470 | INFO |   built reps for clean                  n=1600 (206s)
+2026-07-23 19:10:33,987 | INFO |   built reps for fgsm                   n=1600 (208s)
+2026-07-23 19:11:08,455 | INFO |   clean_vs_fgsm done (243s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:11:30,559 | INFO |   clean_vs_benign_gaussian_blur done (265s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:11:33,299 | INFO |   clean_vs_benign_gaussian_noise done (267s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:11:45,430 | INFO |   clean_vs_benign_jpeg_compression done (280s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:11:58,936 | INFO |   clean_vs_benign_random_dropout done (293s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:11:58,936 | INFO | === layer mlp_3 | fve=0.7871 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/acts/activations
+2026-07-23 19:11:58,937 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-23 19:12:00,729 | INFO |   built reps for benign_gaussian_blur   n=1600 (295s)
+2026-07-23 19:12:03,314 | INFO |   built reps for benign_gaussian_noise  n=1600 (297s)
+2026-07-23 19:12:05,863 | INFO |   built reps for benign_jpeg_compression n=1600 (300s)
+2026-07-23 19:12:08,547 | INFO |   built reps for benign_random_dropout  n=1600 (303s)
+2026-07-23 19:12:10,891 | INFO |   built reps for clean                  n=1600 (305s)
+2026-07-23 19:12:13,296 | INFO |   built reps for fgsm                   n=1600 (307s)
+2026-07-23 19:12:18,282 | INFO |   clean_vs_fgsm done (312s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:12:23,241 | INFO |   clean_vs_benign_gaussian_blur done (317s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:12:24,759 | INFO |   clean_vs_benign_gaussian_noise done (319s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:12:27,212 | INFO |   clean_vs_benign_jpeg_compression done (321s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:12:28,911 | INFO |   clean_vs_benign_random_dropout done (323s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:12:28,911 | INFO | === layer mlp_6 | fve=0.7228 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/acts/activations
+2026-07-23 19:12:28,911 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-23 19:12:31,340 | INFO |   built reps for benign_gaussian_blur   n=1600 (326s)
+2026-07-23 19:12:33,902 | INFO |   built reps for benign_gaussian_noise  n=1600 (328s)
+2026-07-23 19:12:36,462 | INFO |   built reps for benign_jpeg_compression n=1600 (331s)
+2026-07-23 19:12:39,020 | INFO |   built reps for benign_random_dropout  n=1600 (333s)
+2026-07-23 19:12:40,843 | INFO |   built reps for clean                  n=1600 (335s)
+2026-07-23 19:12:43,403 | INFO |   built reps for fgsm                   n=1600 (338s)
+2026-07-23 19:12:51,477 | INFO |   clean_vs_fgsm done (346s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:12:55,179 | INFO |   clean_vs_benign_gaussian_blur done (349s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:12:58,602 | INFO |   clean_vs_benign_gaussian_noise done (353s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:13:01,806 | INFO |   clean_vs_benign_jpeg_compression done (356s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:13:05,331 | INFO |   clean_vs_benign_random_dropout done (360s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:13:05,331 | INFO | === layer mlp_9 | fve=0.7017 | /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/acts/activations
+2026-07-23 19:13:05,332 | INFO |   sources: clean + ['fgsm', 'benign_gaussian_blur', 'benign_gaussian_noise', 'benign_jpeg_compression', 'benign_random_dropout']
+2026-07-23 19:13:08,104 | INFO |   built reps for benign_gaussian_blur   n=1600 (362s)
+2026-07-23 19:13:10,834 | INFO |   built reps for benign_gaussian_noise  n=1600 (365s)
+2026-07-23 19:13:13,584 | INFO |   built reps for benign_jpeg_compression n=1600 (368s)
+2026-07-23 19:13:16,151 | INFO |   built reps for benign_random_dropout  n=1600 (370s)
+2026-07-23 19:13:18,579 | INFO |   built reps for clean                  n=1600 (373s)
+2026-07-23 19:13:21,187 | INFO |   built reps for fgsm                   n=1600 (375s)
+2026-07-23 19:13:46,203 | INFO |   clean_vs_fgsm done (400s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:14:02,593 | INFO |   clean_vs_benign_gaussian_blur done (417s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:14:11,091 | INFO |   clean_vs_benign_gaussian_noise done (425s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:14:18,581 | INFO |   clean_vs_benign_jpeg_compression done (433s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:14:29,020 | INFO |   clean_vs_benign_random_dropout done (443s; fgsm x=0.9834 z=0.9309)
+2026-07-23 19:14:29,044 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/decomp/decomposition_metrics.csv (60 rows, 443s total)
+2026-07-23 19:14:29,044 | INFO | ---- H2 gap (AUC(fgsm) - max AUC(benign)) per layer/representation ----
+2026-07-23 19:14:29,044 | INFO |   mlp_0   x           gap=-0.0026 (fgsm=0.997 maxben=1.000)
+2026-07-23 19:14:29,044 | INFO |   mlp_0   z           gap=-0.0506 (fgsm=0.948 maxben=0.999)
+2026-07-23 19:14:29,044 | INFO |   mlp_10  x           gap=-0.0166 (fgsm=0.983 maxben=1.000)
+2026-07-23 19:14:29,044 | INFO |   mlp_10  z           gap=-0.0609 (fgsm=0.931 maxben=0.992)
+2026-07-23 19:14:29,044 | INFO |   mlp_11  x           gap=-0.0133 (fgsm=0.987 maxben=1.000)
+2026-07-23 19:14:29,044 | INFO |   mlp_11  z           gap=-0.0741 (fgsm=0.921 maxben=0.995)
+2026-07-23 19:14:29,044 | INFO |   mlp_3   x           gap=+0.0000 (fgsm=1.000 maxben=1.000)
+2026-07-23 19:14:29,044 | INFO |   mlp_3   z           gap=-0.0004 (fgsm=1.000 maxben=1.000)
+2026-07-23 19:14:29,044 | INFO |   mlp_6   x           gap=-0.0072 (fgsm=0.993 maxben=1.000)
+2026-07-23 19:14:29,044 | INFO |   mlp_6   z           gap=-0.0168 (fgsm=0.983 maxben=1.000)
+2026-07-23 19:14:29,045 | INFO |   mlp_9   x           gap=-0.0316 (fgsm=0.968 maxben=1.000)
+2026-07-23 19:14:29,045 | INFO |   mlp_9   z           gap=-0.1010 (fgsm=0.890 maxben=0.991)
+2026-07-23 19:14:31,144 | INFO | wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/decomp/auc_vs_fve.png
+===[19:14:31] seed=44: STAGE 8: seed_summary → /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/metrics.json
+{
+  "seed": 44,
+  "fgsm_target_dx_mlp10": 1.9941314458847046,
+  "calibration_reused_from": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/calib",
+  "realized_mean_dx_mlp10": {
+    "benign_gaussian_blur": 1.8201,
+    "benign_gaussian_noise": 2.0715,
+    "benign_jpeg_compression": 2.078,
+    "benign_random_dropout": 2.1079,
+    "fgsm": 1.9955
+  },
+  "dx_within_tol": {
+    "benign_gaussian_noise": true,
+    "benign_gaussian_blur": true,
+    "benign_jpeg_compression": true,
+    "benign_random_dropout": true,
+    "fgsm": true
+  },
+  "matched_dx_ok": true,
+  "sanity": {
+    "clean_alignment_ok": true,
+    "labels_align_ok": true,
+    "asr_fgsm": 0.7782805429864253,
+    "clean_accuracy": 0.966875,
+    "attack_accuracy": 0.214375
+  },
+  "per_layer": {
+    "mlp_10": {
+      "fve": 0.9388,
+      "fve_ok": true,
+      "sae_health": {
+        "L0_mean": 134.50999450683594,
+        "dead_feature_fraction": 0.0458984375
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 0.9834,
+        "clean_vs_benign_gaussian_blur": 0.9989,
+        "clean_vs_benign_gaussian_noise": 0.9999,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 0.9995
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.9309,
+        "clean_vs_benign_gaussian_blur": 0.94,
+        "clean_vs_benign_gaussian_noise": 0.9918,
+        "clean_vs_benign_jpeg_compression": 0.9913,
+        "clean_vs_benign_random_dropout": 0.9905
+      },
+      "gap_x": {
+        "fgsm": 0.9834,
+        "max_benign": 1.0,
+        "gap": -0.0166
+      },
+      "gap_z": {
+        "fgsm": 0.9309,
+        "max_benign": 0.9918,
+        "gap": -0.0609
+      }
+    },
+    "mlp_11": {
+      "fve": 0.948,
+      "fve_ok": true,
+      "sae_health": {
+        "L0_mean": 121.23161315917969,
+        "dead_feature_fraction": 0.3486328125
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 0.9866,
+        "clean_vs_benign_gaussian_blur": 0.9989,
+        "clean_vs_benign_gaussian_noise": 0.9997,
+        "clean_vs_benign_jpeg_compression": 0.9999,
+        "clean_vs_benign_random_dropout": 0.9997
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.9207,
+        "clean_vs_benign_gaussian_blur": 0.9706,
+        "clean_vs_benign_gaussian_noise": 0.9912,
+        "clean_vs_benign_jpeg_compression": 0.9948,
+        "clean_vs_benign_random_dropout": 0.9926
+      },
+      "gap_x": {
+        "fgsm": 0.9866,
+        "max_benign": 0.9999,
+        "gap": -0.0133
+      },
+      "gap_z": {
+        "fgsm": 0.9207,
+        "max_benign": 0.9948,
+        "gap": -0.0741
+      }
+    },
+    "mlp_0": {
+      "fve": 0.7637,
+      "fve_ok": false,
+      "sae_health": {
+        "L0_mean": 98.08163452148438,
+        "dead_feature_fraction": 0.376953125
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 0.9974,
+        "clean_vs_benign_gaussian_blur": 0.9998,
+        "clean_vs_benign_gaussian_noise": 1.0,
+        "clean_vs_benign_jpeg_compression": 0.9999,
+        "clean_vs_benign_random_dropout": 1.0
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.9483,
+        "clean_vs_benign_gaussian_blur": 0.9911,
+        "clean_vs_benign_gaussian_noise": 0.996,
+        "clean_vs_benign_jpeg_compression": 0.9946,
+        "clean_vs_benign_random_dropout": 0.9989
+      },
+      "gap_x": {
+        "fgsm": 0.9974,
+        "max_benign": 1.0,
+        "gap": -0.0026
+      },
+      "gap_z": {
+        "fgsm": 0.9483,
+        "max_benign": 0.9989,
+        "gap": -0.0506
+      }
+    },
+    "mlp_3": {
+      "fve": 0.7871,
+      "fve_ok": false,
+      "sae_health": {
+        "L0_mean": 201.88343811035156,
+        "dead_feature_fraction": 0.0146484375
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 1.0,
+        "clean_vs_benign_gaussian_blur": 0.9999,
+        "clean_vs_benign_gaussian_noise": 1.0,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 1.0
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.9996,
+        "clean_vs_benign_gaussian_blur": 0.9993,
+        "clean_vs_benign_gaussian_noise": 1.0,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 1.0
+      },
+      "gap_x": {
+        "fgsm": 1.0,
+        "max_benign": 1.0,
+        "gap": 0.0
+      },
+      "gap_z": {
+        "fgsm": 0.9996,
+        "max_benign": 1.0,
+        "gap": -0.0004
+      }
+    },
+    "mlp_6": {
+      "fve": 0.7228,
+      "fve_ok": false,
+      "sae_health": {
+        "L0_mean": 263.3453063964844,
+        "dead_feature_fraction": 0.0009765625
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 0.9928,
+        "clean_vs_benign_gaussian_blur": 0.9996,
+        "clean_vs_benign_gaussian_noise": 1.0,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 1.0
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.9832,
+        "clean_vs_benign_gaussian_blur": 0.9971,
+        "clean_vs_benign_gaussian_noise": 1.0,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 0.9991
+      },
+      "gap_x": {
+        "fgsm": 0.9928,
+        "max_benign": 1.0,
+        "gap": -0.0072
+      },
+      "gap_z": {
+        "fgsm": 0.9832,
+        "max_benign": 1.0,
+        "gap": -0.0168
+      }
+    },
+    "mlp_9": {
+      "fve": 0.7017,
+      "fve_ok": false,
+      "sae_health": {
+        "L0_mean": 160.34483337402344,
+        "dead_feature_fraction": 0.021484375
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 0.9683,
+        "clean_vs_benign_gaussian_blur": 0.995,
+        "clean_vs_benign_gaussian_noise": 0.9997,
+        "clean_vs_benign_jpeg_compression": 0.9999,
+        "clean_vs_benign_random_dropout": 0.9986
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.8899,
+        "clean_vs_benign_gaussian_blur": 0.9287,
+        "clean_vs_benign_gaussian_noise": 0.9832,
+        "clean_vs_benign_jpeg_compression": 0.9909,
+        "clean_vs_benign_random_dropout": 0.9772
+      },
+      "gap_x": {
+        "fgsm": 0.9683,
+        "max_benign": 0.9999,
+        "gap": -0.0316
+      },
+      "gap_z": {
+        "fgsm": 0.8899,
+        "max_benign": 0.9909,
+        "gap": -0.101
+      }
+    }
+  },
+  "sources": {
+    "decomposition_metrics": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/decomp/decomposition_metrics.csv",
+    "alignment": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/alignment.json",
+    "asr": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/asr_fgsm.json",
+    "displacement": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/disp"
+  }
+}
+
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/metrics.json
+===[19:14:31] seed=44: DONE seed 44
+===[19:14:31] DONE array task seed=44

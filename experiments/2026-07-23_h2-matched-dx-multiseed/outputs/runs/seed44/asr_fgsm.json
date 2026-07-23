@@ -1,0 +1,10 @@
+{
+  "attacks_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/atk_fgsm/attacks",
+  "clean_name": "clean",
+  "attack_name": "fgsm",
+  "clean_accuracy": 0.966875,
+  "attack_accuracy": 0.214375,
+  "attack_success_rate": 0.7782805429864253,
+  "n_clean": 1600,
+  "n_attack": 1600
+}

@@ -403,3 +403,18 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
   n<2 corretamente. Artefatos de smoke removidos antes do full.
 - Job **806937** submitted: FULL array 0-4 (seeds 42-46, MAX_BATCHES=50, 1 job/seed,
   ≤1h cada, ~3.9 GPU-h total estimado).
+- Job **806937_[0-4]** COMPLETED (5/5, 24-42 min/seed, tupi3/cidia, exit 0:0).
+  **VEREDITO pré-registrado: REPLICA** — mlp_10 gap_z −0.0627±0.0028, mlp_11 gap_z
+  −0.0760±0.0049 (mean+2std < 0.05 nas 4 células do gate, x e z). Sanity 5/5:
+  matched_dx_ok 25/25, alignment OK, ASR 0.762-0.785, FVE gate layers ≥ 0.937.
+  Fontes: experiments/2026-07-23_h2-matched-dx-multiseed/outputs/{multiseed_summary.csv,
+  multiseed_verdict.json,runs/seed*/metrics.json}. README + RESEARCH_LOG preenchidos.
+- [ ] **DECISÃO Breno/advisor**: dead_feature_fraction @ mlp_11 > 0.30 em seeds 44
+      (0.349) e 45 (0.311), FVE passa — a validade z deste run foi FVE-only (spec);
+      se dead-bound também invalida z, gap_z mlp_11 fica −0.0791 (n=3), veredito
+      inalterado. Registrado no README (caveat) e RESEARCH_LOG.
+- [ ] **PAPER REPO** (não tocado): Table 6 adicionar ±std; fig_gap_regimes barra
+      matched-‖Δx‖ ganha error bar; Limitations "The decisive run is single-seed"
+      reescrever/remover — consumir outputs/multiseed_summary.csv.
+- [ ] git: commits da sessão multi-seed (scaffold ed60af3 + notes + resultados)
+      pendentes de push (Breno pushuga, guardrail 1).

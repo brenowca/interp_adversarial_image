@@ -1,0 +1,227 @@
+{
+  "seed": 43,
+  "fgsm_target_dx_mlp10": 1.9941314458847046,
+  "calibration_reused_from": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/calib",
+  "realized_mean_dx_mlp10": {
+    "benign_gaussian_blur": 1.7597,
+    "benign_gaussian_noise": 2.0132,
+    "benign_jpeg_compression": 2.0264,
+    "benign_random_dropout": 2.0545,
+    "fgsm": 1.9626
+  },
+  "dx_within_tol": {
+    "benign_gaussian_noise": true,
+    "benign_gaussian_blur": true,
+    "benign_jpeg_compression": true,
+    "benign_random_dropout": true,
+    "fgsm": true
+  },
+  "matched_dx_ok": true,
+  "sanity": {
+    "clean_alignment_ok": true,
+    "labels_align_ok": true,
+    "asr_fgsm": 0.7846454131424854,
+    "clean_accuracy": 0.960625,
+    "attack_accuracy": 0.206875
+  },
+  "per_layer": {
+    "mlp_10": {
+      "fve": 0.9368,
+      "fve_ok": true,
+      "sae_health": {
+        "L0_mean": 127.15227508544922,
+        "dead_feature_fraction": 0.033203125
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 0.9874,
+        "clean_vs_benign_gaussian_blur": 0.9984,
+        "clean_vs_benign_gaussian_noise": 1.0,
+        "clean_vs_benign_jpeg_compression": 0.9999,
+        "clean_vs_benign_random_dropout": 0.9994
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.9321,
+        "clean_vs_benign_gaussian_blur": 0.938,
+        "clean_vs_benign_gaussian_noise": 0.9935,
+        "clean_vs_benign_jpeg_compression": 0.9919,
+        "clean_vs_benign_random_dropout": 0.9886
+      },
+      "gap_x": {
+        "fgsm": 0.9874,
+        "max_benign": 1.0,
+        "gap": -0.0126
+      },
+      "gap_z": {
+        "fgsm": 0.9321,
+        "max_benign": 0.9935,
+        "gap": -0.0614
+      }
+    },
+    "mlp_11": {
+      "fve": 0.9482,
+      "fve_ok": true,
+      "sae_health": {
+        "L0_mean": 116.61222076416016,
+        "dead_feature_fraction": 0.23828125
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 0.9891,
+        "clean_vs_benign_gaussian_blur": 0.9982,
+        "clean_vs_benign_gaussian_noise": 0.9999,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 0.9997
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.9187,
+        "clean_vs_benign_gaussian_blur": 0.9609,
+        "clean_vs_benign_gaussian_noise": 0.9938,
+        "clean_vs_benign_jpeg_compression": 0.9929,
+        "clean_vs_benign_random_dropout": 0.9945
+      },
+      "gap_x": {
+        "fgsm": 0.9891,
+        "max_benign": 1.0,
+        "gap": -0.0109
+      },
+      "gap_z": {
+        "fgsm": 0.9187,
+        "max_benign": 0.9945,
+        "gap": -0.0758
+      }
+    },
+    "mlp_0": {
+      "fve": 0.7488,
+      "fve_ok": false,
+      "sae_health": {
+        "L0_mean": 95.49305725097656,
+        "dead_feature_fraction": 0.4541015625
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 0.9997,
+        "clean_vs_benign_gaussian_blur": 1.0,
+        "clean_vs_benign_gaussian_noise": 1.0,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 1.0
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.9256,
+        "clean_vs_benign_gaussian_blur": 0.9924,
+        "clean_vs_benign_gaussian_noise": 0.9977,
+        "clean_vs_benign_jpeg_compression": 0.9979,
+        "clean_vs_benign_random_dropout": 0.9994
+      },
+      "gap_x": {
+        "fgsm": 0.9997,
+        "max_benign": 1.0,
+        "gap": -0.0003
+      },
+      "gap_z": {
+        "fgsm": 0.9256,
+        "max_benign": 0.9994,
+        "gap": -0.0738
+      }
+    },
+    "mlp_3": {
+      "fve": 0.7876,
+      "fve_ok": false,
+      "sae_health": {
+        "L0_mean": 205.0297088623047,
+        "dead_feature_fraction": 0.0146484375
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 1.0,
+        "clean_vs_benign_gaussian_blur": 1.0,
+        "clean_vs_benign_gaussian_noise": 1.0,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 1.0
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.9999,
+        "clean_vs_benign_gaussian_blur": 1.0,
+        "clean_vs_benign_gaussian_noise": 1.0,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 1.0
+      },
+      "gap_x": {
+        "fgsm": 1.0,
+        "max_benign": 1.0,
+        "gap": 0.0
+      },
+      "gap_z": {
+        "fgsm": 0.9999,
+        "max_benign": 1.0,
+        "gap": -0.0001
+      }
+    },
+    "mlp_6": {
+      "fve": 0.7197,
+      "fve_ok": false,
+      "sae_health": {
+        "L0_mean": 258.1409912109375,
+        "dead_feature_fraction": 0.0009765625
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 0.9943,
+        "clean_vs_benign_gaussian_blur": 0.9998,
+        "clean_vs_benign_gaussian_noise": 1.0,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 1.0
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.9793,
+        "clean_vs_benign_gaussian_blur": 0.9959,
+        "clean_vs_benign_gaussian_noise": 0.9998,
+        "clean_vs_benign_jpeg_compression": 1.0,
+        "clean_vs_benign_random_dropout": 0.9986
+      },
+      "gap_x": {
+        "fgsm": 0.9943,
+        "max_benign": 1.0,
+        "gap": -0.0057
+      },
+      "gap_z": {
+        "fgsm": 0.9793,
+        "max_benign": 1.0,
+        "gap": -0.0207
+      }
+    },
+    "mlp_9": {
+      "fve": 0.7014,
+      "fve_ok": false,
+      "sae_health": {
+        "L0_mean": 157.95997619628906,
+        "dead_feature_fraction": 0.0322265625
+      },
+      "aucs_x": {
+        "clean_vs_fgsm": 0.967,
+        "clean_vs_benign_gaussian_blur": 0.9954,
+        "clean_vs_benign_gaussian_noise": 0.9994,
+        "clean_vs_benign_jpeg_compression": 0.9997,
+        "clean_vs_benign_random_dropout": 0.999
+      },
+      "aucs_z": {
+        "clean_vs_fgsm": 0.8995,
+        "clean_vs_benign_gaussian_blur": 0.9177,
+        "clean_vs_benign_gaussian_noise": 0.9823,
+        "clean_vs_benign_jpeg_compression": 0.9918,
+        "clean_vs_benign_random_dropout": 0.9814
+      },
+      "gap_x": {
+        "fgsm": 0.967,
+        "max_benign": 0.9997,
+        "gap": -0.0327
+      },
+      "gap_z": {
+        "fgsm": 0.8995,
+        "max_benign": 0.9918,
+        "gap": -0.0923
+      }
+    }
+  },
+  "sources": {
+    "decomposition_metrics": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/decomp/decomposition_metrics.csv",
+    "alignment": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/alignment.json",
+    "asr": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/asr_fgsm.json",
+    "displacement": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/disp"
+  }
+}

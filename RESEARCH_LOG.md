@@ -6,6 +6,43 @@ Convenção: entradas em ordem cronológica inversa (mais recente no topo). Data
 
 ---
 
+## 2026-07-23 — Replicação 5-seed do E1 matched-‖Δx‖: **REPLICA** (gap ≤ 0 estável; assimetria estatística fechada)
+
+O resultado-dobradiça do paper (E1, `2026-07-22_h2-matched-dx`: com benignos casados no
+‖Δx‖ do FGSM @ mlp_10, o gap de especificidade H2 fica ≤ 0) era single-seed, enquanto o
+gap matched-L2 que ele derruba (0.199) tinha 5 seeds + bootstrap
+(`2026-07-02_gap-robustness`). Run `experiments/2026-07-23_h2-matched-dx-multiseed/`
+(SHA affb818; smoke 806936, full array 806937_[0-4], 5/5 COMPLETED, 24–42 min/seed):
+seeds {42..46}, convenção D3.b/gap-robustness (draws + subset de imagens + SAE clean-only
+regenerados por seed), calibração REUSADA do seed 42 com verificação `within_tol` ±20%
+por família por seed.
+
+**Expectativa pré-registrada no README ANTES de rodar** (barra 0.05 do G5.3, std
+populacional, @ mlp_10 ∧ mlp_11): **REPLICA** — confirmada em todas as 4 células do gate
+(`outputs/multiseed_summary.csv` / `multiseed_verdict.json`):
+
+- **mlp_10: gap_z = −0.0627 ± 0.0028** (mean+2std −0.0570); gap_x = −0.0128 ± 0.0021
+- **mlp_11: gap_z = −0.0760 ± 0.0049** (mean+2std −0.0662); gap_x = −0.0118 ± 0.0010
+- Cross-seed std é ~1–2 ordens de grandeza menor que |gap|; nenhuma célula chega perto
+  de +0.05 (condição REVERTE: mean−2std > 0.05 — não disparou em nenhuma).
+- Sanity 5/5 seeds: `matched_dx_ok` (25/25 células família×seed em ±20% do alvo 1.9941,
+  sem recalibração), `clean_alignment_ok`, `labels_align_ok`, ASR FGSM 0.762–0.785,
+  FVE mlp_10 0.937–0.939 / mlp_11 0.948–0.949. z de mlp_0/3/6/9 inválido em todos os
+  seeds (FVE<0.9, mesmo padrão do E1/E2).
+- **Ressalvas reportadas**: (a) `dead_feature_fraction` @ mlp_11 > 0.30 nos seeds 44
+  (0.349) e 45 (0.311) — FVE passa; excluindo essas células z o gap_z médio vai a
+  −0.0791 (n=3), veredito inalterado; se o bound de dead features também deve invalidar
+  z é decisão do Breno/orientadores. (b) Correção de nota do scaffold: `generate_attacks`
+  usa train loader shuffle=True seedado → cada seed amostra um subset diferente de
+  imagens (replicação mais forte que o assumido; detalhe no README do experimento).
+
+Leitura factual: o resultado E1 não é acidente de seed. Pendências no repo do paper
+(NÃO tocado): Table 6 ganha ±std; barra matched-‖Δx‖ de `fig_gap_regimes` ganha error
+bar; parágrafo "The decisive run is single-seed" das Limitations reescrever/remover —
+tudo lendo `outputs/multiseed_summary.csv` deste experimento.
+
+---
+
 ## 2026-07-23 — ‖Δx‖ do jpeg matched-L2 medido: cai na faixa benigna (fecha o caveat da fig_amplification)
 
 Célula de medição que faltava na campanha E1–E12: o smoke da biblioteca

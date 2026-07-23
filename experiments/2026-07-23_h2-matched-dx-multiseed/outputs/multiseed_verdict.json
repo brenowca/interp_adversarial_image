@@ -1,0 +1,65 @@
+{
+  "verdict": "REPLICA",
+  "threshold": 0.05,
+  "gate_layers": [
+    "mlp_10",
+    "mlp_11"
+  ],
+  "n_seeds_found": 5,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "reasons": [
+    "mlp_10/z: mean=-0.0627 std=0.0028 +2std=-0.0570 \u22122std=-0.0683 n=5",
+    "mlp_10/x: mean=-0.0128 std=0.0021 +2std=-0.0086 \u22122std=-0.0169 n=5",
+    "mlp_11/z: mean=-0.0760 std=0.0049 +2std=-0.0662 \u22122std=-0.0858 n=5",
+    "mlp_11/x: mean=-0.0118 std=0.0010 +2std=-0.0098 \u22122std=-0.0138 n=5"
+  ],
+  "sanity_per_seed": {
+    "42": {
+      "matched_dx_ok": true,
+      "clean_alignment_ok": true,
+      "labels_align_ok": true,
+      "asr_fgsm": 0.76171875,
+      "fve_mlp_10": 0.9383,
+      "fve_mlp_11": 0.9479
+    },
+    "43": {
+      "matched_dx_ok": true,
+      "clean_alignment_ok": true,
+      "labels_align_ok": true,
+      "asr_fgsm": 0.7846454131424854,
+      "fve_mlp_10": 0.9368,
+      "fve_mlp_11": 0.9482
+    },
+    "44": {
+      "matched_dx_ok": true,
+      "clean_alignment_ok": true,
+      "labels_align_ok": true,
+      "asr_fgsm": 0.7782805429864253,
+      "fve_mlp_10": 0.9388,
+      "fve_mlp_11": 0.948
+    },
+    "45": {
+      "matched_dx_ok": true,
+      "clean_alignment_ok": true,
+      "labels_align_ok": true,
+      "asr_fgsm": 0.7798165137614679,
+      "fve_mlp_10": 0.9382,
+      "fve_mlp_11": 0.9475
+    },
+    "46": {
+      "matched_dx_ok": true,
+      "clean_alignment_ok": true,
+      "labels_align_ok": true,
+      "asr_fgsm": 0.7815942968243681,
+      "fve_mlp_10": 0.9375,
+      "fve_mlp_11": 0.9487
+    }
+  },
+  "expectation": "REPLICA: mean(gap_z)+2std<0.05 AND mean(gap_x)+2std<0.05 at mlp_10 AND mlp_11; REVERTE: mean(gap_z)-2std>0.05 at either; else AMBIGUO (pre-registered in README before running)"
+}
