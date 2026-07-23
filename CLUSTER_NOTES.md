@@ -387,3 +387,14 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
       remover da legenda de `fig:amplification` a frase "JPEG's displacement was not
       measured in this run".
 - [ ] git: commits do dia (scaffold 47223f0 + resultados/log) pendentes de push (Breno).
+
+## 2026-07-23 (sessão multi-seed E1)
+- Scaffold `experiments/2026-07-23_h2-matched-dx-multiseed/` (commit ed60af3):
+  replicação 5-seed {42..46} do E1 matched-‖Δx‖ (hoje single-seed, resultado-dobradiça
+  do paper). Expectativa pré-registrada no README ANTES de rodar (REPLICA/REVERTE/
+  AMBÍGUO @ mlp_10∧mlp_11, barra 0.05, std populacional). Calibração REUSADA do seed
+  42 (E1 outputs/calib), verificação within_tol ±20% por família por seed. 1 job/seed
+  (≤1h), decomp com mlp_10/11 primeiro (walltime-cut safe).
+- Job **806936** submitted: SMOKE array=0 (seed 42, MAX_BATCHES=3) — valida reuse dos
+  _dx.yaml + alignment check + metrics.json + chain de 8 stages.
+- [ ] git: commit ed60af3 (scaffold) pendente de push (Breno pushuga, guardrail 1).
