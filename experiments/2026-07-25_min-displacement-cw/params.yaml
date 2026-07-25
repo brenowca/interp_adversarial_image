@@ -1,0 +1,87 @@
+experiment:
+  slug: 2026-07-25_min-displacement-cw
+  plan_ref: EXPERIMENT_PLAN_ATTACKS.md §0 (design matrix empty cell) + §E7 lineage
+  tier: EXPLORATORY
+  label: EXPLORATORY
+  additive: true          # no frozen gate is defined, relaxed or re-evaluated here
+  question: >
+    Occupy by construction the empty cell of the design matrix — adversarial meaning
+    at benign displacement scale. Per image, find the smallest activation displacement
+    ‖Δx‖ at mlp_10 that still flips top-1 (the displacement FLOOR, an upper bound on
+    the true minimum), and measure what the detector does on that floor set.
+
+slurm:
+  partition: tupi,poti,cidia
+  gres: gpu:1
+  time: "12:00:00"        # smoke overrides with --time=01:00:00
+  cpus_per_task: 8
+  mem: 48G
+
+model:
+  config: config/model/vit_b16.yaml
+  checkpoint: outputs/checkpoints/vit_b16_cifar10.pt   # May head, val_acc 0.952
+  target_layer: encoder.layers.encoder_layer_10.mlp    # attack objective layer (explicit)
+  measured_layers: [mlp_10, mlp_11]
+
+attack:
+  name: cw_min_displacement
+  module: src/adv_interp/attacks/cw_min_displacement.py
+  objective: "min ||h_L(x') - h_L(x)||_2^2 + c * max(margin, -kappa)"
+  space: pixel_01                      # tanh reparam; NO clamp in normalized space
+  representation: mean_pooled_activation_at_target_layer
+  margin: "logit_true - max_{i!=true} logit_i (CW f6)"
+  kappa: 0.0
+  steps: 200                           # inner Adam steps (smoke: 50)
+  binary_search_steps: 8               # outer search on c (smoke: 4)
+  lr: 0.01
+  c_init: 1.0
+  c_schedule: "halve on success; x10 while no upper bound (standard CW)"
+  chunk_size: 32                       # GPU throughput knob only; on-disk layout unchanged
+  not_torchattacks_cw: >
+    torchattacks.CW minimizes the INPUT L2 (that is E7, 2026-07-21_cw-attack).
+    This attacker minimizes the ACTIVATION displacement the detector reads.
+
+reuse:
+  clean_images: experiments/2026-07-21_cw-attack/outputs/full/gen/attacks/clean
+  clean_images_note: >
+    the same 1600 CIFAR source images as E7, symlinked with identical file names so
+    every downstream sorted(glob) concatenation pairs row-for-row.
+  sae_mlp10: experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae.pt
+  sae_mlp11: experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_11/sae/sae.pt
+  sae_note: >
+    both clean-only, encode-only (no retrain — cross-eval contract). Health reported
+    as measured: mlp_10 FVE 0.938 / dead 0.030 (both gates pass); mlp_11 FVE 0.947 /
+    dead 0.366 (dead gate FAILS ⇒ z@mlp_11 flagged untrustworthy, gate NOT relaxed).
+
+pre_registration:
+  benign_scale_dx_threshold: 0.30      # anchored on jpeg matched-L2 ‖Δx‖ = 0.2836
+  success_definition: "top-1 misclassification, kappa=0"
+  floor_definition: "smallest realized ‖Δx‖ among successful steps of the c search"
+  asr_definition: "fraction of images with >=1 successful step in the search"
+  primary_reading: [floor_distribution_mlp10, detection_auc_floor_set]
+  upper_bound_caveat: >
+    the floor is an UPPER BOUND on the true minimum. "We did not find success below
+    X under this attack" is sayable; "impossible below X" is not.
+  outcomes:
+    branch_1: "median floor <= 0.30 → cell occupiable, displacement detector blind"
+    branch_2: "floor stays ~1.5-2.0 → no success found below X (hedged, may be the optimizer)"
+    branch_3: "gradual trade-off → sketch the (‖Δx‖, ASR, AUC) frontier from the search steps"
+
+analysis:
+  max_batches: 50                      # 1600 images (smoke: 3 → 96)
+  n_splits: 5
+  detector: {type: logistic, standardize: true, split: grouped_kfold_by_source_image}
+  reps: [x, z]
+  layers: [mlp_10, mlp_11]
+  subsets: [floor_set, all_images]
+  jspace:
+    e12a: "exact J = head weight W at the head-input rep (all floor images)"
+    e12b: "local per-example J at mlp_10 (capped at e12b_max_images=256)"
+
+anchors:                                # ‖Δx‖ @ mlp_10, each with its source file
+  jpeg_matched_l2: 0.2836050421046093   # 2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json
+  stego: 0.08972941535233986            # idem
+  cw_input_l2: 1.8109355782158674       # 2026-07-21_cw-attack/outputs/full/displacement_summary.json
+  fgsm_eps0004: 2.0011                  # 2026-07-22_h2-matched-dx/outputs/h2_matched_dx_summary.json
+  e12a_fgsm_perp_fraction: 0.877479     # 2026-07-21_jacobian/outputs/e12a_full/jacobian_metrics.json
+  e12a_fgsm_auc_full_perp_par: [0.9679, 0.9667, 0.6940]

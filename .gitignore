@@ -85,3 +85,11 @@ experiments/2026-07-22_h2-matched-dx/outputs/runs/
 # asr_fgsm.json, alignment.json, decomp/decomposition_metrics.csv + the top-level
 # multiseed_summary.csv / multiseed_verdict.json stay tracked.
 experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed*/work/
+
+# Min-displacement CW (2026-07-25) heavy intermediates: adversarial images, 2-layer
+# activations, per-layer latents. The citable artifacts (min_displacement_floor.csv,
+# floor_summary.json, detection_auc.json, perp_parallel.json, sanity.json,
+# pareto_trace.csv, attack_records.csv, attack_meta.json) stay tracked.
+experiments/2026-07-25_min-displacement-cw/outputs/*/gen/
+experiments/2026-07-25_min-displacement-cw/outputs/*/act/
+experiments/2026-07-25_min-displacement-cw/outputs/*/lat_*/
