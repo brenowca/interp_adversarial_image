@@ -58,14 +58,26 @@ def main() -> None:
     ap.add_argument("--attacks-dir", required=True, help="dir with clean/ and <variant>/")
     ap.add_argument("--variant", default="cw_mindisp")
     ap.add_argument("--records", required=True, help="attack_records.csv (success column)")
+    ap.add_argument("--clean-preds", default=None,
+                    help="clean_predictions.csv — restricts the floor set to images the "
+                         "model classified correctly when clean (an already-misclassified "
+                         "image 'succeeds' at zero displacement and is not an attack)")
     ap.add_argument("--target-layer", default="encoder.layers.encoder_layer_10.mlp")
     ap.add_argument("--e12b-max-images", type=int, default=256)
     ap.add_argument("--output", required=True)
     args = ap.parse_args()
 
-    success = np.array(
-        [int(r["success"]) == 1 for r in csv.DictReader(open(args.records))], dtype=bool
-    )
+    recs = list(csv.DictReader(open(args.records)))
+    success = np.array([int(r["success"]) == 1 for r in recs], dtype=bool)
+    # Both this file and attack_records.csv enumerate the attack-image dirs with
+    # sorted(glob), so their row orders coincide (unlike the ACTIVATION dirs, which
+    # collect_activations renumbers — see analyze.py:rec_index_of_activation_rows).
+    if args.clean_preds:
+        cp = list(csv.DictReader(open(args.clean_preds)))
+        if [int(r["label"]) for r in cp] != [int(r["label"]) for r in recs]:
+            raise RuntimeError("clean_predictions is not in attack_records row order")
+        clean_correct = np.array([int(r["clean_correct"]) == 1 for r in cp], dtype=bool)
+        success = success & clean_correct
 
     cfg = load_config(args.config, model=args.model_config)
     wrapper = load_model(cfg.model)
@@ -91,7 +103,9 @@ def main() -> None:
         "floor_set": {
             "n_total": int(n),
             "n_floor": int(m),
-            "definition": "images with >=1 successful step in the c search (top-1 flipped)",
+            "definition": "images with >=1 successful step in the c search (top-1 flipped)"
+                          + (" AND classified correctly when clean" if args.clean_preds else ""),
+            "conditioned_on_clean_correct": bool(args.clean_preds),
         },
         "variant": args.variant,
         "target_layer_e12b": args.target_layer,

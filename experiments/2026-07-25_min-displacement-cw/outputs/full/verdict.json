@@ -1,0 +1,11 @@
+{
+  "branch": "1 \u2014 floor lands in the benign band (\u22640.30)",
+  "n_floor_set": 1536,
+  "floor_median_dx_mlp10": 0.29803596436977386,
+  "frac_floor_le_0.30": 0.5071614583333334,
+  "auc_x_mlp10_floor_set": 0.9992,
+  "auc_z_mlp10_floor_set": 0.9897,
+  "benign_jpeg_auc_z_at_dx_0.284": 0.6038115234375001,
+  "caveat": "the floor is an upper bound on the minimum: it says a successful attack exists at that displacement, never that none exists below it",
+  "flag_for_breno": "at comparable \u2016\u0394x\u2016 (~0.29 vs jpeg's 0.284) the detector's z-AUC differs by a wide margin (see the two fields above). That is a matched-displacement asymmetry and it touches the paper's claim, so it is REPORTED here and NOT interpreted: the input-norm gap between the two families (Linf ~0.13 vs jpeg compression) leaves an input-driven OOD explanation open, and settling it needs a control this run does not contain."
+}

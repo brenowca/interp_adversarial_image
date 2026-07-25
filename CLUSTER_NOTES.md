@@ -443,3 +443,31 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
       `dead_feature_fraction` = 0.366 **falha** o gate de 0.30 (FVE 0.947 passa). Gate
       reportado como medido, NÃO relaxado — mesma pendência já aberta em 2026-07-23.
 - [ ] git: commits desta sessão pendentes de push (Breno pushuga, guardrail 1).
+- Job **807621** FULL COMPLETED (04:40:52, poti5, exit 0) e **807686** re-análise
+  COMPLETED (09:23, exit 0). Resultado em `outputs/full/` (README + RESEARCH_LOG
+  preenchidos): piso ‖Δx‖ @ mlp_10 mediana **0.2980** (IQR [0.2353, 0.3679]) sobre 1536
+  imagens clean-correct, ASR 1.0000; ramo 1 pré-registrado (banda benigna 0.30) **por um
+  fio** — 50.7% dos pisos ≤ 0.30.
+- **Dois bugs pegos pelos sanity checks do próprio run** (ataque NÃO re-rodado; só o join
+  downstream estava errado):
+  1. `collect_activations` renumera saída como `batch_{índice de enumeração}` sobre
+     `sorted(glob)` → reler ordenado **permuta** os blocos assim que há ≥11 arquivos
+     (`batch_10` < `batch_2`): ativação `batch_10` continha o bloco `batch_18` dos
+     records. `analyze.py` agora casa vetores de labels bloco a bloco (bijeção
+     verificada). Cross-check atacante-vs-`compute_displacement`: 0.548 → **6.66e-07**.
+     **Smoke de 3 batches não pega** (permutação = identidade). ⚠️ Risco latente para
+     QUALQUER join por-exemplo futuro no repo — vale considerar emitir um id de imagem
+     explícito em `collect_activations` (proposta, não executada).
+  2. 64 imagens (= 1 − clean_acc 0.96) já classificadas errado "vencem" no passo 0 com
+     deslocamento zero. Floor set agora condiciona em clean-correct (`clean_predictions.py`),
+     o que remove 64 zeros e move a manchete para CIMA (0.2932 → 0.2980).
+- [ ] **DECISÃO Breno/orientadores (escopo/narrativa, guardrail 4)**: a deslocamento
+      casado (piso 0.2980 vs jpeg 0.2836) a AUC z é **0.9897 vs 0.6038** — formato do ramo
+      (b) pré-declarado do E7 ("estrutura visível além do deslocamento ⇒ muda a conclusão
+      do paper, não o critério"). NÃO interpretado. Explicação alternativa viva: a
+      perturbação de input do piso é enorme (L∞ pixel 0.1369 vs jpeg), então pode ser
+      direção OOD induzida pelo input, não estrutura adversarial. Separar exige controle
+      que este run não tem (benigno casado no L∞ do piso, ou o mesmo ataque restrito a
+      norma de input tipo-jpeg). **Não submeti nada disso** — é decisão de escopo.
+- [ ] git: commits desta sessão (scaffold 65c4be1, pin e8abd0b, smoke/full/re-análise)
+      pendentes de push (Breno pushuga, guardrail 1).

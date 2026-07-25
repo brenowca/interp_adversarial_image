@@ -1,0 +1,163 @@
+===[16:29:19] node=poti5 job=807686 RUN_TAG=full (re-analysis only, no re-attack)
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+HEAD is now at 65c4be1 exp(2026-07-25_min-displacement-cw): scaffold — minimal-DISPLACEMENT CW attacker (new src module + contract tests), pre-registered README/params (floor = upper bound; branches 1/2/3), drivers e sbatch
+===[16:29:30] A. clean_predictions.py — per-image clean correctness (records order)
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/full/clean_predictions.csv: n=1600 clean_correct=1536 (0.9600)
+===[16:30:05] B. jspace_floor.py — ⊥/∥ on the clean-correct floor set
+floor set: 1536/1600 images (attack succeeded)
+E12a: {
+  "J_shape": [
+    10,
+    768
+  ],
+  "displacement": {
+    "mean_frac_energy_par": 0.07602824285161668,
+    "mean_frac_energy_perp": 0.9239717571483833,
+    "mean_norm_par": 3.6149690726813866,
+    "mean_norm_perp": 13.06662184607351,
+    "mean_norm_total": 13.590865135192871,
+    "n": 1536
+  },
+  "projection_ablation": {
+    "auc_full": 0.9996116669672889,
+    "auc_perp": 0.9997389892730958,
+    "auc_par": 0.7804468011730037
+  }
+}
+  local jacobians 32/256
+  local jacobians 64/256
+  local jacobians 96/256
+  local jacobians 128/256
+  local jacobians 160/256
+  local jacobians 192/256
+  local jacobians 224/256
+  local jacobians 256/256
+E12b: {
+  "J_shape": [
+    10,
+    768
+  ],
+  "n_images": 256,
+  "displacement": {
+    "mean_frac_energy_par": 0.013387223760086029,
+    "mean_frac_energy_perp": 0.986612776239914,
+    "mean_norm_par": 0.03468112961926925,
+    "mean_norm_perp": 0.3032135056733391,
+    "mean_norm_total": 0.30530214309692383,
+    "n": 256
+  },
+  "projection_ablation": {
+    "auc_full": 0.996696508397999,
+    "auc_perp": 0.9939664193789828,
+    "auc_par": 0.5179264518198508,
+    "note": "per-example projector P_i from the clean-point Jacobian; n is capped by --e12b-max-images, so these AUCs are noisier than the E12a ones"
+  }
+}
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/full/perp_parallel.json
+===[16:34:13] C. analyze.py — row-order fix + clean-correct conditioning
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/full/min_displacement_floor.csv (1600 rows, floor set 1536)
+{
+  "n_images": 1600,
+  "n_clean_correct": 1536,
+  "n_floor": 1536,
+  "asr_on_clean_correct": 1.0,
+  "floor_dx_mlp10": {
+    "n": 1536,
+    "mean": 0.30482281834216945,
+    "std": 0.0926057230346262,
+    "median": 0.29803596436977386,
+    "q1": 0.23534705862402916,
+    "q3": 0.36794259399175644,
+    "iqr": 0.13259553536772728,
+    "min": 0.07999957352876663,
+    "max": 0.6923817992210388,
+    "frac_le_0.30": 0.5071614583333334,
+    "frac_le_0.09": 0.0013020833333333333
+  }
+}
+{
+  "x@mlp_10": 0.9992,
+  "x@mlp_11": 0.9998,
+  "z@mlp_10": 0.9897,
+  "z@mlp_11": 0.9859
+}
+{
+  "clean_alignment_ok": true,
+  "labels_n": 1600,
+  "activation_row_order": {
+    "note": "collect_activations renumbers batch files by enumeration over sorted(glob), so reading them back sorted permutes the source blocks once there are >=11 files. Every activation-derived array (dx, x, z) is mapped back to attack_records order by matching label vectors block-by-block (verified bijection), NOT by assuming the renumbering. A 3-batch smoke cannot expose this (identity).",
+    "is_identity": false
+  },
+  "clean_correct_conditioning": {
+    "n_clean_wrong": 64,
+    "n_zero_displacement_rows": 64,
+    "note": "images the model already misclassifies 'succeed' at zero displacement; they are excluded from the floor set. The two counts should coincide \u2014 if they do not, something other than clean misclassification is producing zero-displacement successes.",
+    "counts_agree": true
+  },
+  "pixel_box_check": {
+    "min": 2.682209014892578e-07,
+    "max": 0.9999997615814209,
+    "in_unit_box": true
+  },
+  "normalization_space": "attack optimized in pixel [0,1] via tanh reparam; no clamp in normalized space (bug n\u00ba1 guard)",
+  "layer_provenance": {
+    "attack_objective_layer": "encoder.layers.encoder_layer_10.mlp",
+    "displacement_layers_measured": [
+      "mlp_10",
+      "mlp_11"
+    ],
+    "sae_mlp10": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae_health.json",
+    "sae_mlp11": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_11/sae/sae_health.json"
+  },
+  "internal_vs_canonical_dx_mlp10": {
+    "max_abs_diff": 6.656341552946365e-07,
+    "ok": true,
+    "note": "attacker's own \u2016\u0394h\u2016 vs cli/compute_displacement on collected activations \u2014 must agree to float noise"
+  },
+  "asr_internal_vs_compute_asr": {
+    "internal": 1.0,
+    "compute_asr": 1.0,
+    "clean_accuracy": 0.96,
+    "note": "compute_asr is (clean_acc - attack_acc)/clean_acc over ALL images; internal is the per-image flip rate of the returned candidates \u2014 they differ where the model was already wrong on the clean image"
+  },
+  "sae_gates": {
+    "mlp_10": {
+      "reconstruction_fve": 0.93780442207144,
+      "dead_feature_fraction": 0.0302734375,
+      "fve_gate_pass": true,
+      "dead_gate_pass": true
+    },
+    "mlp_11": {
+      "reconstruction_fve": 0.947344380421001,
+      "dead_feature_fraction": 0.3662109375,
+      "fve_gate_pass": true,
+      "dead_gate_pass": false
+    },
+    "note": "reported as measured; gates are NOT relaxed. A failed gate makes that layer's z reading untrustworthy, not the x reading."
+  }
+}
+{
+  "branch": "1 \u2014 floor lands in the benign band (\u22640.30)",
+  "n_floor_set": 1536,
+  "floor_median_dx_mlp10": 0.29803596436977386,
+  "frac_floor_le_0.30": 0.5071614583333334,
+  "auc_x_mlp10_floor_set": 0.9992,
+  "auc_z_mlp10_floor_set": 0.9897,
+  "benign_jpeg_auc_z_at_dx_0.284": 0.6038115234375001,
+  "caveat": "the floor is an upper bound on the minimum: it says a successful attack exists at that displacement, never that none exists below it",
+  "flag_for_breno": "at comparable \u2016\u0394x\u2016 (~0.29 vs jpeg's 0.284) the detector's z-AUC differs by a wide margin (see the two fields above). That is a matched-displacement asymmetry and it touches the paper's claim, so it is REPORTED here and NOT interpreted: the input-norm gap between the two families (Linf ~0.13 vs jpeg compression) leaves an input-driven OOD explanation open, and settling it needs a control this run does not contain."
+}
+===[16:38:41] SUMMARY (full, re-analysed) — every number read back from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/full
+SANITY  align=True  dx_internal_vs_canonical=6.66e-07 (ok=True)  row_perm_identity=False  clean_wrong=64==64 zeros(True)
+n=1600  clean_correct=1536  floor set=1536  ASR|clean_correct=1.0000
+floor ‖Δx‖ mlp_10 : median=0.2980 IQR=[0.2353,0.3679] mean=0.3048±0.0926  frac≤0.30=0.5072  min=0.0800
+floor ‖Δx‖ mlp_11 : median=0.5787  frac≤0.30=0.0690
+input   Linf px   : median=0.1369   L2 px median=8.3882
+anchors           : jpeg 0.284 (AUC_z 0.604) | stego 0.090 | CW(input-L2) 1.811 | FGSM@0.004 2.001
+AUC x@mlp_10   floor=0.9992±0.0007  all=0.9785
+AUC x@mlp_11   floor=0.9998±0.0002  all=0.9802
+AUC z@mlp_10   floor=0.9897±0.0029  all=0.9656
+AUC z@mlp_11   floor=0.9859±0.0042  all=0.9661
+VERDICT branch: 1 — floor lands in the benign band (≤0.30)
+===[16:38:41] DONE — re-analysis

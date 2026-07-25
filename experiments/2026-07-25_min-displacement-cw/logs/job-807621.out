@@ -12,3 +12,255 @@ HEAD is now at 65c4be1 exp(2026-07-25_min-displacement-cw): scaffold — minimal
 ===[11:39:58] model on cuda:0; target_layer=encoder.layers.encoder_layer_10.mlp
 ===[11:39:58] 50 clean batch files (sorted order): ['batch_0.pt', 'batch_1.pt', 'batch_10.pt', 'batch_11.pt', 'batch_12.pt']...
 ===[11:39:58] n=1600 images, per-file sizes [32, 32, 32]... device=cuda:0
+===[11:44:37] chunk 0-32 | 32/1600 imgs | 4.6 min elapsed | 6.9 img/min | ETA 227.3 min | ASR so far 1.000
+===[11:49:17] chunk 32-64 | 64/1600 imgs | 9.3 min elapsed | 6.9 img/min | ETA 223.4 min | ASR so far 1.000
+===[11:53:57] chunk 64-96 | 96/1600 imgs | 14.0 min elapsed | 6.9 img/min | ETA 219.1 min | ASR so far 1.000
+===[11:58:38] chunk 96-128 | 128/1600 imgs | 18.7 min elapsed | 6.9 img/min | ETA 214.7 min | ASR so far 1.000
+===[12:03:19] chunk 128-160 | 160/1600 imgs | 23.3 min elapsed | 6.9 img/min | ETA 210.1 min | ASR so far 1.000
+===[12:08:00] chunk 160-192 | 192/1600 imgs | 28.0 min elapsed | 6.9 img/min | ETA 205.5 min | ASR so far 1.000
+===[12:12:40] chunk 192-224 | 224/1600 imgs | 32.7 min elapsed | 6.8 img/min | ETA 200.9 min | ASR so far 1.000
+===[12:17:21] chunk 224-256 | 256/1600 imgs | 37.4 min elapsed | 6.8 img/min | ETA 196.2 min | ASR so far 1.000
+===[12:22:02] chunk 256-288 | 288/1600 imgs | 42.1 min elapsed | 6.8 img/min | ETA 191.6 min | ASR so far 1.000
+===[12:26:43] chunk 288-320 | 320/1600 imgs | 46.7 min elapsed | 6.8 img/min | ETA 187.0 min | ASR so far 1.000
+===[12:31:24] chunk 320-352 | 352/1600 imgs | 51.4 min elapsed | 6.8 img/min | ETA 182.3 min | ASR so far 1.000
+===[12:36:04] chunk 352-384 | 384/1600 imgs | 56.1 min elapsed | 6.8 img/min | ETA 177.6 min | ASR so far 1.000
+===[12:40:45] chunk 384-416 | 416/1600 imgs | 60.8 min elapsed | 6.8 img/min | ETA 173.0 min | ASR so far 1.000
+===[12:45:26] chunk 416-448 | 448/1600 imgs | 65.5 min elapsed | 6.8 img/min | ETA 168.3 min | ASR so far 1.000
+===[12:50:06] chunk 448-480 | 480/1600 imgs | 70.1 min elapsed | 6.8 img/min | ETA 163.6 min | ASR so far 1.000
+===[12:54:47] chunk 480-512 | 512/1600 imgs | 74.8 min elapsed | 6.8 img/min | ETA 159.0 min | ASR so far 1.000
+===[12:59:27] chunk 512-544 | 544/1600 imgs | 79.5 min elapsed | 6.8 img/min | ETA 154.3 min | ASR so far 1.000
+===[13:04:08] chunk 544-576 | 576/1600 imgs | 84.2 min elapsed | 6.8 img/min | ETA 149.6 min | ASR so far 1.000
+===[13:08:49] chunk 576-608 | 608/1600 imgs | 88.8 min elapsed | 6.8 img/min | ETA 145.0 min | ASR so far 1.000
+===[13:13:30] chunk 608-640 | 640/1600 imgs | 93.5 min elapsed | 6.8 img/min | ETA 140.3 min | ASR so far 1.000
+===[13:18:10] chunk 640-672 | 672/1600 imgs | 98.2 min elapsed | 6.8 img/min | ETA 135.6 min | ASR so far 1.000
+===[13:22:51] chunk 672-704 | 704/1600 imgs | 102.9 min elapsed | 6.8 img/min | ETA 130.9 min | ASR so far 1.000
+===[13:27:31] chunk 704-736 | 736/1600 imgs | 107.6 min elapsed | 6.8 img/min | ETA 126.3 min | ASR so far 1.000
+===[13:32:12] chunk 736-768 | 768/1600 imgs | 112.2 min elapsed | 6.8 img/min | ETA 121.6 min | ASR so far 1.000
+===[13:36:53] chunk 768-800 | 800/1600 imgs | 116.9 min elapsed | 6.8 img/min | ETA 116.9 min | ASR so far 1.000
+===[13:41:34] chunk 800-832 | 832/1600 imgs | 121.6 min elapsed | 6.8 img/min | ETA 112.2 min | ASR so far 1.000
+===[13:46:15] chunk 832-864 | 864/1600 imgs | 126.3 min elapsed | 6.8 img/min | ETA 107.6 min | ASR so far 1.000
+===[13:50:55] chunk 864-896 | 896/1600 imgs | 131.0 min elapsed | 6.8 img/min | ETA 102.9 min | ASR so far 1.000
+===[13:55:41] chunk 896-928 | 928/1600 imgs | 135.7 min elapsed | 6.8 img/min | ETA 98.3 min | ASR so far 1.000
+===[14:00:22] chunk 928-960 | 960/1600 imgs | 140.4 min elapsed | 6.8 img/min | ETA 93.6 min | ASR so far 1.000
+===[14:05:02] chunk 960-992 | 992/1600 imgs | 145.1 min elapsed | 6.8 img/min | ETA 88.9 min | ASR so far 1.000
+===[14:09:43] chunk 992-1024 | 1024/1600 imgs | 149.8 min elapsed | 6.8 img/min | ETA 84.2 min | ASR so far 1.000
+===[14:14:24] chunk 1024-1056 | 1056/1600 imgs | 154.4 min elapsed | 6.8 img/min | ETA 79.6 min | ASR so far 1.000
+===[14:19:05] chunk 1056-1088 | 1088/1600 imgs | 159.1 min elapsed | 6.8 img/min | ETA 74.9 min | ASR so far 1.000
+===[14:23:46] chunk 1088-1120 | 1120/1600 imgs | 163.8 min elapsed | 6.8 img/min | ETA 70.2 min | ASR so far 1.000
+===[14:28:26] chunk 1120-1152 | 1152/1600 imgs | 168.5 min elapsed | 6.8 img/min | ETA 65.5 min | ASR so far 1.000
+===[14:33:07] chunk 1152-1184 | 1184/1600 imgs | 173.2 min elapsed | 6.8 img/min | ETA 60.8 min | ASR so far 1.000
+===[14:37:48] chunk 1184-1216 | 1216/1600 imgs | 177.8 min elapsed | 6.8 img/min | ETA 56.2 min | ASR so far 1.000
+===[14:42:29] chunk 1216-1248 | 1248/1600 imgs | 182.5 min elapsed | 6.8 img/min | ETA 51.5 min | ASR so far 1.000
+===[14:47:10] chunk 1248-1280 | 1280/1600 imgs | 187.2 min elapsed | 6.8 img/min | ETA 46.8 min | ASR so far 1.000
+===[14:51:50] chunk 1280-1312 | 1312/1600 imgs | 191.9 min elapsed | 6.8 img/min | ETA 42.1 min | ASR so far 1.000
+===[14:56:31] chunk 1312-1344 | 1344/1600 imgs | 196.5 min elapsed | 6.8 img/min | ETA 37.4 min | ASR so far 1.000
+===[15:01:11] chunk 1344-1376 | 1376/1600 imgs | 201.2 min elapsed | 6.8 img/min | ETA 32.8 min | ASR so far 1.000
+===[15:05:52] chunk 1376-1408 | 1408/1600 imgs | 205.9 min elapsed | 6.8 img/min | ETA 28.1 min | ASR so far 1.000
+===[15:10:33] chunk 1408-1440 | 1440/1600 imgs | 210.6 min elapsed | 6.8 img/min | ETA 23.4 min | ASR so far 1.000
+===[15:15:14] chunk 1440-1472 | 1472/1600 imgs | 215.3 min elapsed | 6.8 img/min | ETA 18.7 min | ASR so far 1.000
+===[15:19:54] chunk 1472-1504 | 1504/1600 imgs | 219.9 min elapsed | 6.8 img/min | ETA 14.0 min | ASR so far 1.000
+===[15:24:35] chunk 1504-1536 | 1536/1600 imgs | 224.6 min elapsed | 6.8 img/min | ETA 9.4 min | ASR so far 1.000
+===[15:29:15] chunk 1536-1568 | 1568/1600 imgs | 229.3 min elapsed | 6.8 img/min | ETA 4.7 min | ASR so far 1.000
+===[15:33:56] chunk 1568-1600 | 1600/1600 imgs | 234.0 min elapsed | 6.8 img/min | ETA 0.0 min | ASR so far 1.000
+===[15:33:56] attack done in 234.0 min (896 fwd+bwd/image)
+===[15:45:31] wrote 50 adversarial batches (names match clean exactly)
+===[15:45:33] wrote attack_records.csv (1600 rows, ASR=1.0000)
+===[15:47:05] trace step 0: c~0.1 ASR=1.000 dx_mean=0.3145 AUC(x)=0.9796
+===[15:48:30] trace step 1: c~0.05 ASR=1.000 dx_mean=0.3101 AUC(x)=0.9795
+===[15:49:54] trace step 2: c~0.025 ASR=0.997 dx_mean=0.3069 AUC(x)=0.9786
+===[15:51:19] trace step 3: c~0.0125 ASR=0.973 dx_mean=0.3170 AUC(x)=0.9786
+===[15:53:04] trace step 4: c~0.00625 ASR=0.923 dx_mean=0.4170 AUC(x)=0.9776
+===[15:54:50] trace step 5: c~0.003125 ASR=0.908 dx_mean=0.6243 AUC(x)=0.9738
+===[15:56:37] trace step 6: c~0.001563 ASR=0.915 dx_mean=0.8362 AUC(x)=0.9704
+===[15:58:24] trace step 7: c~0.0007813 ASR=0.907 dx_mean=0.9234 AUC(x)=0.9690
+===[15:58:24] wrote pareto_trace.csv (8 steps)
+===[15:58:24] wrote attack_meta.json
+{
+  "clean_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_cw-attack/outputs/full/gen/attacks/clean",
+  "n_images": 1600,
+  "n_batch_files": 50,
+  "target_layer": "encoder.layers.encoder_layer_10.mlp",
+  "attack": {
+    "name": "cw_min_displacement",
+    "objective": "min ||h_L(x') - h_L(x)||_2^2 + c * max(margin, -kappa)",
+    "steps": 112,
+    "binary_search_steps": 8,
+    "lr": 0.01,
+    "c_init": 0.1,
+    "kappa": 0.0,
+    "chunk_size": 32,
+    "fwd_bwd_per_image": 896
+  },
+  "timing": {
+    "wall_seconds": 14037.6540081501,
+    "images_per_minute": 6.838749547770838,
+    "seconds_per_image_per_1000_steps": 9.791890351667202
+  },
+  "asr_internal": 1.0,
+  "pixel_box_check": {
+    "min": 2.682209014892578e-07,
+    "max": 0.9999997615814209,
+    "in_unit_box": true
+  },
+  "input_l2_pixel_mean": 7.911373138427734,
+  "input_l2_normalized_mean": 35.00837326049805
+}
+===[15:58:25] 2. collect_activations: clean + cw_mindisp
+===[16:07:23] 3. compute_asr: cw_mindisp
+{
+  "attacks_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/full/gen/attacks",
+  "clean_name": "clean",
+  "attack_name": "cw_mindisp",
+  "clean_accuracy": 0.96,
+  "attack_accuracy": 0.0,
+  "attack_success_rate": 1.0,
+  "n_clean": 1600,
+  "n_attack": 1600
+}
+===[16:09:14] 4. compute_displacement clean-vs-cw_mindisp @ mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/full/displacement_cw_mindisp_mlp_10.csv (1600 rows, family=cw_mindisp layer=mlp_10)
+===[16:09:49] 4. compute_displacement clean-vs-cw_mindisp @ mlp_11
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/full/displacement_cw_mindisp_mlp_11.csv (1600 rows, family=cw_mindisp layer=mlp_11)
+===[16:09:56] 5a. encode_latents @ mlp_10 (reused clean-only ε=0.004 SAE)
+===[16:10:01] 5b. encode_latents @ mlp_11 (reused clean-only SAE from 2026-07-22 E1)
+===[16:10:05] 6. jspace_floor.py (E12a exact @ head rep + E12b local @ mlp_10)
+floor set: 1600/1600 images (attack succeeded)
+E12a: {
+  "J_shape": [
+    10,
+    768
+  ],
+  "displacement": {
+    "mean_frac_energy_par": 0.07298711313755202,
+    "mean_frac_energy_perp": 0.927012886862448,
+    "mean_norm_par": 3.470370309774131,
+    "mean_norm_perp": 12.54395697223057,
+    "mean_norm_total": 13.047229766845703,
+    "n": 1600
+  },
+  "projection_ablation": {
+    "auc_full": 0.9778330078124998,
+    "auc_perp": 0.9775986328125,
+    "auc_par": 0.76723046875
+  }
+}
+  local jacobians 32/256
+  local jacobians 64/256
+  local jacobians 96/256
+  local jacobians 128/256
+  local jacobians 160/256
+  local jacobians 192/256
+  local jacobians 224/256
+  local jacobians 256/256
+E12b: {
+  "J_shape": [
+    10,
+    768
+  ],
+  "n_images": 256,
+  "displacement": {
+    "mean_frac_energy_par": 0.014324330425185475,
+    "mean_frac_energy_perp": 0.9856756695748146,
+    "mean_norm_par": 0.0329063739180615,
+    "mean_norm_perp": 0.28623490086885683,
+    "mean_norm_total": 0.2882213890552521,
+    "n": 256
+  },
+  "projection_ablation": {
+    "auc_full": 0.9700649670472667,
+    "auc_perp": 0.9646143153862079,
+    "auc_par": 0.5158649722796648,
+    "note": "per-example projector P_i from the clean-point Jacobian; n is capped by --e12b-max-images, so these AUCs are noisier than the E12a ones"
+  }
+}
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/full/perp_parallel.json
+===[16:15:00] 7. analyze.py → min_displacement_floor.csv / floor_summary.json / detection_auc.json / sanity.json
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/full/min_displacement_floor.csv (1600 rows)
+{
+  "n_images": 1600,
+  "n_floor": 1600,
+  "asr_attack_internal": 1.0,
+  "floor_dx_mlp10_success_only": {
+    "n": 1600,
+    "mean": 0.2926299056084827,
+    "std": 0.10863147814315374,
+    "median": 0.2931685745716095,
+    "q1": 0.22590159624814987,
+    "q3": 0.3654829412698746,
+    "iqr": 0.1395813450217247,
+    "min": 0.0,
+    "max": 0.6923817992210388,
+    "frac_le_0.30": 0.526875,
+    "frac_le_0.09": 0.04125
+  }
+}
+{
+  "x@mlp_10": 0.9775,
+  "x@mlp_11": 0.9797,
+  "z@mlp_10": 0.9659,
+  "z@mlp_11": 0.9681
+}
+{
+  "clean_alignment_ok": false,
+  "labels_n": 1600,
+  "pixel_box_check": {
+    "min": 2.682209014892578e-07,
+    "max": 0.9999997615814209,
+    "in_unit_box": true
+  },
+  "normalization_space": "attack optimized in pixel [0,1] via tanh reparam; no clamp in normalized space (bug n\u00ba1 guard)",
+  "layer_provenance": {
+    "attack_objective_layer": "encoder.layers.encoder_layer_10.mlp",
+    "displacement_layers_measured": [
+      "mlp_10",
+      "mlp_11"
+    ],
+    "sae_mlp10": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae_health.json",
+    "sae_mlp11": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_11/sae/sae_health.json"
+  },
+  "internal_vs_canonical_dx_mlp10": {
+    "max_abs_diff": 0.5478780269622803,
+    "ok": false,
+    "note": "attacker's own \u2016\u0394h\u2016 vs cli/compute_displacement on collected activations \u2014 must agree to float noise"
+  },
+  "asr_internal_vs_compute_asr": {
+    "internal": 1.0,
+    "compute_asr": 1.0,
+    "clean_accuracy": 0.96,
+    "note": "compute_asr is (clean_acc - attack_acc)/clean_acc over ALL images; internal is the per-image flip rate of the returned candidates \u2014 they differ where the model was already wrong on the clean image"
+  },
+  "sae_gates": {
+    "mlp_10": {
+      "reconstruction_fve": 0.93780442207144,
+      "dead_feature_fraction": 0.0302734375,
+      "fve_gate_pass": true,
+      "dead_gate_pass": true
+    },
+    "mlp_11": {
+      "reconstruction_fve": 0.947344380421001,
+      "dead_feature_fraction": 0.3662109375,
+      "fve_gate_pass": true,
+      "dead_gate_pass": false
+    },
+    "note": "reported as measured; gates are NOT relaxed. A failed gate makes that layer's z reading untrustworthy, not the x reading."
+  }
+}
+{
+  "branch": "1 \u2014 floor lands in the benign band (\u22640.30)",
+  "floor_median_dx_mlp10": 0.2931685745716095,
+  "frac_floor_le_0.30": 0.526875,
+  "auc_x_mlp10_floor_set": 0.9775,
+  "auc_z_mlp10_floor_set": 0.9659,
+  "caveat": "the floor is an upper bound on the minimum: it says a successful attack exists at that displacement, never that none exists below it"
+}
+===[16:20:34] SUMMARY (full) — every number below is read back from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/full
+n=1600  floor set=1600  ASR(internal)=1.000  ASR(compute_asr)=1.000
+floor ‖Δx‖ mlp_10 : median=0.2932 IQR=[0.2259,0.3655] mean=0.2926±0.1086  frac≤0.30=0.527
+floor ‖Δx‖ mlp_11 : median=0.5623  frac≤0.30=0.106
+anchors           : jpeg 0.284 | stego 0.090 | CW(input-L2) 1.811 | FGSM@0.004 2.001
+AUC x@mlp_10   floor=0.9775±0.0076  all=0.9775
+AUC x@mlp_11   floor=0.9797±0.0034  all=0.9797
+AUC z@mlp_10   floor=0.9659±0.0054  all=0.9659
+AUC z@mlp_11   floor=0.9681±0.0069  all=0.9681
+VERDICT branch: 1 — floor lands in the benign band (≤0.30)
+===[16:20:34] DONE — full

@@ -1,0 +1,95 @@
+{
+  "protocol": "grouped_cv_auc (GroupKFold k=5 by source image, standardize on train fold only, logistic LBFGS max_iter=1000) \u2014 clean vs floor set",
+  "sae_health": {
+    "mlp_10": {
+      "source": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae_health.json",
+      "reconstruction_fve": 0.93780442207144,
+      "L0_mean": 134.89173889160156,
+      "dead_feature_fraction": 0.0302734375,
+      "train_mode": "clean_only",
+      "training_parents": [
+        "clean"
+      ],
+      "fve_gate_pass": true,
+      "dead_gate_pass": true
+    },
+    "mlp_11": {
+      "source": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_11/sae/sae_health.json",
+      "reconstruction_fve": 0.947344380421001,
+      "L0_mean": 113.54293823242188,
+      "dead_feature_fraction": 0.3662109375,
+      "train_mode": "clean_only",
+      "training_parents": [
+        "clean"
+      ],
+      "fve_gate_pass": true,
+      "dead_gate_pass": false
+    }
+  },
+  "cells": {
+    "x@mlp_10": {
+      "floor_set": {
+        "roc_auc_mean": 0.9992,
+        "roc_auc_std": 0.0007,
+        "pr_auc_mean": 0.9993,
+        "n": 3072,
+        "n_folds": 5
+      },
+      "all_images": {
+        "roc_auc_mean": 0.9785,
+        "roc_auc_std": 0.0062,
+        "pr_auc_mean": 0.9855,
+        "n": 3200,
+        "n_folds": 5
+      }
+    },
+    "x@mlp_11": {
+      "floor_set": {
+        "roc_auc_mean": 0.9998,
+        "roc_auc_std": 0.0002,
+        "pr_auc_mean": 0.9998,
+        "n": 3072,
+        "n_folds": 5
+      },
+      "all_images": {
+        "roc_auc_mean": 0.9802,
+        "roc_auc_std": 0.0049,
+        "pr_auc_mean": 0.987,
+        "n": 3200,
+        "n_folds": 5
+      }
+    },
+    "z@mlp_10": {
+      "floor_set": {
+        "roc_auc_mean": 0.9897,
+        "roc_auc_std": 0.0029,
+        "pr_auc_mean": 0.9899,
+        "n": 3072,
+        "n_folds": 5
+      },
+      "all_images": {
+        "roc_auc_mean": 0.9656,
+        "roc_auc_std": 0.0067,
+        "pr_auc_mean": 0.973,
+        "n": 3200,
+        "n_folds": 5
+      }
+    },
+    "z@mlp_11": {
+      "floor_set": {
+        "roc_auc_mean": 0.9859,
+        "roc_auc_std": 0.0042,
+        "pr_auc_mean": 0.9851,
+        "n": 3072,
+        "n_folds": 5
+      },
+      "all_images": {
+        "roc_auc_mean": 0.9661,
+        "roc_auc_std": 0.0087,
+        "pr_auc_mean": 0.968,
+        "n": 3200,
+        "n_folds": 5
+      }
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "experiment": "2026-07-25_min-displacement-cw",
+  "label": "EXPLORATORY",
+  "n_images": 1600,
+  "n_clean_correct": 1536,
+  "n_success_any": 1600,
+  "n_floor": 1536,
+  "asr_attack_internal_all": 1.0,
+  "asr_on_clean_correct": 1.0,
+  "asr_compute_asr": 1.0,
+  "clean_accuracy": 0.96,
+  "attack_accuracy": 0.0,
+  "floor_definition": "per image, the smallest realized \u2016\u0394x\u2016 (mean-pooled, mlp_10) among steps of the c binary search whose top-1 was misclassified \u2014 an UPPER BOUND on the true minimum displacement (a smaller one may exist and was not found)",
+  "floor_set_definition": "success AND the model classified the CLEAN image correctly. The clean-correct condition is a post-hoc restriction (not a moved threshold): an already-misclassified image is 'attacked' at exactly zero displacement, which is an artifact, not a minimal attack. It removes n=64 zeros and therefore moves the headline UP \u2014 the conservative direction.",
+  "floor_dx_mlp10": {
+    "n": 1536,
+    "mean": 0.30482281834216945,
+    "std": 0.0926057230346262,
+    "median": 0.29803596436977386,
+    "q1": 0.23534705862402916,
+    "q3": 0.36794259399175644,
+    "iqr": 0.13259553536772728,
+    "min": 0.07999957352876663,
+    "max": 0.6923817992210388,
+    "frac_le_0.30": 0.5071614583333334,
+    "frac_le_0.09": 0.0013020833333333333
+  },
+  "floor_dx_mlp11": {
+    "n": 1536,
+    "mean": 0.6407181304869786,
+    "std": 0.30054119334758966,
+    "median": 0.5786536037921906,
+    "q1": 0.42917731404304504,
+    "q3": 0.8022458851337433,
+    "iqr": 0.37306857109069824,
+    "min": 0.09422525763511658,
+    "max": 2.1534926891326904,
+    "frac_le_0.30": 0.06901041666666667,
+    "frac_le_0.09": 0.0
+  },
+  "floor_dx_mlp10_unconditioned": {
+    "n": 1600,
+    "mean": 0.2926299056084827,
+    "std": 0.10863147814315376,
+    "median": 0.2931685745716095,
+    "q1": 0.22590159624814987,
+    "q3": 0.3654829412698746,
+    "iqr": 0.1395813450217247,
+    "min": 0.0,
+    "max": 0.6923817992210388,
+    "frac_le_0.30": 0.526875,
+    "frac_le_0.09": 0.04125
+  },
+  "dx_mlp10_all_images": {
+    "n": 1600,
+    "mean": 0.2926299056084827,
+    "std": 0.10863147814315376,
+    "median": 0.2931685745716095,
+    "q1": 0.22590159624814987,
+    "q3": 0.3654829412698746,
+    "iqr": 0.1395813450217247,
+    "min": 0.0,
+    "max": 0.6923817992210388,
+    "frac_le_0.30": 0.526875,
+    "frac_le_0.09": 0.04125
+  },
+  "input_l2_pixel_floor_set": {
+    "n": 1536,
+    "mean": 8.241013606770833,
+    "std": 1.2650828878581215,
+    "median": 8.38823,
+    "q1": 7.5487825,
+    "q3": 9.1418675,
+    "iqr": 1.5930850000000003,
+    "min": 1.56065,
+    "max": 10.8434,
+    "frac_le_0.30": 0.0,
+    "frac_le_0.09": 0.0
+  },
+  "input_l2_normalized_floor_set": {
+    "n": 1536,
+    "mean": 36.46705305989584,
+    "std": 5.601212104443578,
+    "median": 37.1084,
+    "q1": 33.394975,
+    "q3": 40.45125,
+    "iqr": 7.056274999999999,
+    "min": 6.90495,
+    "max": 47.9825,
+    "frac_le_0.30": 0.0,
+    "frac_le_0.09": 0.0
+  },
+  "input_linf_pixel_floor_set": {
+    "n": 1536,
+    "mean": 0.13994639108072915,
+    "std": 0.022191157457164417,
+    "median": 0.136886,
+    "q1": 0.124086,
+    "q3": 0.15186925,
+    "iqr": 0.02778325000000001,
+    "min": 0.0945219,
+    "max": 0.250331,
+    "frac_le_0.30": 1.0,
+    "frac_le_0.09": 0.0
+  },
+  "attack_params": {
+    "name": "cw_min_displacement",
+    "objective": "min ||h_L(x') - h_L(x)||_2^2 + c * max(margin, -kappa)",
+    "steps": 112,
+    "binary_search_steps": 8,
+    "lr": 0.01,
+    "c_init": 0.1,
+    "kappa": 0.0,
+    "chunk_size": 32,
+    "fwd_bwd_per_image": 896
+  },
+  "timing": {
+    "wall_seconds": 14037.6540081501,
+    "images_per_minute": 6.838749547770838,
+    "seconds_per_image_per_1000_steps": 9.791890351667202
+  },
+  "anchors": {
+    "benign_scale_threshold_dx": {
+      "value": 0.3,
+      "rationale": "pre-registered: jpeg matched-L2 \u2016\u0394x\u2016 @ mlp_10 = 0.2836"
+    },
+    "jpeg_matched_l2_dx_mlp10": {
+      "value": 0.2836050421046093,
+      "source": "experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json"
+    },
+    "stego_dx_mlp10": {
+      "value": 0.08972941535233986,
+      "source": "experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json"
+    },
+    "cw_input_l2_dx_mlp10": {
+      "value": 1.8109355782158674,
+      "source": "experiments/2026-07-21_cw-attack/outputs/full/displacement_summary.json"
+    },
+    "fgsm_eps0004_dx_mlp10": {
+      "value": 2.0011,
+      "source": "experiments/2026-07-22_h2-matched-dx/outputs/h2_matched_dx_summary.json (realized_mean_dx_mlp10.fgsm)"
+    },
+    "cw_input_l2_pixel_mean": {
+      "value": 1.1209843372883055,
+      "source": "experiments/2026-07-21_cw-attack/outputs/full/cw_input_l2.json"
+    }
+  },
+  "matched_displacement_contrast": {
+    "why": "the informative comparison is not the floor's AUC alone but the AUC of a BENIGN family at the same \u2016\u0394x\u2016 \u2014 that is what separates 'the detector reads displacement' from 'it reads structure'",
+    "benign_jpeg_matched_l2": {
+      "dx_mlp10": 0.2836050421046093,
+      "auc_z_mlp10": 0.6038115234375001,
+      "auc_z_source": "experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json (per_family.benign_jpeg_compression.roc_auc_mean)",
+      "dx_source": "experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json"
+    },
+    "caveat": "the two differ sharply in INPUT norm (see input_l2/linf above vs jpeg's normalized-space L2 6.907), so an input-driven out-of-distribution explanation is not excluded by this run"
+  }
+}

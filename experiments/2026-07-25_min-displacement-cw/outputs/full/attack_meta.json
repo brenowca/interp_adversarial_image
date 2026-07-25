@@ -1,0 +1,30 @@
+{
+  "clean_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_cw-attack/outputs/full/gen/attacks/clean",
+  "n_images": 1600,
+  "n_batch_files": 50,
+  "target_layer": "encoder.layers.encoder_layer_10.mlp",
+  "attack": {
+    "name": "cw_min_displacement",
+    "objective": "min ||h_L(x') - h_L(x)||_2^2 + c * max(margin, -kappa)",
+    "steps": 112,
+    "binary_search_steps": 8,
+    "lr": 0.01,
+    "c_init": 0.1,
+    "kappa": 0.0,
+    "chunk_size": 32,
+    "fwd_bwd_per_image": 896
+  },
+  "timing": {
+    "wall_seconds": 14037.6540081501,
+    "images_per_minute": 6.838749547770838,
+    "seconds_per_image_per_1000_steps": 9.791890351667202
+  },
+  "asr_internal": 1.0,
+  "pixel_box_check": {
+    "min": 2.682209014892578e-07,
+    "max": 0.9999997615814209,
+    "in_unit_box": true
+  },
+  "input_l2_pixel_mean": 7.911373138427734,
+  "input_l2_normalized_mean": 35.00837326049805
+}

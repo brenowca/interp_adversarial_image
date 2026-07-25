@@ -6,6 +6,72 @@ Convenção: entradas em ordem cronológica inversa (mais recente no topo). Data
 
 ---
 
+## 2026-07-25 — Ataque de deslocamento MÍNIMO: a célula vazia da matriz é ocupável (piso ≈ 0.30 @ mlp_10), mas o detector continua enxergando
+
+A célula vazia do §0 (`EXPERIMENT_PLAN_ATTACKS.md`) — *significado adversarial a
+deslocamento de escala benigna* — estava ocupada só por um **candidato**. O E7
+(`2026-07-21_cw-attack`) testou o candidato (CW-L2, norma de INPUT mínima) e ele caiu em
+‖Δx‖ = 1.811 @ mlp_10, escala do FGSM (2.001), não da benigna (jpeg matched-L2 0.284):
+norma de input mínima não compra deslocamento de ativação mínimo. Run
+`experiments/2026-07-25_min-displacement-cw/` (SHA 65c4be1; smoke 807618, full 807621
+4h41, re-análise 807686) ocupa a célula **por construção**, com atacante NOVO
+(`src/adv_interp/attacks/cw_min_displacement.py`, não é o torchattacks.CW): minimiza
+‖h_mlp10(x′) − h_mlp10(x)‖² + c·max(margin,−κ), reparam tanh em pixel [0,1], Adam interno
++ busca binária externa em c; pré-registro (piso = UPPER BOUND, ramos 1/2/3, banda benigna
+0.30) escrito ANTES do full.
+
+**Resultado (fontes: `outputs/full/{floor_summary,detection_auc,perp_parallel,verdict}.json`):**
+
+- **Piso ‖Δx‖ @ mlp_10 = 0.2980 (mediana), IQR [0.2353, 0.3679], mean 0.3048 ± 0.0926**,
+  sobre as 1536 imagens classificadas corretamente no clean — **ASR = 1.0000** nelas.
+  50.7% dos pisos ≤ 0.30. Ou seja: existe ataque funcional na escala de deslocamento do
+  jpeg matched-L2 (0.2836), 1 ordem abaixo do FGSM@0.004 (2.0011) e 6× abaixo do CW de
+  input-L2 (1.8109). **Veredito pré-registrado: ramo 1 — mas por um fio**; a descrição
+  honesta é que a distribuição do piso *encavala* a âncora benigna, não fica abaixo dela.
+- **Piso é upper bound.** `pareto_trace.csv` mostra a mediana estável em ≈0.307–0.315 de
+  c=0.1 até c=0.0125 antes da ASR degradar (busca fundeando, não estourando orçamento),
+  mas o run usou 112 passos internos em vez dos ~200 esboçados (realocação por throughput,
+  `params.yaml: attack.search_budget_rationale`) — e busca menos convergida só
+  SUPERESTIMA piso. Frase segura: "não achamos sucesso abaixo de ≈0.24 sob este ataque".
+- **O custo é pago em input, e não é sutil**: L∞ pixel mediana **0.1369** (34× o ε do
+  FGSM@0.004), L2 pixel 8.39. São imagens visivelmente perturbadas. É o ponto C-1 do §0
+  na forma mais afiada: norma de input e ‖Δx‖ não são só eixos distintos — eles se
+  *trocam* um pelo outro.
+- **[ADVISOR-PENDENTE] Assimetria a deslocamento casado.** Com ‖Δx‖ praticamente igual
+  (0.2980 vs jpeg 0.2836), AUC z = **0.9897** aqui contra **0.6038** do jpeg
+  (`2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json`) — ~0.39 de diferença onde
+  a leitura "detectabilidade é função de ‖Δx‖" prevê coincidência. Tem o formato do ramo
+  **(b)** pré-declarado do E7 ("‖Δx‖ pequeno E AUC ≥ ~0.8 → estrutura adversarial visível
+  além do deslocamento; muda a conclusão do paper, não o critério"). **Reporto, não
+  interpreto**: há explicação alternativa viva que este run não exclui — a perturbação de
+  input é enorme comparada à do jpeg, então o deslocamento, pequeno em norma, pode apenas
+  apontar para fora da variedade dos dados, e uma sonda linear em 768 dims lê *direção*
+  sem ler magnitude. Separar "estrutura adversarial" de "direção OOD induzida pelo input"
+  exige um controle que este run não tem (família benigna casada no L∞ do piso, ou o mesmo
+  ataque restrito a norma de input tipo-jpeg). Decisão de escopo é do Breno.
+- **Eixo mecanismo (E12), consistente e mais afiado**: 92.40% da energia do deslocamento-
+  piso é ⊥ ao subespaço funcional no head rep (FGSM: 87.75%), e o sinal do detector mora
+  lá — AUC ⊥ 0.9997 ≈ full 0.9996, ∥ sozinho 0.7804. Local no mlp_10 (n=256): 98.66% ⊥ e
+  ∥ sozinho **0.5179 (acaso)**. Mesmo num ataque otimizado para mover a ativação o mínimo
+  possível, o detector lê a parte do deslocamento que *não* é o ataque.
+- Ressalva: `z@mlp_11` usa SAE com `dead_feature_fraction` 0.366 (falha o gate 0.30; FVE
+  0.947 passa) — reportado como medido, não relaxado.
+
+**Dois bugs achados pelos próprios sanity checks do run (e corrigidos sem re-rodar o
+ataque):** (1) `collect_activations` renumera os batches por índice de enumeração sobre
+`sorted(glob)`, então relê-los ordenados **permuta** os blocos assim que há ≥11 arquivos
+(`batch_10` < `batch_2`) — o arquivo de ativação `batch_10` continha o bloco `batch_18`
+dos records. Um smoke de 3 batches **não pode** pegar isso (permutação = identidade). O
+join agora é feito casando vetores de labels bloco a bloco (bijeção verificada); o
+cross-check atacante-vs-`compute_displacement` caiu de 0.548 para 6.66e-07. Isso é risco
+latente para qualquer join por-exemplo futuro, não só deste experimento. (2) 64 imagens
+(= 1 − clean_acc 0.96) já são classificadas errado, então a busca "vence" no passo 0 com
+deslocamento **zero**; não são ataques. O floor set agora condiciona em clean-correct, o
+que *remove 64 zeros* e move a manchete para **cima** (0.2932 → 0.2980) — direção
+conservadora. Duas contagens independentes batem (64 == 64).
+
+---
+
 ## 2026-07-23 — Replicação 5-seed do E1 matched-‖Δx‖: **REPLICA** (gap ≤ 0 estável; assimetria estatística fechada)
 
 O resultado-dobradiça do paper (E1, `2026-07-22_h2-matched-dx`: com benignos casados no
