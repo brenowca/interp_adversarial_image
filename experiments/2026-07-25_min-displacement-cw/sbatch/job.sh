@@ -26,7 +26,7 @@ set -euo pipefail
 stamp() { date '+%H:%M:%S'; }; hb() { echo "===[$(stamp)] $*"; }
 
 SOURCE_REPO=/home/users/bwsrdcarvalho/repos/interp_adversarial_image
-SOURCE_SHA=__PIN_ME__
+SOURCE_SHA=65c4be146cce1f4697ffbb464d517d1d4bf6e04f
 EXPDIR=$SOURCE_REPO/experiments/2026-07-25_min-displacement-cw
 WORKTREE=${SCRATCH:-/tmp}/worktree-${SLURM_JOB_ID:-local}
 
