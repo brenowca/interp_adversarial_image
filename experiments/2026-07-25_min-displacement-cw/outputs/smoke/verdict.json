@@ -1,0 +1,8 @@
+{
+  "branch": "3 \u2014 gradual trade-off between the benign band and the FGSM scale",
+  "floor_median_dx_mlp10": 0.4240005761384964,
+  "frac_floor_le_0.30": 0.13541666666666666,
+  "auc_x_mlp10_floor_set": 0.9705,
+  "auc_z_mlp10_floor_set": 0.9327,
+  "caveat": "the floor is an upper bound on the minimum: it says a successful attack exists at that displacement, never that none exists below it"
+}

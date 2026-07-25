@@ -1,0 +1,45 @@
+{
+  "clean_alignment_ok": true,
+  "labels_n": 96,
+  "pixel_box_check": {
+    "min": 3.8743019104003906e-07,
+    "max": 0.9999996423721313,
+    "in_unit_box": true
+  },
+  "normalization_space": "attack optimized in pixel [0,1] via tanh reparam; no clamp in normalized space (bug n\u00ba1 guard)",
+  "layer_provenance": {
+    "attack_objective_layer": "encoder.layers.encoder_layer_10.mlp",
+    "displacement_layers_measured": [
+      "mlp_10",
+      "mlp_11"
+    ],
+    "sae_mlp10": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae_health.json",
+    "sae_mlp11": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_11/sae/sae_health.json"
+  },
+  "internal_vs_canonical_dx_mlp10": {
+    "max_abs_diff": 3.663406372034217e-06,
+    "ok": true,
+    "note": "attacker's own \u2016\u0394h\u2016 vs cli/compute_displacement on collected activations \u2014 must agree to float noise"
+  },
+  "asr_internal_vs_compute_asr": {
+    "internal": 1.0,
+    "compute_asr": 1.0,
+    "clean_accuracy": 0.9479166666666666,
+    "note": "compute_asr is (clean_acc - attack_acc)/clean_acc over ALL images; internal is the per-image flip rate of the returned candidates \u2014 they differ where the model was already wrong on the clean image"
+  },
+  "sae_gates": {
+    "mlp_10": {
+      "reconstruction_fve": 0.93780442207144,
+      "dead_feature_fraction": 0.0302734375,
+      "fve_gate_pass": true,
+      "dead_gate_pass": true
+    },
+    "mlp_11": {
+      "reconstruction_fve": 0.947344380421001,
+      "dead_feature_fraction": 0.3662109375,
+      "fve_gate_pass": true,
+      "dead_gate_pass": false
+    },
+    "note": "reported as measured; gates are NOT relaxed. A failed gate makes that layer's z reading untrustworthy, not the x reading."
+  }
+}

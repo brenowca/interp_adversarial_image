@@ -31,11 +31,21 @@ attack:
   representation: mean_pooled_activation_at_target_layer
   margin: "logit_true - max_{i!=true} logit_i (CW f6)"
   kappa: 0.0
-  steps: 200                           # inner Adam steps (smoke: 50)
+  steps: 112                           # inner Adam steps (smoke: 50)
   binary_search_steps: 8               # outer search on c (smoke: 4)
   lr: 0.01
-  c_init: 1.0
+  c_init: 0.1
   c_schedule: "halve on success; x10 while no upper bound (standard CW)"
+  search_budget_rationale: >
+    Optimizer settings (NOT any pre-registered definition) were fixed from the smoke
+    (job 807618, 96 images): measured 9.78 s/image/1000 fwd+bwd steps, so 1600 images
+    × 896 steps ≈ 3.9 GPU-h — inside the 4 GPU-h guardrail. The smoke also showed the
+    search succeeds at every c tried (ASR 1.0 from c=1.0 down to c=0.125) with ‖Δx‖
+    still falling, so the budget was moved from longer inner solves (200 → 112) to
+    more outer steps from a lower start (c_init 1.0 → 0.1, reaching c≈8e-4), which is
+    what actually drives the displacement down. Direction of the bias is explicit:
+    a less-converged search can only OVERSTATE the floor, and the floor is already
+    reported as an upper bound — tuning searches harder, it never moves a threshold.
   chunk_size: 32                       # GPU throughput knob only; on-disk layout unchanged
   not_torchattacks_cw: >
     torchattacks.CW minimizes the INPUT L2 (that is E7, 2026-07-21_cw-attack).

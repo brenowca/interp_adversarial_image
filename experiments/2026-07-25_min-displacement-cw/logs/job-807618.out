@@ -1,0 +1,208 @@
+===[11:32:58] node=poti5 job=807618 RUN_TAG=smoke MAX_BATCHES=3 STEPS=50 BSS=4
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+===[11:32:58] git worktree add /scratch/bwsrdcarvalho//worktree-807618 @ 65c4be146cce1f4697ffbb464d517d1d4bf6e04f
+HEAD is now at 65c4be1 exp(2026-07-25_min-displacement-cw): scaffold — minimal-DISPLACEMENT CW attacker (new src module + contract tests), pre-registered README/params (floor = upper bound; branches 1/2/3), drivers e sbatch
+===[11:33:09] adv_interp resolves to: /scratch/bwsrdcarvalho/worktree-807618/src/adv_interp
+===[11:33:09] reuse OK: clean=50 batch files; SAE mlp_10 + mlp_11 present
+===[11:33:09] 0. pytest: attacker contract + jspace + displacement
+........                                                                 [100%]
+8 passed in 6.16s
+===[11:33:20] 1. run_attack.py — min-displacement CW (200 fwd+bwd per image)
+===[11:33:38] model on cuda:0; target_layer=encoder.layers.encoder_layer_10.mlp
+===[11:33:38] 3 clean batch files (sorted order): ['batch_0.pt', 'batch_1.pt', 'batch_10.pt']...
+===[11:33:38] n=96 images, per-file sizes [32, 32, 32]... device=cuda:0
+===[11:34:41] chunk 0-32 | 32/96 imgs | 1.1 min elapsed | 30.3 img/min | ETA 2.1 min | ASR so far 1.000
+===[11:35:43] chunk 32-64 | 64/96 imgs | 2.1 min elapsed | 30.6 img/min | ETA 1.0 min | ASR so far 1.000
+===[11:36:46] chunk 64-96 | 96/96 imgs | 3.1 min elapsed | 30.7 img/min | ETA 0.0 min | ASR so far 1.000
+===[11:36:46] attack done in 3.1 min (200 fwd+bwd/image)
+===[11:36:48] wrote 3 adversarial batches (names match clean exactly)
+===[11:36:48] wrote attack_records.csv (96 rows, ASR=1.0000)
+===[11:36:48] trace step 0: c~1 ASR=1.000 dx_mean=0.5104 AUC(x)=0.9695
+===[11:36:48] trace step 1: c~0.5 ASR=1.000 dx_mean=0.4816 AUC(x)=0.9734
+===[11:36:48] trace step 2: c~0.25 ASR=1.000 dx_mean=0.4665 AUC(x)=0.9756
+===[11:36:48] trace step 3: c~0.125 ASR=1.000 dx_mean=0.4541 AUC(x)=0.9737
+===[11:36:48] wrote pareto_trace.csv (4 steps)
+===[11:36:48] wrote attack_meta.json
+{
+  "clean_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-21_cw-attack/outputs/full/gen/attacks/clean",
+  "n_images": 96,
+  "n_batch_files": 3,
+  "target_layer": "encoder.layers.encoder_layer_10.mlp",
+  "attack": {
+    "name": "cw_min_displacement",
+    "objective": "min ||h_L(x') - h_L(x)||_2^2 + c * max(margin, -kappa)",
+    "steps": 50,
+    "binary_search_steps": 4,
+    "lr": 0.01,
+    "c_init": 1.0,
+    "kappa": 0.0,
+    "chunk_size": 32,
+    "fwd_bwd_per_image": 200
+  },
+  "timing": {
+    "wall_seconds": 187.7348918914795,
+    "images_per_minute": 30.681563464129933,
+    "seconds_per_image_per_1000_steps": 9.777858952681223
+  },
+  "asr_internal": 1.0,
+  "pixel_box_check": {
+    "min": 3.8743019104003906e-07,
+    "max": 0.9999996423721313,
+    "in_unit_box": true
+  },
+  "input_l2_pixel_mean": 7.701761722564697,
+  "input_l2_normalized_mean": 34.0822639465332
+}
+===[11:36:49] 2. collect_activations: clean + cw_mindisp
+===[11:37:01] 3. compute_asr: cw_mindisp
+{
+  "attacks_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/smoke/gen/attacks",
+  "clean_name": "clean",
+  "attack_name": "cw_mindisp",
+  "clean_accuracy": 0.9479166666666666,
+  "attack_accuracy": 0.0,
+  "attack_success_rate": 1.0,
+  "n_clean": 96,
+  "n_attack": 96
+}
+===[11:37:09] 4. compute_displacement clean-vs-cw_mindisp @ mlp_10
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/smoke/displacement_cw_mindisp_mlp_10.csv (96 rows, family=cw_mindisp layer=mlp_10)
+===[11:37:11] 4. compute_displacement clean-vs-cw_mindisp @ mlp_11
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/smoke/displacement_cw_mindisp_mlp_11.csv (96 rows, family=cw_mindisp layer=mlp_11)
+===[11:37:12] 5a. encode_latents @ mlp_10 (reused clean-only ε=0.004 SAE)
+===[11:37:14] 5b. encode_latents @ mlp_11 (reused clean-only SAE from 2026-07-22 E1)
+===[11:37:16] 6. jspace_floor.py (E12a exact @ head rep + E12b local @ mlp_10)
+floor set: 96/96 images (attack succeeded)
+E12a: {
+  "J_shape": [
+    10,
+    768
+  ],
+  "displacement": {
+    "mean_frac_energy_par": 0.07815477202087935,
+    "mean_frac_energy_perp": 0.9218452279791206,
+    "mean_norm_par": 4.072757025087785,
+    "mean_norm_perp": 14.001598855707087,
+    "mean_norm_total": 14.615436553955078,
+    "n": 96
+  },
+  "projection_ablation": {
+    "auc_full": 0.9797783933518005,
+    "auc_perp": 0.9722991689750693,
+    "auc_par": 0.7857617728531856
+  }
+}
+  local jacobians 32/32
+E12b: {
+  "J_shape": [
+    10,
+    768
+  ],
+  "n_images": 32,
+  "displacement": {
+    "mean_frac_energy_par": 0.01543400969964561,
+    "mean_frac_energy_perp": 0.9845659903003544,
+    "mean_norm_par": 0.05439820949654518,
+    "mean_norm_perp": 0.447596662907605,
+    "mean_norm_total": 0.4510906934738159,
+    "n": 32
+  },
+  "projection_ablation": {
+    "auc_full": 0.9944444444444445,
+    "auc_perp": 0.9599773242630386,
+    "auc_par": 0.5522675736961451,
+    "note": "per-example projector P_i from the clean-point Jacobian; n is capped by --e12b-max-images, so these AUCs are noisier than the E12a ones"
+  }
+}
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/smoke/perp_parallel.json
+===[11:37:25] 7. analyze.py → min_displacement_floor.csv / floor_summary.json / detection_auc.json / sanity.json
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/smoke/min_displacement_floor.csv (96 rows)
+{
+  "n_images": 96,
+  "n_floor": 96,
+  "asr_attack_internal": 1.0,
+  "floor_dx_mlp10_success_only": {
+    "n": 96,
+    "mean": 0.44337848061695695,
+    "std": 0.17024432666961237,
+    "median": 0.4240005761384964,
+    "q1": 0.361983098089695,
+    "q3": 0.5443086922168732,
+    "iqr": 0.1823255941271782,
+    "min": 0.0,
+    "max": 1.023106336593628,
+    "frac_le_0.30": 0.13541666666666666,
+    "frac_le_0.09": 0.052083333333333336
+  }
+}
+{
+  "x@mlp_10": 0.9705,
+  "x@mlp_11": 0.9594,
+  "z@mlp_10": 0.9327,
+  "z@mlp_11": 0.9326
+}
+{
+  "clean_alignment_ok": true,
+  "labels_n": 96,
+  "pixel_box_check": {
+    "min": 3.8743019104003906e-07,
+    "max": 0.9999996423721313,
+    "in_unit_box": true
+  },
+  "normalization_space": "attack optimized in pixel [0,1] via tanh reparam; no clamp in normalized space (bug n\u00ba1 guard)",
+  "layer_provenance": {
+    "attack_objective_layer": "encoder.layers.encoder_layer_10.mlp",
+    "displacement_layers_measured": [
+      "mlp_10",
+      "mlp_11"
+    ],
+    "sae_mlp10": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-23_corrected-rerun/outputs/h1_sweep/0004/sae/sae/sae_health.json",
+    "sae_mlp11": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_11/sae/sae_health.json"
+  },
+  "internal_vs_canonical_dx_mlp10": {
+    "max_abs_diff": 3.663406372034217e-06,
+    "ok": true,
+    "note": "attacker's own \u2016\u0394h\u2016 vs cli/compute_displacement on collected activations \u2014 must agree to float noise"
+  },
+  "asr_internal_vs_compute_asr": {
+    "internal": 1.0,
+    "compute_asr": 1.0,
+    "clean_accuracy": 0.9479166666666666,
+    "note": "compute_asr is (clean_acc - attack_acc)/clean_acc over ALL images; internal is the per-image flip rate of the returned candidates \u2014 they differ where the model was already wrong on the clean image"
+  },
+  "sae_gates": {
+    "mlp_10": {
+      "reconstruction_fve": 0.93780442207144,
+      "dead_feature_fraction": 0.0302734375,
+      "fve_gate_pass": true,
+      "dead_gate_pass": true
+    },
+    "mlp_11": {
+      "reconstruction_fve": 0.947344380421001,
+      "dead_feature_fraction": 0.3662109375,
+      "fve_gate_pass": true,
+      "dead_gate_pass": false
+    },
+    "note": "reported as measured; gates are NOT relaxed. A failed gate makes that layer's z reading untrustworthy, not the x reading."
+  }
+}
+{
+  "branch": "3 \u2014 gradual trade-off between the benign band and the FGSM scale",
+  "floor_median_dx_mlp10": 0.4240005761384964,
+  "frac_floor_le_0.30": 0.13541666666666666,
+  "auc_x_mlp10_floor_set": 0.9705,
+  "auc_z_mlp10_floor_set": 0.9327,
+  "caveat": "the floor is an upper bound on the minimum: it says a successful attack exists at that displacement, never that none exists below it"
+}
+===[11:37:29] SUMMARY (smoke) — every number below is read back from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-25_min-displacement-cw/outputs/smoke
+n=96  floor set=96  ASR(internal)=1.000  ASR(compute_asr)=1.000
+floor ‖Δx‖ mlp_10 : median=0.4240 IQR=[0.3620,0.5443] mean=0.4434±0.1702  frac≤0.30=0.135
+floor ‖Δx‖ mlp_11 : median=0.7027  frac≤0.30=0.083
+anchors           : jpeg 0.284 | stego 0.090 | CW(input-L2) 1.811 | FGSM@0.004 2.001
+AUC x@mlp_10   floor=0.9705±0.0323  all=0.9705
+AUC x@mlp_11   floor=0.9594±0.0366  all=0.9594
+AUC z@mlp_10   floor=0.9327±0.0364  all=0.9327
+AUC z@mlp_11   floor=0.9326±0.0478  all=0.9326
+VERDICT branch: 3 — gradual trade-off between the benign band and the FGSM scale
+===[11:37:29] DONE — smoke

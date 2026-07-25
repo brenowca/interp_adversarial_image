@@ -1,0 +1,56 @@
+{
+  "floor_set": {
+    "n_total": 96,
+    "n_floor": 96,
+    "definition": "images with >=1 successful step in the c search (top-1 flipped)"
+  },
+  "variant": "cw_mindisp",
+  "target_layer_e12b": "encoder.layers.encoder_layer_10.mlp",
+  "e12a_head_rep": {
+    "J_shape": [
+      10,
+      768
+    ],
+    "displacement": {
+      "mean_frac_energy_par": 0.07815477202087935,
+      "mean_frac_energy_perp": 0.9218452279791206,
+      "mean_norm_par": 4.072757025087785,
+      "mean_norm_perp": 14.001598855707087,
+      "mean_norm_total": 14.615436553955078,
+      "n": 96
+    },
+    "projection_ablation": {
+      "auc_full": 0.9797783933518005,
+      "auc_perp": 0.9722991689750693,
+      "auc_par": 0.7857617728531856
+    }
+  },
+  "e12b_local_mlp": {
+    "J_shape": [
+      10,
+      768
+    ],
+    "n_images": 32,
+    "displacement": {
+      "mean_frac_energy_par": 0.01543400969964561,
+      "mean_frac_energy_perp": 0.9845659903003544,
+      "mean_norm_par": 0.05439820949654518,
+      "mean_norm_perp": 0.447596662907605,
+      "mean_norm_total": 0.4510906934738159,
+      "n": 32
+    },
+    "projection_ablation": {
+      "auc_full": 0.9944444444444445,
+      "auc_perp": 0.9599773242630386,
+      "auc_par": 0.5522675736961451,
+      "note": "per-example projector P_i from the clean-point Jacobian; n is capped by --e12b-max-images, so these AUCs are noisier than the E12a ones"
+    }
+  },
+  "anchors_fgsm_eps0004_e12a": {
+    "source": "experiments/2026-07-21_jacobian/outputs/e12a_full/jacobian_metrics.json",
+    "mean_frac_energy_perp": 0.877479079504087,
+    "auc_full": 0.9679433593750002,
+    "auc_perp": 0.9667148437499999,
+    "auc_par": 0.6939648437500001
+  }
+}

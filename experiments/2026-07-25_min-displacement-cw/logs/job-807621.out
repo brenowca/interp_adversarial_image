@@ -1,0 +1,14 @@
+===[11:39:43] node=poti5 job=807621 RUN_TAG=full MAX_BATCHES=50 STEPS=112 BSS=8
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+===[11:39:43] git worktree add /scratch/bwsrdcarvalho//worktree-807621 @ 65c4be146cce1f4697ffbb464d517d1d4bf6e04f
+HEAD is now at 65c4be1 exp(2026-07-25_min-displacement-cw): scaffold — minimal-DISPLACEMENT CW attacker (new src module + contract tests), pre-registered README/params (floor = upper bound; branches 1/2/3), drivers e sbatch
+===[11:39:44] adv_interp resolves to: /scratch/bwsrdcarvalho/worktree-807621/src/adv_interp
+===[11:39:44] reuse OK: clean=50 batch files; SAE mlp_10 + mlp_11 present
+===[11:39:44] 0. pytest: attacker contract + jspace + displacement
+........                                                                 [100%]
+8 passed in 4.95s
+===[11:39:50] 1. run_attack.py — min-displacement CW (896 fwd+bwd per image)
+===[11:39:58] model on cuda:0; target_layer=encoder.layers.encoder_layer_10.mlp
+===[11:39:58] 50 clean batch files (sorted order): ['batch_0.pt', 'batch_1.pt', 'batch_10.pt', 'batch_11.pt', 'batch_12.pt']...
+===[11:39:58] n=1600 images, per-file sizes [32, 32, 32]... device=cuda:0

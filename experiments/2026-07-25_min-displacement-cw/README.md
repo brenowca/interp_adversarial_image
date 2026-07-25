@@ -105,9 +105,16 @@ sbatch experiments/2026-07-25_min-displacement-cw/sbatch/job.sh
 
 ## Status
 
-- [ ] smoke (`RUN_TAG=smoke`, MAX_BATCHES=3) — chain end-to-end, attacker converges,
-      all deliverables written, throughput measured
-- [ ] full (MAX_BATCHES=50)
+- [x] smoke (job **807618**, `RUN_TAG=smoke`, MAX_BATCHES=3, STEPS=50, BSS=4) —
+      COMPLETED 4:32 on poti5 (RTX 4070), exit 0. Chain end-to-end; all deliverables
+      written; sanity all green (`clean_alignment_ok` true, attacker ‖Δx‖ vs
+      `compute_displacement` max diff 3.7e-6, pixel box [3.9e-7, 1.0], ASR 1.000 both
+      ways). Throughput **9.78 s/image/1000 fwd+bwd steps**. Diagnostics only, not
+      citable: floor median 0.424 @ mlp_10, 13.5% ≤ 0.30, and ‖Δx‖ still falling at
+      the last search step ⇒ full run gets more outer steps from a lower `c_init`
+      (see `params.yaml: attack.search_budget_rationale`).
+- [ ] full (job **807621**, MAX_BATCHES=50, STEPS=112, BSS=8, c_init=0.1 → 896
+      fwd+bwd per image ≈ 3.9 GPU-h)
 - [ ] README VERDICT + honest reading paragraph; `RESEARCH_LOG.md` entry drafted
       (interpretation advisor-pending)
 

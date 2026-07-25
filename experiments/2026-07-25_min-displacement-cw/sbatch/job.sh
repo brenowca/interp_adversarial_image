@@ -32,10 +32,15 @@ WORKTREE=${SCRATCH:-/tmp}/worktree-${SLURM_JOB_ID:-local}
 
 RUN_TAG=${RUN_TAG:-full}
 MAX_BATCHES=${MAX_BATCHES:-50}          # 50 → the same 1600 source images as E7
-STEPS=${STEPS:-200}                     # inner Adam steps
+# Full-run search budget, set from the smoke's MEASURED throughput (job 807618:
+# 9.78 s per image per 1000 fwd+bwd steps on an RTX 4070) so 1600 images × 896 steps
+# lands at ~3.9 GPU-h, inside the 4 GPU-h guardrail. The smoke also showed the search
+# never fails (ASR 1.0 at every c) and ‖Δx‖ was still falling at c=0.125, so budget
+# goes to MORE outer steps from a LOWER starting c rather than to longer inner solves.
+STEPS=${STEPS:-112}                     # inner Adam steps
 BSS=${BSS:-8}                           # outer binary-search steps on c
 LR=${LR:-0.01}
-C_INIT=${C_INIT:-1.0}
+C_INIT=${C_INIT:-0.1}
 KAPPA=${KAPPA:-0.0}
 CHUNK=${CHUNK:-32}                      # images optimized at once (GPU knob only)
 E12B_MAX=${E12B_MAX:-256}

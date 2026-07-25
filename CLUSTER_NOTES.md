@@ -418,3 +418,28 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
       reescrever/remover — consumir outputs/multiseed_summary.csv.
 - [ ] git: commits da sessão multi-seed (scaffold ed60af3 + notes + resultados)
       pendentes de push (Breno pushuga, guardrail 1).
+
+## 2026-07-25 (sessão min-displacement CW)
+- Scaffold `experiments/2026-07-25_min-displacement-cw/` (commits 65c4be1 + e8abd0b):
+  ocupa por construção a célula vazia da matriz de desenho §0 (significado adversarial
+  a deslocamento de escala benigna). **Código novo** `src/adv_interp/attacks/
+  cw_min_displacement.py` (NÃO é torchattacks.CW — aquele minimiza L2 de INPUT, que é
+  o E7): minimiza ‖Δh_mlp10‖² + c·max(margin,−κ), tanh reparam em pixel [0,1], Adam
+  interno + busca binária externa em c. Contract tests em `tests/test_cw_min_displacement.py`
+  (sucesso⇒flip, monotonicidade da busca em c, clip em [0,1], ‖Δx‖ consistente com
+  compute_displacement). Pré-registro (piso = UPPER BOUND; ramos 1/2/3; banda benigna
+  0.30 ancorada em jpeg matched-L2 0.2836) escrito ANTES do full.
+- Job **807618** SMOKE COMPLETED (4:32, poti5/RTX 4070, exit 0): 8 estágios OK, os 7
+  artefatos escritos, sanity all-green (clean_alignment_ok, ‖Δx‖ interno vs canônico
+  diff 3.7e-6, pixel box OK, ASR 1.000 interno == compute_asr). Throughput medido:
+  9.78 s/imagem/1000 passos fwd+bwd.
+- Job **807621** FULL submitted (1600 imgs, STEPS=112 BSS=8 c_init=0.1 → 896 passos/
+  imagem ≈ **3.9 GPU-h** estimadas, dentro do guardrail de 4 GPU-h). O brief pedia
+  ~200 passos internos e 7-9 externos (= 6-8 GPU-h); realoquei o orçamento para mais
+  passos EXTERNOS a partir de c menor (o que de fato derruba ‖Δx‖ — smoke mostrou ASR
+  1.0 em todo c testado e ‖Δx‖ ainda caindo no último passo). Viés explícito: busca
+  menos convergida só SUPERESTIMA o piso, que já é reportado como upper bound.
+- [ ] **DECISÃO Breno**: `z@mlp_11` usa o SAE clean-only reusado de 2026-07-22 E1, cujo
+      `dead_feature_fraction` = 0.366 **falha** o gate de 0.30 (FVE 0.947 passa). Gate
+      reportado como medido, NÃO relaxado — mesma pendência já aberta em 2026-07-23.
+- [ ] git: commits desta sessão pendentes de push (Breno pushuga, guardrail 1).

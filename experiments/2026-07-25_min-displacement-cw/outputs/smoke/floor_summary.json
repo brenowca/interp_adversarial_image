@@ -1,0 +1,118 @@
+{
+  "experiment": "2026-07-25_min-displacement-cw",
+  "label": "EXPLORATORY",
+  "n_images": 96,
+  "n_floor": 96,
+  "asr_attack_internal": 1.0,
+  "asr_compute_asr": 1.0,
+  "clean_accuracy": 0.9479166666666666,
+  "attack_accuracy": 0.0,
+  "floor_definition": "per image, the smallest realized \u2016\u0394x\u2016 (mean-pooled, mlp_10) among steps of the c binary search whose top-1 was misclassified \u2014 an UPPER BOUND on the true minimum displacement (a smaller one may exist and was not found)",
+  "floor_dx_mlp10_success_only": {
+    "n": 96,
+    "mean": 0.44337848061695695,
+    "std": 0.17024432666961237,
+    "median": 0.4240005761384964,
+    "q1": 0.361983098089695,
+    "q3": 0.5443086922168732,
+    "iqr": 0.1823255941271782,
+    "min": 0.0,
+    "max": 1.023106336593628,
+    "frac_le_0.30": 0.13541666666666666,
+    "frac_le_0.09": 0.052083333333333336
+  },
+  "floor_dx_mlp11_success_only": {
+    "n": 96,
+    "mean": 0.7772177035609881,
+    "std": 0.4361294764333167,
+    "median": 0.7026714980602264,
+    "q1": 0.4930587038397789,
+    "q3": 0.9700899124145508,
+    "iqr": 0.4770312085747719,
+    "min": 0.0,
+    "max": 1.8495830297470093,
+    "frac_le_0.30": 0.08333333333333333,
+    "frac_le_0.09": 0.052083333333333336
+  },
+  "dx_mlp10_all_images": {
+    "n": 96,
+    "mean": 0.44337848061695695,
+    "std": 0.17024432666961237,
+    "median": 0.4240005761384964,
+    "q1": 0.361983098089695,
+    "q3": 0.5443086922168732,
+    "iqr": 0.1823255941271782,
+    "min": 0.0,
+    "max": 1.023106336593628,
+    "frac_le_0.30": 0.13541666666666666,
+    "frac_le_0.09": 0.052083333333333336
+  },
+  "input_l2_pixel_success_only": {
+    "n": 96,
+    "mean": 7.701761409172813,
+    "std": 2.122598820615126,
+    "median": 8.229565000000001,
+    "q1": 7.35292,
+    "q3": 8.85019,
+    "iqr": 1.4972699999999994,
+    "min": 3.93676e-06,
+    "max": 10.1379,
+    "frac_le_0.30": 0.052083333333333336,
+    "frac_le_0.09": 0.052083333333333336
+  },
+  "input_l2_normalized_success_only": {
+    "n": 96,
+    "mean": 34.08226579280625,
+    "std": 9.393223466713694,
+    "median": 36.447199999999995,
+    "q1": 32.5158,
+    "q3": 39.1496,
+    "iqr": 6.633800000000001,
+    "min": 1.81253e-05,
+    "max": 44.8756,
+    "frac_le_0.30": 0.052083333333333336,
+    "frac_le_0.09": 0.052083333333333336
+  },
+  "attack_params": {
+    "name": "cw_min_displacement",
+    "objective": "min ||h_L(x') - h_L(x)||_2^2 + c * max(margin, -kappa)",
+    "steps": 50,
+    "binary_search_steps": 4,
+    "lr": 0.01,
+    "c_init": 1.0,
+    "kappa": 0.0,
+    "chunk_size": 32,
+    "fwd_bwd_per_image": 200
+  },
+  "timing": {
+    "wall_seconds": 187.7348918914795,
+    "images_per_minute": 30.681563464129933,
+    "seconds_per_image_per_1000_steps": 9.777858952681223
+  },
+  "anchors": {
+    "benign_scale_threshold_dx": {
+      "value": 0.3,
+      "rationale": "pre-registered: jpeg matched-L2 \u2016\u0394x\u2016 @ mlp_10 = 0.2836"
+    },
+    "jpeg_matched_l2_dx_mlp10": {
+      "value": 0.2836050421046093,
+      "source": "experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json"
+    },
+    "stego_dx_mlp10": {
+      "value": 0.08972941535233986,
+      "source": "experiments/2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json"
+    },
+    "cw_input_l2_dx_mlp10": {
+      "value": 1.8109355782158674,
+      "source": "experiments/2026-07-21_cw-attack/outputs/full/displacement_summary.json"
+    },
+    "fgsm_eps0004_dx_mlp10": {
+      "value": 2.0011,
+      "source": "experiments/2026-07-22_h2-matched-dx/outputs/h2_matched_dx_summary.json (realized_mean_dx_mlp10.fgsm)"
+    },
+    "cw_input_l2_pixel_mean": {
+      "value": 1.1209843372883055,
+      "source": "experiments/2026-07-21_cw-attack/outputs/full/cw_input_l2.json"
+    }
+  }
+}
