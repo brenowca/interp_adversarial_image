@@ -136,6 +136,9 @@ sbatch experiments/2026-07-25_min-displacement-cw/sbatch/job.sh
 - [x] README VERDICT + honest reading; `RESEARCH_LOG.md` entry drafted
       (interpretation advisor-pending)
 
+> ⚠️ `outputs/smoke/` predates both fixes below (old schema, unconditioned floor set) and
+> its heavy dirs were deleted. It is a plumbing record only — **do not cite it**.
+
 ## Results (all read from files under `outputs/full/`)
 
 | Metric | Value | Source |
