@@ -148,8 +148,11 @@ def main() -> None:
     # ---- write adversarial batches with the SAME file names as clean ----
     off = 0
     for f, size in zip(files, sizes):
+        # .clone() is load-bearing: torch.save on a SLICE serializes the whole underlying
+        # storage, so each 19 MB batch would be written as a 963 MB file (45 GB per run).
         torch.save(
-            {"images": adv_all[off:off + size], "labels": labels_all[off:off + size]},
+            {"images": adv_all[off:off + size].clone(),
+             "labels": labels_all[off:off + size].clone()},
             out / "gen" / "attacks" / "cw_mindisp" / f.name,
         )
         off += size

@@ -471,3 +471,9 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
       norma de input tipo-jpeg). **Não submeti nada disso** — é decisão de escopo.
 - [ ] git: commits desta sessão (scaffold 65c4be1, pin e8abd0b, smoke/full/re-análise)
       pendentes de push (Breno pushuga, guardrail 1).
+- **Bug de disco (corrigido)**: `torch.save` sobre um SLICE serializa o storage inteiro —
+  cada batch adversarial de 19 MB virou arquivo de 963 MB (48.17 GB no run). `run_attack.py`
+  agora faz `.clone()` antes de salvar; job **807690** recompactou os 50 arquivos existentes
+  com verificação sha256 por arquivo (conteúdo idêntico): **48.17 GB → 0.96 GB**, 47 GB
+  devolvidos ao /home compartilhado. Nada disso afeta números — os valores sempre foram
+  corretos, só o empacotamento era desperdício.
