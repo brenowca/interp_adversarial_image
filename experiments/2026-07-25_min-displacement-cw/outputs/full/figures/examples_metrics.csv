@@ -1,0 +1,6 @@
+tag,file,idx,true,pred_clean,pred_cw,pred_mindisp,dx_mlp10_cw,dx_mlp10_mindisp,linf_px_cw,linf_px_mindisp,l2_px_cw,l2_px_mindisp
+min,batch_37.pt,4,ship,ship,airplane,airplane,0.2543,0.0806,0.0174,0.1216,0.5829,3.4494
+Q1,batch_0.pt,3,ship,ship,airplane,airplane,1.5983,0.2354,0.0226,0.1824,1.0489,8.9688
+mediana,batch_21.pt,4,horse,horse,deer,deer,1.6734,0.2981,0.0231,0.1616,1.0413,9.6923
+Q3,batch_44.pt,4,cat,cat,frog,dog,0.8379,0.3673,0.0171,0.1556,1.0726,8.6205
+max,batch_6.pt,7,frog,frog,cat,bird,5.782,0.6925,0.0292,0.1527,2.0238,9.8717
