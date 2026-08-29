@@ -1,0 +1,14 @@
+{
+  "reconstruction_mse": 0.0032086162827908993,
+  "identity_baseline_mse": 0.0616445317864418,
+  "reconstruction_fve": 0.9479497014608422,
+  "L0_mean": 117.2640380859375,
+  "dead_feature_fraction": 0.2138671875,
+  "latent_dim": 1024,
+  "input_dim": 768,
+  "n_samples_evaluated": 50000,
+  "train_mode": "clean_only",
+  "training_parents": [
+    "clean"
+  ]
+}
