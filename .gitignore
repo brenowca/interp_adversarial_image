@@ -93,3 +93,8 @@ experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed*/work/
 experiments/2026-07-25_min-displacement-cw/outputs/*/gen/
 experiments/2026-07-25_min-displacement-cw/outputs/*/act/
 experiments/2026-07-25_min-displacement-cw/outputs/*/lat_*/
+
+# 2026-08-29 attack-examples: batches de exemplo (clean + cada ataque, mesmas fontes)
+# preservados da limpeza de disco. Ficam no disco (~405 MB); commitá-los é decisão
+# pendente do Breno. README.md + MANIFEST.sha256 ficam tracked.
+experiments/2026-08-29_attack-examples/examples/
