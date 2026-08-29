@@ -478,6 +478,50 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
   devolvidos ao /home compartilhado. Nada disso afeta números — os valores sempre foram
   corretos, só o empacotamento era desperdício.
 
+## 2026-08-29
+
+- **Plano de limpeza de disco de `experiments/` (~1,02 TB → ~60 GB) — PLANEJADO, nada
+  deletado ainda.** Levantamento por classe de artefato feito nesta sessão. Deletáveis:
+  dirs de ativações (`acts/`, `activations/`, `act/`) e ataques baratos regeneráveis
+  (`atk_*`, `attacks/` de FGSM/PGD/benignos) em todos os experimentos — regeneram do
+  SHA + seed em minutos de GPU. **Keep-set acordado com Breno**:
+  1. Todos os `sae_*/sae/` (`sae.pt` + `sae_health.json`, ~660 MB / 105 SAEs).
+     ⚠️ 88 deles estão UNTRACKED dentro dos dirs gitignorados a deletar (`runs/`,
+     `work/`) — resgatar e commitar ANTES de qualquer `rm`.
+  2. Todos os dirs de latents (~2,8 GB total) — base pra análise de distribuição
+     z-space e refit de detectores.
+  3. `detector.pt`/`metrics.pt`/CSVs/metrics.json — já tracked.
+  4. **`gen/` dos experimentos CW** (cw-attack 2,7 GB + min-displacement-cw 0,9 GB) —
+     imagens CW custaram GPU-horas, único ataque caro de regenerar.
+  5. **Playground canônico de ativações**: `2026-07-23_h2-matched-dx-multiseed/outputs/`
+     `runs/seed42/work/acts` (33 GB; seed 42, 6 layers, 7 famílias) — mantido íntegro
+     pra análise de distribuição de ativações sem re-submeter job.
+  6. **Exemplos de imagens de ataque pra reports/artigos**: antes de deletar `atk_*`/
+     `attacks/`, extrair ~1 batch (32 imgs, ~19 MB) por família — par (clean, perturbada)
+     da MESMA fonte; cada dir de ataque já contém seu próprio `clean/` alinhado, então
+     extrair par a par do mesmo dir garante alinhamento. Famílias: FGSM (multiseed
+     seed42), 4 benignos (idem), PGD (`2026-07-02_pgd-h1h2/h1_sweep/*/attacks`),
+     CW já coberto pelo item 4. Nota: `.gitignore` tem `*.png` global — exportar PNGs
+     de figura exigirá exceção no .gitignore ou manter os `.pt` de exemplo.
+- [x] **Execução da limpeza pendente de go explícito do Breno** (ordem: resgatar SAEs →
+      commitar → extrair exemplos → deletar acts/attacks → registrar aqui os GB liberados).
+- **Limpeza EXECUTADA (go do Breno na sessão)**: `experiments/` **1.018 GB → 40 GB**
+  (+ ~660 MB movidos pra objects do git no resgate dos SAEs). Deletados somente
+  ativações (`acts/activations/act`) e ataques baratos (`atk_*`/`attacks` de
+  FGSM/PGD/benignos/stego); script arquivado no scratchpad da sessão, alvos por
+  experimento idênticos ao plano acima. Verificação pós-rm: 105/105 `sae.pt` no
+  disco e no git (commit 7c370ff), 90 dirs de latents intactos, playground
+  `seed42/work/acts` 33 GB intacto, `gen/` dos CW intactos, MANIFEST.sha256 dos
+  22 exemplos confere (commit 2110def cria `experiments/2026-08-29_attack-examples/`).
+  Os arquivos pequenos tracked de `cw-attack/outputs/smoke/` (não-citáveis, KB)
+  foram apagados junto com o dir e **restaurados via git checkout** — working tree
+  limpo. CW smoke pesado (501 MB) e vit-l16-smoke heavy deletados.
+- [ ] **Decisão Breno**: commitar ou não os 22 batches de exemplo (~405 MB) de
+      `2026-08-29_attack-examples/examples/` (hoje no disco, gitignorados; dobrariam
+      o footprint via objects). README + MANIFEST já tracked.
+- [ ] git push pendente: 7c370ff (resgate 88 SAEs), 2110def (attack-examples) e o
+      commit desta nota (Breno pushuga, guardrail 1).
+
 ## 2026-10-07 (sessão local — plano de journal)
 
 - Nova frente: `JOURNAL_V3.md` (seis pontos da revisão AAAI-27, gates com freeze status). `CLAUDE.md` §7 aponta para ele.
