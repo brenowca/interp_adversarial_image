@@ -89,7 +89,7 @@ Cell mlp_10 / z / seed 42 / fixed [1.8, 2.2]; reference
 | stats path fed the published scores | (same input) | **bit-exact**, all 4 families (auc, CI, null, n) |
 | poti3 (job 829398; `outputs/calib_repro_poti3`) | max \|Δ\| 0.105, not bit-identical | AUC equal to 3 d.p.: noise 0.5114 vs 0.5115, blur 0.9096 vs 0.9096, jpeg 0.8611 vs 0.8611, dropout 0.7737 vs 0.7735; held-out AUC 0.9325 vs 0.9325 |
 | draco6 (Xeon E5-2640 v2, local; `outputs/calib_repro_draco6`) | max \|Δ\| ≈ 1.0 | noise 0.521, blur 0.902, jpeg 0.855, dropout 0.768; held-out 0.9321 |
-| tupi1 (job 829397, original node) | pending in queue | pending |
+| tupi1 (job 829397, original node) | cancelled 2026-10-07 (Breno: confirmatory pinned to poti3) | — |
 
 Reading (operational): the AUC/CI/null code path is exact; the divergence is in the
 logistic fit. LBFGS converges (~115 iterations, no warnings) but the clean-vs-FGSM train
@@ -101,7 +101,7 @@ rounding. Not a code bug; a numerical-environment dependence of the scores.
 
 - [x] Step 0 inventory + playground-vs-E1 equivalence (not equivalent for noise/dropout; cause found)
 - [x] Step 2: driver generalized in place; freeze guard; stats path bit-exact; full cell reproduced to 3 d.p. on poti3
-- [ ] Step 2: bit-exact on original node tupi1 (job 829397 queued)
+- [x] Step 2: reference node for P1 detector fits = poti3 (Breno 2026-10-07); tupi1 test 829397 cancelled
 - [x] Step 3: seed 42 E1-consistent regen on poti (job 829402) — ‖Δx‖ at 6 layers, x, z
 - [ ] Step 3: seeds 44, 46 on tupi (job 829403, queued)
 - [ ] Step 3: seeds 43, 45 — need cidia (reserved to 2026-10-12) or Breno's OK for fresh draws

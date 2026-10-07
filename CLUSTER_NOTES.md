@@ -569,3 +569,5 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - Decisão Breno (2026-10-07): ajustes de detector (P1 confirmatório e reprodução do calibration cell) rodam **pinados em poti3** (`sbatch --nodelist=poti3`). A geração/regeneração de dados continua no modelo de GPU do run de referência (42 → poti, 44/46 → tupi, 43/45 → cidia).
 - SAE health, todos os seeds (`sae_health.json`, outcome-blind): mlp_10 passa em 5/5 seeds; mlp_11 dead > 0.30 em 42/44/45 (0.366/0.349/0.311), ok em 43/46; mlp_0/3/6/9 FVE 0.69–0.79 < 0.9 em 5/5 seeds (mlp_0 também dead 0.38–0.45).
 - [ ] Emenda pré-resultado ao P1 congelado (tratamento de células insuficientes e de `z` com SAE reprovado) — Breno decide e recongela.
+- [x] Emenda pré-resultado ao P1 aprovada pelo Breno e colada abaixo da linha Freeze do P1 em JOURNAL_V3.md (2026-10-07). Driver ainda NÃO implementa (i)–(iii) (agregação por seed, invalid-SAE, gate z só em mlp_10) — próximo passo de código, antes de rodar o confirmatório.
+- [x] Job 829397 (calib em tupi1) cancelado a pedido do Breno (referência = poti3).

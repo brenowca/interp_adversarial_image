@@ -119,6 +119,8 @@ cleanup deleted activations (`acts/`, `activations/`, `act/`) and cheap attacks
 
 **Freeze:  [FROZEN 2026-10-07 by Breno]** — x and z confirmatory, reading table approved
 
+**Amendment (pre-results, 2026-10-07):** (i) "insufficient" is per layer × seed × rep × family; (ii) seed aggregation uses only sufficient seeds; a layer with < 3 sufficient seeds is insufficient for that family; insufficient layers count against "≥ 4/6"; (iii) a `z` cell whose SAE fails health (FVE < 0.9 or dead > 0.30) is "invalid-SAE", not a verdict; `z` is gated at mlp_10 only (≥ 4/5 seeds), other layers exploratory; the `x`≠`z` reading applies only to healthy-SAE cells.
+
 **Type:** confirmatory. This is the paper's spine.
 
 **Question.** When one clean-vs-FGSM detector (trained per layer) scores the
