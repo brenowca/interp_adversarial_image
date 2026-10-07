@@ -1,31 +1,46 @@
 #!/usr/bin/env python3
-"""E5 — the title figure: score↔‖Δx‖ collapse test (EXPERIMENT_PLAN_ATTACKS.md §E5).
+"""E5 / JOURNAL_V3 P1 — single clean-vs-FGSM detector scored on matched benigns.
 
-NOT a correlation test. The question is COLLAPSE: at EQUAL activation displacement
-‖Δx‖, do benign and adversarial examples get the SAME detector score? If the family
-curves lie on one family-blind curve → the detector reads magnitude, not
-adversarialness (the thesis). E1 (2026-07-22_h2-matched-dx) made this testable by
-matching the four benign families' ‖Δx‖ to FGSM's (≈2.0 at mlp_10); before, benigns
-sat at 0.19–0.59 vs FGSM 2.0 and the supports never overlapped.
+Originally the E5 title figure (score↔‖Δx‖ collapse test, EXPERIMENT_PLAN_ATTACKS.md
+§E5) at mlp_10 / z / seed 42. Generalized in place (2026-10-07, JOURNAL_V3 P1 step 2)
+to any cell ``--layer × --rep {x,z} × --seed × --band {fixed,iqr}``. The E5 behaviour
+is the default cell; the pre-generalization driver is reproducible at a48b3fb.
 
 Method (ONE detector — the key requirement):
-  * Train ONE clean-vs-fgsm logistic detector on mean-pooled SAE latents z
-    (standardized), scored by held-out grouped k-fold CV via
+  * Train ONE clean-vs-fgsm logistic detector on the chosen per-image representation
+    (``z`` = mean-pooled SAE latents, ``x`` = mean-pooled raw activations;
+    standardized), scored by held-out grouped k-fold CV via
     ``adv_interp.detection.scores.grouped_cv_scores`` (source-keyed folds: clean_i /
     fgsm_i share a group id, so no image leaks across folds).
   * Benigns are scored OUT-OF-SAMPLE by the SAME clean-vs-fgsm detector: the grouped
     folds are replicated (GroupKFold is deterministic given the groups), and each
-    benign example is scored by the fold-model that HELD OUT its source image. So
-    every example (clean, fgsm, each benign) is scored exactly once by a clean-vs-fgsm
-    model that never saw its source. Benigns never enter the detector's training.
+    benign example is scored by the fold-model that HELD OUT its source image
+    (JOURNAL_V3 §1 rule 7). Benigns never enter the detector's training.
   * The replicated fold loop's clean/fgsm test scores are cross-checked against
     grouped_cv_scores (alignment guard) — they must be identical to float precision.
-  * Each perturbed example's score is paired with its per-example ‖Δx‖ (from
-    displacement.csv, filtered to the probed layer) by source_idx. Pool fgsm + 4
-    benigns → the (dx_norm, score, family) table → collapse_test / plot_collapse.
+  * Each perturbed example's score is paired with its per-example ‖Δx‖ (displacement
+    CSV, filtered to the probed layer) by source_idx; the join is validated by label
+    vector whenever the CSV carries labels (JOURNAL_V3 §1 rule 6).
 
-Reuses ONLY on-disk E1 artifacts (SAE latents + displacement.csv). No model, no GPU,
-no re-attack, no SAE retrain. CPU-only. Estimators imported unmodified from src.
+P1 cell statistics (JOURNAL_V3 §3), per benign family, inside the matched band:
+  * AUC = P(score_FGSM > score_family), 95% CI by bootstrap over source images,
+    permutation null; RNG sequence identical to
+    ``experiments/2026-10-07_p1-calibration-cell/calibrate_plot.py`` so the
+    calibration cell reproduces bit-for-bit.
+  * band ``fixed`` = [--band-lo, --band-hi] (calibration cell: [1.8, 2.2]);
+    band ``iqr`` = FGSM's interquartile range of ‖Δx‖ at this layer and seed.
+  * verdict: ``insufficient`` if n_family < 100 or n_fgsm < 100 in the band; else
+    ``no-premium`` if CI upper ≤ 0.60, ``premium`` if CI lower > 0.60, else
+    ``inconclusive``.
+  * alarm rate (exploratory): fraction scoring above the threshold that gives 5% FPR
+    on held-out clean.
+
+Freeze guard (JOURNAL_V3 §1 rules 1–2): while P1's ``Freeze:`` line is not
+``[FROZEN ...]``, scoring is refused for every cell except the calibration cell
+(mlp_10, z, seed 42, fixed [1.8, 2.2]). ``--outcome-blind`` (‖Δx‖ distributions and n
+per band, no detector) is always allowed.
+
+CPU-only, read-only over on-disk artifacts. Estimators imported unmodified from src.
 """
 from __future__ import annotations
 
@@ -37,14 +52,14 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import torch
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import roc_auc_score
 
-from adv_interp.analysis.collapse_test import collapse_test, plot_collapse
-from adv_interp.detection.scores import grouped_cv_scores
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Perturbed families pooled onto the E5 curve. FGSM is the only adversarial family;
 # the four benigns are non-adversarial controls matched on ‖Δx‖. Clean (‖Δx‖≈0) is
@@ -58,13 +73,49 @@ FAMILIES = [
 ]
 BENIGN = [f for f in FAMILIES if f != "fgsm"]
 
-# Matched-‖Δx‖ evaluation band around FGSM's mean displacement (~2.0). The per-family
-# mean score inside this band is the "same score at matched ‖Δx‖" statement.
+# Fixed matched-‖Δx‖ band around FGSM's mean displacement at mlp_10 (~2.0).
 MATCHED_LO, MATCHED_HI = 1.8, 2.2
+
+# P1 gate constants (JOURNAL_V3 §3).
+P1_THRESHOLD = 0.60
+P1_MIN_N = 100
+ALARM_FPR = 0.05
+CALIBRATION_CELL = {"layer": "mlp_10", "rep": "z", "seed": 42,
+                    "band": "fixed", "band_lo": MATCHED_LO, "band_hi": MATCHED_HI}
+
+# Default artifact locations per seed (explicit flags override).
+E1 = REPO_ROOT / "experiments/2026-07-22_h2-matched-dx/outputs"
+MULTISEED = REPO_ROOT / "experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs"
+P1_RUNS = REPO_ROOT / "experiments/2026-10-07_p1-single-detector/outputs/runs"
+
+
+def default_paths(seed: int, layer: str) -> dict:
+    """seed 42: E1 latents/SAEs (the published cell) + P1 reduction of the playground
+    (x, labelled ‖Δx‖). Seeds 43–46: P1 regeneration (x, z, ‖Δx‖) + multiseed SAEs."""
+    if seed == 42:
+        return {"latents_dir": E1 / f"runs/lat_{layer}/latents",
+                "reps_pt": P1_RUNS / f"seed42/reps_{layer}.pt",
+                "displacement_csv": E1 / "displacement.csv",
+                "sae_health": E1 / f"runs/sae_{layer}/sae/sae_health.json"}
+    return {"latents_dir": None,
+            "reps_pt": P1_RUNS / f"seed{seed}/reps_{layer}.pt",
+            "displacement_csv": P1_RUNS / f"seed{seed}/displacement.csv",
+            "sae_health": MULTISEED / f"seed{seed}/work/sae_{layer}/sae/sae_health.json"}
 
 
 def hb(msg: str) -> None:
     print(f"===[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def p1_freeze_line(journal: Path) -> str:
+    """The ``**Freeze:`` line of JOURNAL_V3 §3 (P1)."""
+    in_p1 = False
+    for line in journal.read_text().splitlines():
+        if line.startswith("## "):
+            in_p1 = line.startswith("## 3. P1")
+        elif in_p1 and line.startswith("**Freeze:"):
+            return line.strip()
+    raise RuntimeError(f"no P1 Freeze line found in {journal}")
 
 
 def load_latents(latents_dir: Path, name: str):
@@ -79,39 +130,168 @@ def load_latents(latents_dir: Path, name: str):
     return X, lbl
 
 
+def load_reps(reps_pt: Path, rep: str):
+    """reduce_acts.py cache → ({family: X float64}, {family: labels})."""
+    d = torch.load(reps_pt, map_location="cpu", weights_only=False)
+    if d[rep] is None:
+        raise RuntimeError(f"{reps_pt} has no '{rep}' (reduce_acts run without SAE?)")
+    X = {f: np.asarray(v, dtype=np.float64) for f, v in d[rep].items()}
+    return X, {f: np.asarray(v) for f, v in d["labels"].items()}
+
+
 def load_dx(disp_csv: Path, layer: str):
-    """displacement.csv → {family: {source_idx: dx_norm}} filtered to ``layer``."""
+    """displacement CSV → ({family: {source_idx: dx}}, {family: {source_idx: label}})."""
     dx = collections.defaultdict(dict)
+    lbl = collections.defaultdict(dict)
     with disp_csv.open() as f:
         for r in csv.DictReader(f):
             if r["layer"] == layer:
-                dx[r["family"]][int(r["source_idx"])] = float(r["dx_norm"])
-    return dx
+                s = int(r["source_idx"])
+                dx[r["family"]][s] = float(r["dx_norm"])
+                if r.get("label") not in (None, ""):
+                    lbl[r["family"]][s] = int(r["label"])
+    return dx, lbl
+
+
+def band_limits(dx_map: dict, band: str, lo: float, hi: float):
+    if band == "fixed":
+        return float(lo), float(hi)
+    q1, q3 = np.percentile(np.asarray(list(dx_map["fgsm"].values())), [25, 75])
+    return float(q1), float(q3)
+
+
+def _auc(a, b):
+    a, b = np.asarray(a), np.asarray(b)
+    if len(a) == 0 or len(b) == 0:
+        return np.nan
+    r = pd.Series(np.r_[a, b]).rank().values
+    return (r[:len(a)].sum() - len(a) * (len(a) + 1) / 2) / (len(a) * len(b))
+
+
+def p1_cell_stats(table: pd.DataFrame, lo: float, hi: float, clean_scores,
+                  n_boot: int = 1000, rng_seed: int = 0) -> dict:
+    """Per benign family in the band: AUC, bootstrap CI over sources, permutation null,
+    verdict, alarm rate. The AUC/bootstrap/null code path and RNG consumption order
+    mirror calibrate_plot.py exactly (one rng, families in table order, boots then
+    perms per family), so the calibration cell reproduces bit-for-bit."""
+    band = table[(table.dx_norm >= lo) & (table.dx_norm <= hi)]
+    fams = [f for f in table.family.unique() if f != "fgsm"]
+    rng = np.random.default_rng(rng_seed)
+    fg = band[band.family == "fgsm"]
+    srcs = band.source_idx.unique()
+    thr = float(np.quantile(np.asarray(clean_scores), 1 - ALARM_FPR))
+    out = {"band": [lo, hi], "n_fgsm_in_band": int(len(fg)),
+           "alarm_threshold_5pct_fpr_clean": thr,
+           "alarm_rate_fgsm_in_band": float((fg.score > thr).mean()) if len(fg) else None,
+           "families": {}}
+    for f in fams:
+        fb = band[band.family == f]
+        a0 = _auc(fg.score, fb.score)
+        boots = []
+        for _ in range(n_boot):
+            s = rng.choice(srcs, len(srcs))
+            c = pd.Series(s).value_counts()
+            w1 = fg.source_idx.map(c).fillna(0).astype(int)
+            w2 = fb.source_idx.map(c).fillna(0).astype(int)
+            boots.append(_auc(np.repeat(fg.score.values, w1), np.repeat(fb.score.values, w2)))
+        pool = np.r_[fg.score.values, fb.score.values]
+        nul = []
+        for _ in range(n_boot):
+            p = rng.permutation(pool)
+            nul.append(_auc(p[:len(fg)], p[len(fg):]))
+        lo_ci, hi_ci = np.nanpercentile(boots, 2.5), np.nanpercentile(boots, 97.5)
+        if len(fb) < P1_MIN_N or len(fg) < P1_MIN_N:
+            verdict = "insufficient"
+        elif hi_ci <= P1_THRESHOLD:
+            verdict = "no-premium"
+        elif lo_ci > P1_THRESHOLD:
+            verdict = "premium"
+        else:
+            verdict = "inconclusive"
+        out["families"][f] = {
+            "n": int(len(fb)), "auc": float(a0), "lo": float(lo_ci), "hi": float(hi_ci),
+            "null5": float(np.percentile(nul, 5)), "null95": float(np.percentile(nul, 95)),
+            "verdict": verdict,
+            "alarm_rate": float((fb.score > thr).mean()) if len(fb) else None,
+        }
+    return out
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--latents-dir", required=True,
-                    help="lat_<layer>/latents/ with per-source subfolders (clean/, fgsm/, benign_*/).")
-    ap.add_argument("--displacement-csv", required=True,
-                    help="E1 outputs/displacement.csv (per-example ‖Δx‖).")
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--layer", default="mlp_10")
+    ap.add_argument("--rep", choices=["x", "z"], default="z")
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--band", choices=["fixed", "iqr"], default="fixed")
+    ap.add_argument("--band-lo", type=float, default=MATCHED_LO)
+    ap.add_argument("--band-hi", type=float, default=MATCHED_HI)
+    ap.add_argument("--latents-dir", default=None,
+                    help="z from lat_<layer>/latents/<family>/latents_all.pt "
+                         "(default for seed 42: E1).")
+    ap.add_argument("--reps-pt", default=None,
+                    help="reduce_acts.py cache reps_<layer>.pt (x; z for seeds 43–46).")
+    ap.add_argument("--displacement-csv", default=None, help="per-example ‖Δx‖ CSV.")
+    ap.add_argument("--sae-health", default=None, help="sae_health.json for this layer/seed.")
     ap.add_argument("--n-splits", type=int, default=5)
+    ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--outcome-blind", action="store_true",
+                    help="‖Δx‖ band diagnostics only (n per band); no detector, no scores.")
+    ap.add_argument("--journal", default=str(REPO_ROOT / "JOURNAL_V3.md"))
     ap.add_argument("--out", required=True, help="Output dir.")
     args = ap.parse_args()
 
-    latents_dir = Path(args.latents_dir)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
+    dflt = default_paths(args.seed, args.layer)
+    disp_csv = Path(args.displacement_csv or dflt["displacement_csv"])
+    cell = {"layer": args.layer, "rep": args.rep, "seed": args.seed, "band": args.band,
+            "band_lo": args.band_lo, "band_hi": args.band_hi}
+    is_calibration = cell == CALIBRATION_CELL
 
-    # ---- load latents (clean + all families) ----
-    hb(f"loading latents from {latents_dir}")
-    clean_X, clean_lbl = load_latents(latents_dir, "clean")
-    n_clean = len(clean_X)
+    # ---- ‖Δx‖ + band (outcome-blind) ----
+    dx_map, dx_lbl = load_dx(disp_csv, args.layer)
+    lo, hi = band_limits(dx_map, args.band, args.band_lo, args.band_hi)
+    n_band = {f: int(sum(lo <= v <= hi for v in dx_map.get(f, {}).values())) for f in FAMILIES}
+    hb(f"cell={cell} band=[{lo:.4f},{hi:.4f}] n_band={n_band}")
+
+    if args.outcome_blind:
+        diag = {"cell": cell, "outcome_blind": True, "displacement_csv": str(disp_csv),
+                "band": [lo, hi], "n_band": n_band,
+                "insufficient_families": [f for f in FAMILIES if n_band[f] < P1_MIN_N],
+                "dx_summary": {f: {k: float(fn(np.asarray(list(dx_map[f].values()))))
+                                   for k, fn in (("mean", np.mean), ("median", np.median),
+                                                 ("q1", lambda a: np.percentile(a, 25)),
+                                                 ("q3", lambda a: np.percentile(a, 75)))}
+                               for f in FAMILIES if f in dx_map}}
+        (out / "band_diagnostics.json").write_text(json.dumps(diag, indent=2))
+        hb(f"outcome-blind DONE → {out / 'band_diagnostics.json'}")
+        return
+
+    freeze = p1_freeze_line(Path(args.journal))
+    frozen = "[FROZEN" in freeze
+    if not (frozen or is_calibration):
+        raise SystemExit(f"REFUSED: P1 is not frozen ({freeze!r}); only the calibration "
+                         f"cell {CALIBRATION_CELL} or --outcome-blind may run.")
+
+    # ---- load representation (clean + all families) ----
     fam_X, fam_lbl = {}, {}
+    if args.rep == "z" and not args.reps_pt and (args.latents_dir or dflt["latents_dir"]):
+        src = Path(args.latents_dir or dflt["latents_dir"])
+        hb(f"loading z latents from {src}")
+        clean_X, clean_lbl = load_latents(src, "clean")
+        for f in FAMILIES:
+            fam_X[f], fam_lbl[f] = load_latents(src, f)
+    else:
+        src = Path(args.reps_pt or dflt["reps_pt"])
+        hb(f"loading {args.rep} from {src}")
+        Xall, Lall = load_reps(src, args.rep)
+        clean_X, clean_lbl = Xall["clean"], Lall["clean"]
+        for f in FAMILIES:
+            fam_X[f], fam_lbl[f] = Xall[f], Lall[f]
+    n_clean = len(clean_X)
     for f in FAMILIES:
-        fam_X[f], fam_lbl[f] = load_latents(latents_dir, f)
         if len(fam_X[f]) != n_clean:
             raise RuntimeError(f"{f} n={len(fam_X[f])} != clean n={n_clean} (pairing broken)")
     hb(f"loaded clean n={n_clean}, D={clean_X.shape[1]}; families={FAMILIES}")
@@ -123,9 +303,19 @@ def main() -> None:
         for f in FAMILIES:
             if fam_lbl[f] is not None and not np.array_equal(clean_lbl, fam_lbl[f]):
                 label_alignment_ok = False
-    hb(f"label_alignment_ok={label_alignment_ok}")
+    # Join guard (rule 6): ‖Δx‖ rows ↔ representation rows by label vector.
+    dx_label_join_ok = None
+    if dx_lbl and clean_lbl is not None:
+        dx_label_join_ok = all(
+            dx_lbl[f].get(s) == int(clean_lbl[s]) for f in FAMILIES for s in dx_map.get(f, {}))
+    hb(f"label_alignment_ok={label_alignment_ok} dx_label_join_ok={dx_label_join_ok}")
+    if not label_alignment_ok or dx_label_join_ok is False:
+        raise RuntimeError("label-vector alignment failed; refusing to pair rows")
 
     # ---- ONE detector: clean vs fgsm, held-out grouped-CV scores ----
+    from adv_interp.analysis.collapse_test import plot_collapse
+    from adv_interp.detection.scores import grouped_cv_scores
+
     fgsm_X = fam_X["fgsm"]
     X_cf = np.concatenate([clean_X, fgsm_X], axis=0)
     y_cf = np.concatenate([np.zeros(n_clean), np.ones(len(fgsm_X))]).astype(int)
@@ -136,12 +326,11 @@ def main() -> None:
 
     fgsm_score, clean_score = {}, {}
     for i in range(len(res["score"])):
-        src, sc, yt = int(res["source_idx"][i]), float(res["score"][i]), int(res["y_true"][i])
-        (fgsm_score if yt == 1 else clean_score)[src] = sc
+        s, sc, yt = int(res["source_idx"][i]), float(res["score"][i]), int(res["y_true"][i])
+        (fgsm_score if yt == 1 else clean_score)[s] = sc
 
-    # single-detector held-out AUC (clean vs fgsm) — cross-check vs E1 z fgsm AUC 0.933
     single_auc = float(roc_auc_score(res["y_true"], res["score"]))
-    hb(f"single clean-vs-fgsm detector held-out AUC(z)={single_auc:.4f}")
+    hb(f"single clean-vs-fgsm detector held-out AUC({args.rep})={single_auc:.4f}")
 
     # ---- score benigns OUT-OF-SAMPLE with the SAME detector, held out by source ----
     # Replicate the identical GroupKFold on clean+fgsm; per fold, fit scaler+logistic
@@ -181,35 +370,37 @@ def main() -> None:
                            f"(max|Δ|={max_mismatch:.2e}); benign scores not comparable")
 
     # ---- pair scores with per-example ‖Δx‖, pool perturbed families ----
-    dx_map = load_dx(Path(args.displacement_csv), args.layer)
     scores_by_family = {"fgsm": fgsm_score, **benign_score}
-    dx_all, score_all, fam_all, src_all = [], [], [], []
     table_rows = []
     for f in FAMILIES:
         sc, dxf = scores_by_family[f], dx_map.get(f, {})
-        common = sorted(set(sc) & set(dxf))
-        for s in common:
-            dx_all.append(dxf[s]); score_all.append(sc[s]); fam_all.append(f); src_all.append(s)
+        for s in sorted(set(sc) & set(dxf)):
             table_rows.append({"source_idx": s, "family": f, "layer": args.layer,
                                "dx_norm": dxf[s], "score": sc[s]})
-    dx_all = np.asarray(dx_all); score_all = np.asarray(score_all); fam_all = np.asarray(fam_all)
-    hb(f"pooled n={len(dx_all)} over families "
-       f"{ {f: int((fam_all==f).sum()) for f in FAMILIES} }")
+    table = pd.DataFrame(table_rows, columns=["source_idx", "family", "layer", "dx_norm", "score"])
+    dx_all, score_all = table.dx_norm.to_numpy(), table.score.to_numpy()
+    fam_all = table.family.to_numpy()
+    hb(f"pooled n={len(table)} over families {table.family.value_counts().to_dict()}")
 
-    # ---- collapse test + figure ----
-    hb("collapse_test + plot_collapse")
+    # ---- collapse test + figure (E5; exploratory) ----
     fig_path = out / f"collapse_e5_{args.layer}.png"
     verdict = plot_collapse(dx_all, score_all, fam_all, fig_path)  # returns collapse_test dict
-    hb(f"verdict: family_adds_power={verdict['family_adds_power']} "
-       f"p={verdict['p_value']:.3g} Δr²={verdict['delta_r2']:.4f} F={verdict['f_stat']:.3g}")
+    hb(f"collapse: family_adds_power={verdict['family_adds_power']} p={verdict['p_value']:.3g}")
 
-    # ---- per-family summaries ----
+    # ---- P1 cell statistics ----
+    hb(f"P1 cell stats: band=[{lo:.4f},{hi:.4f}] bootstrap n={args.n_boot}")
+    p1 = p1_cell_stats(table, lo, hi, list(clean_score.values()), n_boot=args.n_boot)
+    for f, r in p1["families"].items():
+        hb(f"  {f}: n={r['n']} AUC={r['auc']:.4f} [{r['lo']:.4f},{r['hi']:.4f}] "
+           f"→ {r['verdict']} alarm={r['alarm_rate']}")
+
+    # ---- per-family summaries (E5) ----
     def fam_stats(mask_band: bool):
         d = {}
         for f in FAMILIES:
             m = fam_all == f
             if mask_band:
-                m = m & (dx_all >= MATCHED_LO) & (dx_all <= MATCHED_HI)
+                m = m & (dx_all >= lo) & (dx_all <= hi)
             if m.sum() == 0:
                 d[f] = {"n": 0, "mean_score": None, "mean_dx": None}
             else:
@@ -219,53 +410,68 @@ def main() -> None:
                         "mean_dx": round(float(dx_all[m].mean()), 4)}
         return d
 
-    per_family_all = fam_stats(mask_band=False)
-    per_family_band = fam_stats(mask_band=True)
-    clean_mean_score = round(float(np.mean(list(clean_score.values()))), 4)
-
-    # write the pooled table (the plotted object)
     table_csv = out / "collapse_table.csv"
-    with table_csv.open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["source_idx", "family", "layer", "dx_norm", "score"])
-        w.writeheader(); w.writerows(table_rows)
+    table.to_csv(table_csv, index=False)
+    with (out / "p1_cell.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["layer", "seed", "rep", "family", "band_lo", "band_hi", "n_band",
+                    "n_fgsm_band", "auc", "ci_lo", "ci_hi", "verdict", "alarm_rate",
+                    "alarm_rate_fgsm"])
+        for f, r in p1["families"].items():
+            w.writerow([args.layer, args.seed, args.rep, f, lo, hi, r["n"], p1["n_fgsm_in_band"],
+                        r["auc"], r["lo"], r["hi"], r["verdict"], r["alarm_rate"],
+                        p1["alarm_rate_fgsm_in_band"]])
+
+    sae_health_path = Path(args.sae_health or dflt["sae_health"])
+    sae_health = None
+    if sae_health_path.exists():
+        h = json.loads(sae_health_path.read_text())
+        sae_health = {"path": str(sae_health_path),
+                      "fve": h["reconstruction_fve"], "dead": h["dead_feature_fraction"],
+                      "L0": h["L0_mean"],
+                      "ok": h["reconstruction_fve"] >= 0.9 and h["dead_feature_fraction"] <= 0.30}
 
     metrics = {
-        "experiment": "E5_collapse",
-        "plan_ref": "EXPERIMENT_PLAN_ATTACKS.md §E5",
+        "experiment": "P1_single_detector_cell" if not is_calibration else "P1_calibration_cell",
+        "plan_ref": "JOURNAL_V3.md §3 (P1); EXPERIMENT_PLAN_ATTACKS.md §E5",
+        "cell": cell,
+        "is_calibration_cell": is_calibration,
+        "p1_freeze_line": freeze,
         "layer": args.layer,
-        "n_per_family": {f: int((fam_all == f).sum()) for f in FAMILIES},
+        "inputs": {"representation_source": str(src), "displacement_csv": str(disp_csv)},
+        "n_per_family": table.family.value_counts().to_dict(),
         "detector": {
-            "kind": "single clean-vs-fgsm logistic on mean-pooled SAE latents z",
-            "single_detector_holdout_auc_z": round(single_auc, 4),
+            "kind": f"single clean-vs-fgsm logistic on mean-pooled {args.rep}",
+            "single_detector_holdout_auc": round(single_auc, 4),
             "benign_scoring": "out-of-sample, held-out by source, same clean-vs-fgsm detector",
         },
         "sanity": {
             "label_alignment_ok": bool(label_alignment_ok),
+            "dx_label_join_ok": dx_label_join_ok,
             "fold_replication_ok": bool(fold_replication_ok),
             "fold_replication_max_abs_diff": max_mismatch,
-            "clean_mean_score": clean_mean_score,
+            "clean_mean_score": round(float(np.mean(list(clean_score.values()))), 4),
+            "sae_health": sae_health,
         },
-        "collapse_test": {
-            "family_adds_power": bool(verdict["family_adds_power"]),
-            "p_value": verdict["p_value"],
-            "delta_r2": verdict["delta_r2"],
-            "f_stat": verdict["f_stat"],
-            "n": verdict["n"],
-            "reading": ("families separate beyond ‖Δx‖ — collapse NOT supported at this layer"
-                        if verdict["family_adds_power"]
-                        else "collapse: one family-blind curve — thesis supported at this layer"),
-        },
-        "per_family_score": {
-            "all_dx": per_family_all,
-            f"matched_band_[{MATCHED_LO},{MATCHED_HI}]": per_family_band,
+        "p1": p1,
+        "exploratory": {
+            "note": "alarm rates, collapse test and per-family score summaries are "
+                    "exploratory (not gated)",
+            "collapse_test": {
+                "family_adds_power": bool(verdict["family_adds_power"]),
+                "p_value": verdict["p_value"],
+                "delta_r2": verdict["delta_r2"],
+                "f_stat": verdict["f_stat"],
+                "n": verdict["n"],
+            },
+            "per_family_score": {"all_dx": fam_stats(False), "band": fam_stats(True)},
         },
         "figure": str(fig_path),
         "table_csv": str(table_csv),
         "elapsed_s": round(time.time() - t0, 1),
     }
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    print(json.dumps(metrics, indent=2))
-    hb(f"DONE — wrote {out/'metrics.json'}, {table_csv}, {fig_path} ({time.time()-t0:.0f}s)")
+    hb(f"DONE — wrote {out / 'metrics.json'}, p1_cell.csv, {table_csv} ({time.time() - t0:.0f}s)")
 
 
 if __name__ == "__main__":
