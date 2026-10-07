@@ -85,17 +85,33 @@ Text-only fixes (W5, W6, minor items) belong to the paper repo, not here.
 
 ## 2. Step 0 — inventory (no freeze needed)
 
-- [ ] Check on PCAD that these exist, and report sizes and file counts:
-	- `experiments/2026-07-22_h2-matched-dx/outputs/runs/acts/activations/{clean,fgsm,benign_*}`
-	- `.../runs/lat_mlp_{0,3,6,9,10,11}/latents/*/latents_all.pt`
-	- `.../runs/sae_mlp_*/sae/sae.pt`
-	- `.../runs/atk_{t}/attacks/benign_{t}/batch_*.pt` (benign images, needed by P2)
-	- `experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed*/work/`
-- [ ] For each missing item: what job regenerates it, and the estimated GPU cost.
-- [ ] Record the result in `CLUSTER_NOTES.md` (today's heading) and in this file under
-  "Log" (§9).
+**Known state (checked 2026-10-07 over SSH, after the 2026-08-29 disk cleanup —
+see `CLUSTER_NOTES.md` 2026-08-29, commits `7c370ff`, `2110def`, `93f3c21`).** The
+cleanup deleted activations (`acts/`, `activations/`, `act/`) and cheap attacks
+(`atk_*`, `attacks/`) in every experiment, except the keep-set.
 
-The answer decides whether P1/P3 are CPU-only or need GPU regeneration.
+| Artifact | Path | State |
+|---|---|---|
+| E1 activations (seed 42) | `2026-07-22_h2-matched-dx/outputs/runs/acts/` | **DELETED** |
+| E1 benign images (dx-matched) | `2026-07-22_h2-matched-dx/outputs/runs/atk_*` | **DELETED** |
+| E1 latents + SAEs (seed 42, 6 layers) | `2026-07-22_h2-matched-dx/outputs/runs/{lat,sae}_mlp_*` | present |
+| **Activation playground** (seed 42, 6 layers; clean, fgsm, 4 benign) | `2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed42/work/acts/activations/` | present (33 GB), **kept on purpose** |
+| Seeds 43–46 | `.../multiseed/outputs/runs/seed4{3..6}/work/` | SAEs + `disp/` + `combined/` only. **No activations, no latents** |
+| SAEs (all 105) | as above | present on disk **and in git** (`7c370ff`) |
+| CW images `gen/`, min-displacement outputs | `2026-07-25_min-displacement-cw/outputs/full`, `2026-07-21_cw-attack` | present |
+| Example batches (1 batch per family, **matched-L2** benigns, not dx-matched) | `2026-08-29_attack-examples/examples/` | present, gitignored, `MANIFEST.sha256` tracked |
+
+**Consequences.**
+- **P1, seed 42:** CPU only. `z` comes from the E1 latents. `x` comes from the playground acts.
+	- ⚠️ **Verify first** that the playground (multiseed seed 42) is the same data as E1 seed 42: same source images and same benign calibration. The 2026-08-29 notes say clean `batch_0` is byte-identical across multiseed seed 42 and the other experiments. Confirm FGSM and benign families too (label vectors plus a few `sha256`). Also confirm the calibration cell is reproducible from E1 latents.
+- **P1, seeds 43–46:** **GPU regeneration for both `x` and `z`** (attacks + activations; latents for `z`). The 2026-07-23 multiseed run took 24–42 min per seed. The `x` vs `z` choice does not change this cost.
+- **P2:** the dx-matched benign images must be **regenerated** (GPU, minutes) from the E1 calibration (`2026-07-22_h2-matched-dx/outputs/calib/benign_*_dx.yaml`). The 2026-08-29 example batches are matched-L2, so they do not substitute.
+- **P4:** attacks are regenerable from config. **P6:** inputs are intact.
+
+**Still to do in Step 0.**
+- [ ] The playground-vs-E1 equivalence check above.
+- [ ] Inspect `seed4{3..6}/work/combined/` and `disp/` (what they hold) and list what regenerating one seed needs: job script, params, GPU-h.
+- [ ] Record the result in `CLUSTER_NOTES.md` (today's heading) and in the Log (§9).
 
 ---
 
@@ -173,7 +189,7 @@ mlp_10 / `z` / seed 42 / band [1.8, 2.2], already published. Results are in its
 **Existing.**
 - Stego ASR 0.00065 (`2026-06-29_h2-v2-eps0004/outputs/h2_crossval/asr_stego.json`), aggregate.
 - Per-example flips exist only for FGSM (`2026-07-21_success-conditioned/driver.py`, `per_example_flips`). **Benign predictions were never saved.**
-- Images: `2026-07-22_h2-matched-dx/outputs/runs/atk_{t}/attacks/benign_{t}/batch_*.pt`.
+- Images: **deleted in the 2026-08-29 cleanup**. Regenerate from `2026-07-22_h2-matched-dx/outputs/calib/benign_*_dx.yaml` (see Step 0).
 - **Pattern to follow for the join:** `2026-07-25_min-displacement-cw/make_examples.py` recomputes
   predictions and ‖Δx‖ with a forward pass from the images themselves instead of joining
   activation-derived CSVs (whose row order is permuted, see that experiment's
