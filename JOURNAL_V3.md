@@ -117,7 +117,7 @@ cleanup deleted activations (`acts/`, `activations/`, `act/`) and cheap attacks
 
 ## 3. P1 — Single detector across layers and seeds (fixes W1)
 
-**Freeze: [TO FREEZE]** — pending Breno's approval of the `x`/`z` reading table below. Both representations are confirmatory.
+**Freeze:  [FROZEN 2026-10-07 by Breno]** — x and z confirmatory, reading table approved
 
 **Type:** confirmatory. This is the paper's spine.
 
