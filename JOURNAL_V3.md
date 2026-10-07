@@ -174,6 +174,10 @@ mlp_10 / `z` / seed 42 / band [1.8, 2.2], already published. Results are in its
 - Stego ASR 0.00065 (`2026-06-29_h2-v2-eps0004/outputs/h2_crossval/asr_stego.json`), aggregate.
 - Per-example flips exist only for FGSM (`2026-07-21_success-conditioned/driver.py`, `per_example_flips`). **Benign predictions were never saved.**
 - Images: `2026-07-22_h2-matched-dx/outputs/runs/atk_{t}/attacks/benign_{t}/batch_*.pt`.
+- **Pattern to follow for the join:** `2026-07-25_min-displacement-cw/make_examples.py` recomputes
+  predictions and ‖Δx‖ with a forward pass from the images themselves instead of joining
+  activation-derived CSVs (whose row order is permuted, see that experiment's
+  `analyze.py:rec_index_of_activation_rows`). Do the same for the benign flips.
 
 **Proposed fixed choices.**
 - Flip is defined as perturbed prediction ≠ clean prediction, over clean-correct images (denominator 1536).
@@ -295,6 +299,12 @@ everything before running.
 	- `outputs/full/detection_auc.json`: AUC 0.999 in `x`, 0.990 in `z`
 	- `outputs/full/min_displacement_floor.csv`: per-image `input_linf_pixel`
 - Comparison anchor: JPEG with ‖Δx‖ 0.284, AUC(z) 0.604 (`2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json`).
+- **Qualitative figure of the open question** (commit `e352ac3`, 2026-07-28): `2026-07-25_min-displacement-cw/make_examples.py`
+  → `outputs/full/figures/attack_examples.png` (PCAD only, png is gitignored) + `examples_metrics.csv`.
+  It shows CW-L2 (E7) next to the min-displacement attack on the same 5 sources (min/Q1/median/Q3/max).
+  The min-displacement input is visible (L∞ px 0.12–0.18, vs 0.017–0.029 for CW-L2),
+  while its ‖Δx‖ at mlp_10 is small (0.08–0.69, vs 0.25–5.78). A benign row with the same
+  L∞ is the natural addition to this figure once P6 runs.
 - The mlp_11 SAE fails the dead-feature gate (0.366). **Use `x` at mlp_10.**
 - `main.tex:865-869` (paper repo) records that Breno decided on 2026-07-28 not to run this for AAAI. That decision is reopened for the journal.
 
