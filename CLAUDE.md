@@ -152,22 +152,19 @@ Run these BEFORE reporting any AUC; emit them into `metrics.json`:
 - Commits stay local (guardrail 1); track them in `CLUSTER_NOTES.md` under the
   current date heading, append-only.
 
-## 7. Current frontier (2026-07-02) — what to work on
+## 7. Current frontier (2026-10-07) — what to work on
 
-`PLAN.md` Fase 5, in order:
+**`JOURNAL_V3.md` is the current frontier.** The paper was rejected at AAAI-27 and is
+being revised for a journal submission (PhD requirement, before the end-of-November
+2026 defense). Read `JOURNAL_V3.md` fully before doing anything. It is
+self-contained: six points (P1–P6), each with a pre-registered gate, a freeze status,
+fixed-vs-exploratory choices, steps, plots, and a reporting format.
 
-1. **5.1 pre-registered debts**: PGD (post-clip-fix) H1/H2; Mahalanobis-on-raw-`x`
-   baseline (Lee 2018); non-linear + non-mean-pooled probes.
-2. **5.3 gap robustness**: is gap_z = 0.199 (ε=0.004) real? Logit-scale AUC,
-   ε=0.002, ≥5 seeds, ≥3 layers. Gate G5.3 pending freeze.
-3. **5.2 detector zoo**: consolidate S1–S5 from existing CSVs; implement S6
-   (centroid cosine), S7 (feature-frequency/overlap), S8 (Mahalanobis) →
-   `zoo_metrics.csv`.
-4. **5.4 adaptive attack**: DO NOT run until Breno freezes A5.4-a/b gates and the
-   scope decision (workshop paper vs thesis chapter) is recorded.
-
-Also open (from `CLUSTER_NOTES.md` 2026-06-30): register the v2 results in
-`RESEARCH_LOG.md`; pending pushes `c136251..8f3ce36`.
+- Start with **Step 0** (artifact inventory on PCAD), then **P1**.
+- Never run the confirmatory analysis of a point marked `[TO FREEZE]` (guardrail 3
+  applies to these gates).
+- The previous frontier (`PLAN.md` Fase 5, 2026-07-02) is superseded. Its open items
+  are historical unless `JOURNAL_V3.md` reuses them.
 
 ---
 

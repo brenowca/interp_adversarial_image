@@ -477,3 +477,10 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
   com verificação sha256 por arquivo (conteúdo idêntico): **48.17 GB → 0.96 GB**, 47 GB
   devolvidos ao /home compartilhado. Nada disso afeta números — os valores sempre foram
   corretos, só o empacotamento era desperdício.
+
+## 2026-10-07 (sessão local — plano de journal)
+
+- Nova frente: `JOURNAL_V3.md` (seis pontos da revisão AAAI-27, gates com freeze status). `CLAUDE.md` §7 aponta para ele.
+- `experiments/2026-10-07_p1-calibration-cell/`: calibração do critério do P1 na célula já publicada (mlp_10, z, seed 42), local/CPU. PNG gitignored — regenerar com o comando do README.
+- [ ] **Pendência humana:** congelar P1 (representação primária `x` vs `z`); P2–P6 após reunião com orientadores (2026-10-09).
+- [ ] git: commit desta sessão pendente de push (Breno, guardrail 1). Nada roda no PCAD antes do pull.

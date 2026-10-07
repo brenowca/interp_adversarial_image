@@ -1,0 +1,347 @@
+# JOURNAL_V3.md — Journal revision plan for "Magnitude, Not Meaning"
+
+**Status:** current frontier (supersedes `CLAUDE.md` §7 "2026-07-02" and `PLAN.md` Fase 5).
+**Created:** 2026-10-07 by Breno with his vault assistant. **This file is self-contained**:
+you (the agent on PCAD) cannot see Breno's notes. Everything you need is here, in
+`CLAUDE.md`, and in the files cited.
+
+---
+
+## 0. Why this exists
+
+The paper was rejected at AAAI-27 (Phase 1, 2026-09-24). The only visible review is
+an AI review. Its six weaknesses were all checked against `main.tex` (paper repo)
+and the `metrics.json` files here, and **all were confirmed**. Breno decided on
+2026-10-06 to fix them and submit to a **journal** (Qualis A3+). This submission is a
+formal PhD requirement: it must be *submitted* before the thesis defense (end of
+November 2026). It does not need to be accepted.
+
+The six points below are the plan. Each has a **gate** written **before** running.
+Each gate states, for both outcomes, what sentence the paper will say. **There is
+no dead-end outcome.** Every branch is publishable. Your job is to execute and
+report honestly, not to steer toward a branch.
+
+The weaknesses in one line each:
+
+| # | Weakness (reviewer) | Fixed by |
+|---|---|---|
+| W1 | §5.3's central claim ("a blur is every bit as suspicious as the attack", "every layer, five seeds") comes from **per-family separate classifiers**. The **single detector** of §6.1 disagrees (matched band: FGSM 0.877, blur 0.206, noise 0.890). | P1 |
+| W2 | ΔAUC at matched displacement is measured near the ceiling (FGSM 0.989 `x`, 0.932 `z`). | P4 |
+| W3 | "Matched displacement" is a match of **family means at mlp_10** (target 1.994, realized 1.78–2.06), inherited by the other layers. | P3 |
+| W4 | Flip rate is reported only for stego. Severe matched benign controls may flip labels. | P2 |
+| W5 | "34x input-norm premium" is L∞ (0.137/0.004). In L2 it is ≈ 1.2x (8.39/6.85). | text only |
+| W6 | SAE-on-clean reconstruction residual is not a projection on the manifold ("by construction" is wrong). | text only |
+| (sugg.) | Native resolution, standardized corruption severities. | P5 |
+| (§7) | Open question: benign family matched to the min-displacement floor's input L∞. | P6 |
+
+Text-only fixes (W5, W6, minor items) belong to the paper repo, not here.
+
+---
+
+## 1. Rules specific to this plan (on top of `CLAUDE.md` §1)
+
+1. **Freeze status is binding.** Each point has `Freeze: [TO FREEZE]` or
+   `Freeze: [FROZEN YYYY-MM-DD by Breno @ <sha>]`. Only Breno changes that line, by
+   commit. **Never run the confirmatory analysis of a point that is `[TO FREEZE]`.**
+2. **Before freezing, you MAY do:**
+	- step 0
+	- implementation, unit tests, and smokes on tiny or synthetic data
+	- **outcome-blind diagnostics**: ‖Δx‖ distributions, n per band, SAE health, file inventory
+	- reproducing the calibration cell (P1)
+	Outcome-blind means not crossing the detector score with families on any non-calibration cell.
+3. **Fixed vs exploratory.** Each point lists what is fixed a priori. Anything else
+   you compute is **exploratory** and must be labeled as such in `metrics.json` and
+   in the README (`"exploratory": true`). Never promote an exploratory number to the
+   gate.
+4. **Never change a frozen analysis choice after seeing results.** That includes the
+   band, representation, family set, aggregation, and metric. If a frozen choice
+   turns out to be broken (a bug, not an inconvenient result), stop and flag it in
+   `CLUSTER_NOTES.md` as a human pendency.
+5. **Stop before interpreting.** Report numbers + which gate branch they satisfy.
+   Do not rewrite the paper and do not draft new claims. Breno and his advisors read
+   the branch.
+6. **Join by label vector, never by file order.** `collect_activations` renumbers
+   files over `sorted(glob)`. With ≥ 11 files, block order is permuted relative to
+   image and record order (`CLUSTER_NOTES.md`, min-disp section). Every
+   per-example join (image ↔ prediction ↔ activation ↔ score) must be validated by
+   matching the label vector, and the check must be emitted in `metrics.json`.
+7. **Single-detector folds stay grouped by source image.** A benign example is
+   scored by the fold model that held out its source image, as in
+   `2026-07-22_collapse-e5`. This is a different task from §4's per-family CV. Do
+   not replace one with the other.
+
+### Transverse risks to keep visible
+
+- **Heavy artifacts live only on PCAD** (`outputs/runs/`, `work/` are gitignored).
+  Step 0 checks they still exist.
+- **Source images are from the CIFAR-10 *train* split** (`generate_attacks.py:147,155`
+  uses `train_loader`). The head was trained on it (clean acc 0.96). This is a Breno
+  decision (declare it or check on val/test). Do not change it on your own.
+- **ASR is an aggregate approximation** in `compute_asr.py`, which computes
+  (clean_acc − attack_acc)/clean_acc. P2 introduces per-example flips. Use them
+  where possible and say which one you report.
+
+---
+
+## 2. Step 0 — inventory (no freeze needed)
+
+- [ ] Check on PCAD that these exist, and report sizes and file counts:
+	- `experiments/2026-07-22_h2-matched-dx/outputs/runs/acts/activations/{clean,fgsm,benign_*}`
+	- `.../runs/lat_mlp_{0,3,6,9,10,11}/latents/*/latents_all.pt`
+	- `.../runs/sae_mlp_*/sae/sae.pt`
+	- `.../runs/atk_{t}/attacks/benign_{t}/batch_*.pt` (benign images, needed by P2)
+	- `experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed*/work/`
+- [ ] For each missing item: what job regenerates it, and the estimated GPU cost.
+- [ ] Record the result in `CLUSTER_NOTES.md` (today's heading) and in this file under
+  "Log" (§9).
+
+The answer decides whether P1/P3 are CPU-only or need GPU regeneration.
+
+---
+
+## 3. P1 — Single detector across layers and seeds (fixes W1)
+
+**Freeze: [TO FREEZE]** — primary representation pending Breno (proposal: `x`).
+
+**Type:** confirmatory. This is the paper's spine.
+
+**Question.** When one clean-vs-FGSM detector (trained per layer) scores the
+displacement-matched benign families, do they receive scores comparable to FGSM,
+and is that consistent across layers and seeds?
+
+**Existing.**
+- `experiments/2026-07-22_collapse-e5` (`collapse_driver.py`, `outputs/collapse_table.csv`, `outputs/metrics.json`) covers only **mlp_10, `z`, seed 42**. Held-out single-detector AUC is 0.9325.
+- Per-example ‖Δx‖ for seed 42 at all 6 layers: `experiments/2026-07-22_h2-matched-dx/outputs/displacement.csv`.
+- Seeds 43–46 have ‖Δx‖ at mlp_10 only, and no per-example scores (`run_seed.sh:72-80`).
+- `main.tex:751-753` (paper repo) notes that the 6-layer sweep is "cheap".
+
+**Calibration cell (done).** `experiments/2026-10-07_p1-calibration-cell/` uses
+mlp_10 / `z` / seed 42 / band [1.8, 2.2], already published. Results are in its
+`outputs/metrics.json`:
+- noise 0.511 (CI 0.464–0.559)
+- dropout 0.774
+- jpeg 0.861
+- blur 0.910
+- permutation-null 95th percentile ≈ 0.54
+**This cell is excluded from the confirmatory count.**
+
+**Fixed a priori (once frozen).**
+- **Units:** 6 layers {mlp_0, 3, 6, 9, 10, 11} × 5 seeds {42..46} × 4 benign families. Representation:
+	- **Primary:** `x`, mean-pooled raw activations. *(PENDING BRENO)*
+	- **Secondary:** `z`, reported in full but not gated.
+- **Detector:** standardized logistic regression (LBFGS, max_iter 1000), clean vs FGSM, per layer × seed × rep, grouped 5-fold by source image. Benign examples are scored by the fold model that held out their source.
+- **Matched band per layer:** FGSM's interquartile range of ‖Δx‖ at that layer and seed. Report n per family in the band. If any family has n < 100 in a cell, that cell is "insufficient", not a verdict. *(This replaces the fixed [1.8, 2.2], which only makes sense at mlp_10. The calibration cell used [1.8, 2.2].)*
+- **Metric:** AUC = P(score_FGSM > score_family) in the band. 95% CI by bootstrap over source images (1000).
+- **Verdict per cell (three bands):**
+	- `no-premium` if CI upper ≤ 0.60
+	- `premium` if CI lower > 0.60
+	- `inconclusive` otherwise
+- **Consistency per family:** the same verdict in ≥ 4/6 layers (seed-aggregated: verdict of the seed-mean AUC with a bootstrap over seeds × sources) **and** in ≥ 4/5 seeds at mlp_10.
+
+**Branches → paper sentence.**
+- **A.** All families `no-premium`, consistent → *"a single attack detector scores matched benign perturbations as highly as the attack, at every layer and seed."* (unlikely: blur is 0.910 in the calibration cell)
+- **B.** Only high-frequency-texture families (noise) are `no-premium`, consistent → *"the detector reads displacement plus high-frequency texture; the attack has no premium over benign noise of matched texture and displacement."* **(expected)** §6.1 becomes the main result.
+- **C.** Inconsistent across layers or seeds → the claim is restricted to the layers/seeds where it holds, the variation is reported, and "every layer, five seeds" is dropped.
+
+**Secondary (exploratory, report always).**
+- **Alarm rate** per family at the threshold giving 5% FPR on held-out clean. Scores are near-binary, so this is the readable version of the AUC.
+- The `z` representation.
+- Full score distributions.
+
+**Steps.**
+1. [ ] Step 0.
+2. [ ] Generalize `collapse_driver.py` in place (guardrail 5) to take `--layer`, `--rep {x,z}`, `--seed`, `--band iqr|fixed`. Verify it reproduces the calibration cell **exactly** with `--layer mlp_10 --rep z --seed 42 --band fixed`.
+3. [ ] Seeds 43–46: compute ‖Δx‖ at the 5 non-mlp_10 layers (missing today). This is outcome-blind, so it is allowed before the freeze.
+4. [ ] *(after freeze)* Run all cells. Emit `outputs/p1_cells.csv`, one row per layer × seed × rep × family, with n_band, auc, ci_lo, ci_hi, verdict, alarm_rate. Also emit `metrics.json` with the sanity checks: label-vector alignment, calibration-cell reproduction, SAE health per layer and seed.
+5. [ ] Report the branch.
+
+**Plots (emit all to `outputs/`).**
+- `p1_heatmap_{x,z}.png`: layer × family, cell = seed-mean AUC, annotated with the verdict, 0.60 contour. The whole gate in one figure.
+- `p1_seeds.png`: for each family, the per-layer dots for the 5 seeds with CI bars and a 0.60 line. This is the consistency criterion.
+- `p1_score_grid_{x,z}.png`: score histograms per family in the band, a layer grid (calibration-cell panel A for every layer). Candidate for the paper figure `fig_single_detector.pdf`.
+- `p1_alarm.png`: alarm rate per family × layer.
+
+---
+
+## 4. P2 — Flip rate of matched benign controls (fixes W4)
+
+**Freeze: [TO FREEZE]** (Friday 2026-10-09, with advisors)
+
+**Type:** validity. It decides which families enter the analysis, so it must be fixed
+**before** seeing P1 outcomes on the subset.
+
+**Existing.**
+- Stego ASR 0.00065 (`2026-06-29_h2-v2-eps0004/outputs/h2_crossval/asr_stego.json`), aggregate.
+- Per-example flips exist only for FGSM (`2026-07-21_success-conditioned/driver.py`, `per_example_flips`). **Benign predictions were never saved.**
+- Images: `2026-07-22_h2-matched-dx/outputs/runs/atk_{t}/attacks/benign_{t}/batch_*.pt`.
+
+**Proposed fixed choices.**
+- Flip is defined as perturbed prediction ≠ clean prediction, over clean-correct images (denominator 1536).
+- A family is "benign in fact" if its flip rate is ≤ 10%.
+- A family above 10% stays in the analysis, but the P1 analysis is **also** run on the prediction-preserving subset.
+- "Robust" if |ΔAUC(full − subset)| ≤ 0.03 per cell.
+
+**Branches.**
+- **A.** All ≤ 10% and robust → one line in the §3.4 matrix.
+- **B.** Some family is > 10% but robust → report it; the main analysis uses the subset.
+- **C.** > 10% and not robust → that family becomes "label-changing benign" and the claim is recounted without it.
+
+**Steps.**
+- Forward pass of the benign images (GPU, minutes). Save per-example predictions, joined by label vector.
+- Flip rate with a bootstrap CI by source.
+- Later, the P1 subset re-run (CPU).
+- Optionally, replace aggregate ASR with per-example ASR for stego, CW and PGD.
+
+**Plots and tables.**
+- `p2_flip.csv` and `p2_flip.png`: flip rate per family next to FGSM ASR, stego and CW.
+
+---
+
+## 5. P3 — Per-layer displacement matching (fixes W3)
+
+**Freeze: [TO FREEZE]**
+
+**Type:** validity of the matching. ‖Δx‖ distributions are outcome-blind: you may
+plot them before the freeze.
+
+**Existing.**
+- `2026-07-22_h2-matched-dx/calibrate_dx.py` bisects on the **mean** at mlp_10 over 384 images (`DX_BOUNDS` ~l.47-52). Report: `outputs/calib/dx_calibration.json`.
+- **Blur is at its search ceiling** (σ 7.9998 vs a bound of 8.0, kernel 11; ratio 0.893).
+- The mismatch away from mlp_10 is large (means from `displacement.csv`):
+
+| Layer | FGSM | Benign range |
+|---|---|---|
+| mlp_0 | 0.086 | 0.21–0.91 |
+| mlp_3 | 0.97 | 1.07–2.47 |
+| mlp_9 | 1.47 | 0.94–1.38 |
+| mlp_11 | 1.08 | 0.91–1.05 |
+
+**Proposed fixed choices.**
+- **Post-hoc first (CPU).** Per layer, quantile-match (subsample) each family's ‖Δx‖ to FGSM's.
+- **Match quality:** |SMD| ≤ 0.1 with n ≥ 100 per family after matching. Also report KS.
+- **Split-half check:** calibrate the matching on half of the sources and verify on the other half.
+- **"Sustained"** means the P1 verdict is unchanged on matched samples in the layers with acceptable matching.
+- GPU per-layer recalibration only if the post-hoc match leaves n < 100 in a layer. Blur then needs a wider kernel.
+
+**Branches.**
+- **A.** Matching OK and P1 holds → "equal displacement at every layer" becomes true.
+- **B.** n insufficient → recalibrate, or restrict the claim to the matched layers.
+- **C.** Matching OK but the verdict changes by layer → the claim becomes layer-dependent.
+
+**Plots.**
+- `p3_dx_hist.png`: family × layer histograms, before and after matching.
+- `p3_match.csv`: SMD, KS and n, before and after.
+
+---
+
+## 6. P4 — Below-ceiling regime, ε = 0.002 (fixes W2)
+
+**Freeze: [TO FREEZE]** — the anchor choice is pending (PGD shortcut vs FGSM).
+
+**Type:** confirmatory. This is the point with the most temptation to tune ε. Fix
+everything before running.
+
+**Existing.**
+- FGSM 0.002 runs exist, but only with **input-L2** matched benign families:
+	- `2026-06-23_corrected-rerun/outputs/h1_sweep/0002`: AUC 0.785
+	- `2026-07-21_success-conditioned`
+	- `2026-07-02_gap-robustness`: 5 seeds, mlp_0/6/10, no JPEG
+- **No FGSM ε=0.002 ‖Δx‖ has been measured.**
+- PGD ε=0.002: `2026-07-02_pgd-h2-eps0002`, AUC(z) 0.827, ASR 0.922.
+- **Shortcut:** `2026-07-21_pgd-displacement/outputs/pgd_displacement_summary.csv` gives PGD-0.002 ‖Δx‖ at mlp_10 = 2.007, close to the E1 target of 1.994. The E1 dx-matched benign families may already match PGD-0.002. **Unverified per layer.**
+
+**Proposed fixed choices.**
+- **Metric:** ΔAUC = AUC(attack) − AUC(best matched benign), with a 95% CI by source bootstrap, in `x` and `z`, at mlp_10. Other layers only if P3 allows.
+- **"No premium"** if the CI includes 0 or ΔAUC ≤ 0.03.
+- **"Premium"** if ΔAUC > 0.03 and the CI excludes 0.
+
+**Branches.**
+- **A.** No premium below the ceiling → the power objection falls.
+- **B.** Premium → *"at saturation the detector reads displacement; below it, a measurable adversarial-specific component of size Δ remains."*
+
+**Steps.**
+- (Outcome-blind) Verify per layer whether PGD-0.002 ‖Δx‖ matches the E1 families.
+- Measure the FGSM-0.002 ‖Δx‖ target from the `h1_sweep/0002` images.
+- *(After the freeze, with the anchor chosen)* Run the matched control. For FGSM: `calibrate_dx.py` + `run_pipeline.sh` with `fgsm_eps_0002.yaml`, GPU ≈ 1h, 32G.
+
+**Plots and tables.**
+- A ΔAUC table at ε 0.002 vs 0.004.
+- An updated gap-regimes figure (`fig_gap_regimes.pdf` in the paper repo, `appendix.tex:152`).
+
+---
+
+## 7. P5 — Native resolution (E15)
+
+**Freeze: [TO FREEZE]**
+
+**Type:** scope decision, not a gate.
+
+- **Proposed rule:** run only if P1–P4 are closed **and** ≥ 3 weeks remain before the submission date. Otherwise it stays a declared limitation (`main.tex:982-983`).
+- The design already exists: `EXPERIMENT_PLAN_ATTACKS.md:218-241` (E15), with the pre-stated expectation "the pattern reproduces, or the scope shrinks".
+- Standardized corruption severities are not implemented anywhere. The proposal is the ImageNet-C levels 1–5, pending Breno.
+- **Do not start E15 without an explicit go in this file.**
+
+---
+
+## 8. P6 — §7 open question: benign family matched to the floor's input L∞
+
+**Freeze: [TO FREEZE]**
+
+**Type:** confirmatory, between two rival explanations.
+
+**Existing.**
+- `2026-07-25_min-displacement-cw`:
+	- `outputs/full/floor_summary.json`: median ‖Δx‖ 0.298, median L∞ 0.1369, L2 8.39
+	- `outputs/full/detection_auc.json`: AUC 0.999 in `x`, 0.990 in `z`
+	- `outputs/full/min_displacement_floor.csv`: per-image `input_linf_pixel`
+- Comparison anchor: JPEG with ‖Δx‖ 0.284, AUC(z) 0.604 (`2026-07-23_jpeg-matched-l2-dx/outputs/displacement_summary.json`).
+- The mlp_11 SAE fails the dead-feature gate (0.366). **Use `x` at mlp_10.**
+- `main.tex:865-869` (paper repo) records that Breno decided on 2026-07-28 not to run this for AAAI. That decision is reopened for the journal.
+
+**Proposed fixed choices.**
+- **Family:** uniform or truncated-Gaussian noise with per-image L∞ target = the floor's `input_linf_pixel`.
+- **"Input-driven"** if ‖Δx‖ is within ±20% of the floor and AUC ≥ 0.95.
+- **"Adversarial structure beyond displacement"** if ‖Δx‖ is comparable and AUC ≤ 0.80.
+- Otherwise, inconclusive.
+
+**Branches.**
+- **A.** Input-driven → the §7 flank closes in favor of the thesis.
+- **B.** Structure beyond displacement → a bounded exception.
+- **C.** Cannot match (e.g., the flip rate explodes, see P2) → the question stays open, and the attempt is reported.
+
+**Plots.** One new row in the §7 table (CW floor · JPEG · L∞-matched benign) and an ‖Δx‖ vs AUC scatter.
+
+---
+
+## 9. Order, reporting, log
+
+**Order.** Step 0 → P1 (implementation + outcome-blind work now; confirmatory after
+the freeze) ∥ P2 forward pass → P3 → P4 → P6 → P5.
+
+**Reporting format** (end of every session, in addition to `CLAUDE.md` §8). Append to
+the Log below:
+
+```
+### YYYY-MM-DD — <point> — <what ran>
+- Jobs: <ids> · SHA: <sha> · Exp dir: experiments/<slug>/
+- Numbers (from <path/metrics.json>): ...
+- Gate verdict: branch A/B/C | not reached (why)
+- Sanity: label alignment ok?, calibration-cell reproduced?, SAE health?
+- Exploratory (not gated): ...
+- Pending for Breno: ...
+```
+
+## Log
+
+### 2026-10-07 — P1 — calibration cell (local, CPU)
+- Exp dir: `experiments/2026-10-07_p1-calibration-cell/`
+- Numbers (from its `outputs/metrics.json`):
+	- noise 0.511 [0.464, 0.559]
+	- dropout 0.774 [0.735, 0.812]
+	- jpeg 0.861 [0.826, 0.892]
+	- blur 0.910 [0.879, 0.936]
+	- null 95th percentile ≈ 0.54
+	- FGSM n in band 230
+- Gate verdict: not applicable (calibration cell, excluded).
+- Effect on the gate: CI three-band rule and alarm-rate secondary added to P1.
+- Pending for Breno: freeze P1 (primary rep `x` vs `z`); freeze P2–P6 after the advisors' meeting (2026-10-09).
