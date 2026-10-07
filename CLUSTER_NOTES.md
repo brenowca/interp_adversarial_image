@@ -573,3 +573,6 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [x] Job 829397 (calib em tupi1) cancelado a pedido do Breno (referência = poti3).
 - Seeds 44/46 regenerados em tupi2 (RTX 4090; array 829403): ‖Δx‖ @ mlp_10 bit-exato vs arquivo multiseed nas 5 famílias (`outputs/runs/seed{44,46}/regen_fidelity.json`); alinhamento ok.
 - Job **829461** (p1-confirm, poti3, CPU, SHA 42855e5): calibration sanity + células seeds 42/44/46 × 6 camadas × {x,z} + agregação. Gate fica "not reached" até seeds 43/45 (cidia, a partir de 2026-10-13); resubmeter depois com `SEEDS="43 45"` (células prontas são puladas).
+- [x] Job 829461 COMPLETED (poti3, 47 min): 36 células (seeds 42/44/46), sanity ok; gate "not reached" (faltam 43/45). Resultados em `experiments/2026-10-07_p1-single-detector/outputs/confirm/`; entrada no Log do JOURNAL_V3.
+- [ ] Plots do P1 (heatmap, seeds, score grid, alarm) — implementar quando 43/45 entrarem.
+- [ ] Breno: AUC de noise em x fica abaixo de 0.5 (0.26–0.40); a regra congelada chama de "no-premium" (CI hi ≤ 0.60). Só sinalizado.

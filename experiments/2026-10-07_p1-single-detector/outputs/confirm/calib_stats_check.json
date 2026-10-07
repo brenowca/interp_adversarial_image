@@ -1,0 +1,36 @@
+{
+  "benign_gaussian_noise": {
+    "auc": true,
+    "lo": true,
+    "hi": true,
+    "n": true,
+    "null5": true,
+    "null95": true
+  },
+  "benign_gaussian_blur": {
+    "auc": true,
+    "lo": true,
+    "hi": true,
+    "n": true,
+    "null5": true,
+    "null95": true
+  },
+  "benign_jpeg_compression": {
+    "auc": true,
+    "lo": true,
+    "hi": true,
+    "n": true,
+    "null5": true,
+    "null95": true
+  },
+  "benign_random_dropout": {
+    "auc": true,
+    "lo": true,
+    "hi": true,
+    "n": true,
+    "null5": true,
+    "null95": true
+  },
+  "n_fgsm_equal": true,
+  "all_bit_exact": true
+}

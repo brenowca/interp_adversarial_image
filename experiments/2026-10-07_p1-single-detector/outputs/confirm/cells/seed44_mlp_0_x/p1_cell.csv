@@ -1,0 +1,5 @@
+layer,seed,rep,family,band_lo,band_hi,n_band,n_fgsm_band,auc,ci_lo,ci_hi,verdict,gated,sae_ok,alarm_rate,alarm_rate_fgsm
+mlp_0,44,x,benign_gaussian_noise,0.06434890255331993,0.10381440818309784,0,800,nan,nan,nan,insufficient,True,False,,0.99875
+mlp_0,44,x,benign_gaussian_blur,0.06434890255331993,0.10381440818309784,62,800,0.99875,0.996226296278694,1.0,insufficient,True,False,0.0,0.99875
+mlp_0,44,x,benign_jpeg_compression,0.06434890255331993,0.10381440818309784,1,800,0.99875,0.9962061307581008,0.9987654320987654,insufficient,True,False,0.0,0.99875
+mlp_0,44,x,benign_random_dropout,0.06434890255331993,0.10381440818309784,0,800,nan,nan,nan,insufficient,True,False,,0.99875

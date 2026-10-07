@@ -395,3 +395,14 @@ the Log below:
 - Sanity: label alignment ok (all families, 6 layers); calibration cell reproduced to 3 d.p., not bit-exact (pending tupi1); SAE health seed 42 only mlp_10 passes.
 - Exploratory (not gated): none.
 - Pending for Breno: seeds 43/45 need cidia (reserved to 2026-10-12) or OK for fresh draws; open for the frozen P1 design — insufficient n at mlp_0/mlp_3 under the IQR band, z SAE health, and whether to pin the node class for confirmatory runs. See `CLUSTER_NOTES.md` 2026-10-07 (sessão PCAD).
+
+### 2026-10-07 — P1 — confirmatory cells, seeds 42/44/46 (partial; poti3)
+- Jobs: 829403 (seeds 44/46 regen, tupi2) · 829461 (cells + aggregation, poti3) · SHA: 42855e5 · Exp dir: `experiments/2026-10-07_p1-single-detector/`
+- Numbers (from `outputs/confirm/p1_cells.csv`, `p1_layer_agg.csv`, `p1_gate.json`):
+	- Seed-aggregated x (3 seeds): noise no-premium at mlp_6/9/10/11 (AUC 0.378 / 0.261 / 0.296 / 0.296); blur, jpeg, dropout premium at mlp_6/9/10/11; mlp_0 insufficient (all families), mlp_3 insufficient except blur (premium, 1.000).
+	- z @ mlp_10 (3 seeds): noise 0.490 [0.46, 0.52] no-premium; blur 0.903, jpeg 0.846, dropout 0.744 premium. z at other layers: invalid-SAE or insufficient (not gated).
+- Gate verdict: not reached — seeds 43/45 missing (x: 12 gated cells; z: 2).
+- Sanity: label alignment and fold replication ok in 36/36 cells; calibration stats path bit-exact; poti3 re-fit identical to the earlier poti3 re-fit; seeds 44/46 regen bit-exact vs archive at mlp_10.
+- Exploratory (not gated): alarm rates and collapse test in each `cells/*/metrics.json`.
+- Pending for Breno: seeds 43/45 on cidia (from 2026-10-13). Note: the x noise AUCs are below 0.5; the frozen rule labels any CI upper ≤ 0.60 "no-premium" — flagged, not read.
+

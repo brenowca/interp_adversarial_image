@@ -1,0 +1,181 @@
+{
+  "experiment": "P1_single_detector_cell",
+  "plan_ref": "JOURNAL_V3.md \u00a73 (P1); EXPERIMENT_PLAN_ATTACKS.md \u00a7E5",
+  "cell": {
+    "layer": "mlp_6",
+    "rep": "x",
+    "seed": 42,
+    "band": "iqr",
+    "band_lo": 1.8,
+    "band_hi": 2.2
+  },
+  "is_calibration_cell": false,
+  "p1_freeze_line": "**Freeze:  [FROZEN 2026-10-07 by Breno]** \u2014 x and z confirmatory, reading table approved",
+  "layer": "mlp_6",
+  "inputs": {
+    "representation_source": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed42/reps_mlp_6.pt",
+    "displacement_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement.csv"
+  },
+  "n_per_family": {
+    "fgsm": 1600,
+    "benign_gaussian_noise": 1600,
+    "benign_gaussian_blur": 1600,
+    "benign_jpeg_compression": 1600,
+    "benign_random_dropout": 1600
+  },
+  "detector": {
+    "kind": "single clean-vs-fgsm logistic on mean-pooled x",
+    "single_detector_holdout_auc": 0.9928,
+    "benign_scoring": "out-of-sample, held-out by source, same clean-vs-fgsm detector"
+  },
+  "sanity": {
+    "label_alignment_ok": true,
+    "dx_label_join_ok": null,
+    "fold_replication_ok": true,
+    "fold_replication_max_abs_diff": 0.0,
+    "clean_mean_score": 0.0436,
+    "sae_health": {
+      "path": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_6/sae/sae_health.json",
+      "fve": 0.7197797353323364,
+      "dead": 0.001953125,
+      "L0": 262.4924621582031,
+      "ok": false
+    }
+  },
+  "p1": {
+    "band": [
+      1.048082947731018,
+      1.5275720655918121
+    ],
+    "n_fgsm_in_band": 800,
+    "alarm_threshold_5pct_fpr_clean": 0.3067398511176516,
+    "alarm_rate_fgsm_in_band": 0.98,
+    "families": {
+      "benign_gaussian_noise": {
+        "n": 988,
+        "auc": 0.3702036943319838,
+        "lo": 0.3500891702114365,
+        "hi": 0.3918098449738925,
+        "null5": 0.4766274038461538,
+        "null95": 0.5225137904858299,
+        "verdict": "no-premium",
+        "alarm_rate": 0.9959514170040485,
+        "gated": true
+      },
+      "benign_gaussian_blur": {
+        "n": 1031,
+        "auc": 0.9954679922405432,
+        "lo": 0.9936221132546689,
+        "hi": 0.9971328119709209,
+        "null5": 0.47688500242483023,
+        "null95": 0.5227823714839961,
+        "verdict": "premium",
+        "alarm_rate": 0.04558680892337536,
+        "gated": true
+      },
+      "benign_jpeg_compression": {
+        "n": 161,
+        "auc": 0.9167158385093168,
+        "lo": 0.8954809612970148,
+        "hi": 0.9357315987788093,
+        "null5": 0.4571871118012423,
+        "null95": 0.5401308229813665,
+        "verdict": "premium",
+        "alarm_rate": 0.6832298136645962,
+        "gated": true
+      },
+      "benign_random_dropout": {
+        "n": 887,
+        "auc": 0.7830524239007892,
+        "lo": 0.7617449614511105,
+        "hi": 0.8036709451999101,
+        "null5": 0.4751091459977452,
+        "null95": 0.5238245490417136,
+        "verdict": "premium",
+        "alarm_rate": 0.8906426155580609,
+        "gated": true
+      }
+    },
+    "sae_ok": false,
+    "gated": true
+  },
+  "exploratory": {
+    "note": "alarm rates, collapse test and per-family score summaries are exploratory (not gated)",
+    "collapse_test": {
+      "family_adds_power": true,
+      "p_value": 0.0,
+      "delta_r2": 0.6226253857360541,
+      "f_stat": 3995.0101255900936,
+      "n": 8000
+    },
+    "per_family_score": {
+      "all_dx": {
+        "fgsm": {
+          "n": 1600,
+          "mean_score": 0.9492,
+          "std_score": 0.1846,
+          "mean_dx": 1.3128
+        },
+        "benign_gaussian_noise": {
+          "n": 1600,
+          "mean_score": 0.9957,
+          "std_score": 0.0537,
+          "mean_dx": 1.4167
+        },
+        "benign_gaussian_blur": {
+          "n": 1600,
+          "mean_score": 0.037,
+          "std_score": 0.1583,
+          "mean_dx": 1.1533
+        },
+        "benign_jpeg_compression": {
+          "n": 1600,
+          "mean_score": 0.6892,
+          "std_score": 0.38,
+          "mean_dx": 2.0605
+        },
+        "benign_random_dropout": {
+          "n": 1600,
+          "mean_score": 0.8589,
+          "std_score": 0.2866,
+          "mean_dx": 1.3829
+        }
+      },
+      "band": {
+        "fgsm": {
+          "n": 800,
+          "mean_score": 0.9672,
+          "std_score": 0.1453,
+          "mean_dx": 1.2721
+        },
+        "benign_gaussian_noise": {
+          "n": 988,
+          "mean_score": 0.9941,
+          "std_score": 0.0673,
+          "mean_dx": 1.3122
+        },
+        "benign_gaussian_blur": {
+          "n": 1031,
+          "mean_score": 0.0402,
+          "std_score": 0.1617,
+          "mean_dx": 1.2237
+        },
+        "benign_jpeg_compression": {
+          "n": 161,
+          "mean_score": 0.5949,
+          "std_score": 0.3966,
+          "mean_dx": 1.3569
+        },
+        "benign_random_dropout": {
+          "n": 887,
+          "mean_score": 0.8491,
+          "std_score": 0.2966,
+          "mean_dx": 1.2825
+        }
+      }
+    }
+  },
+  "figure": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_6_x/collapse_e5_mlp_6.png",
+  "table_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_6_x/collapse_table.csv",
+  "elapsed_s": 30.8
+}

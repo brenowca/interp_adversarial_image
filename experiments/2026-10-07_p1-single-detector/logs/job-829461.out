@@ -1,0 +1,641 @@
+===[17:59:20] node=poti3 job=829461 sha=42855e5ab7099c79abba5cf443ddb06cea087fc2 seeds=42 44 46 cpu=Intel(R) Core(TM) i7-14700KF
+HEAD is now at 42855e5 P1 steps 4-5: amendment in driver (invalid-SAE, z gated at mlp_10) + p1_aggregate (seed aggregation, consistency, branches, x/z reading table); synthetic tests (19); poti3 confirm job. Seeds 44/46 regen bit-exact vs archive
+===[17:59:24] STAGE 0a: calibration stats path on the published scores (must be bit-exact)
+{"benign_gaussian_noise": {"auc": true, "lo": true, "hi": true, "n": true, "null5": true, "null95": true}, "benign_gaussian_blur": {"auc": true, "lo": true, "hi": true, "n": true, "null5": true, "null95": true}, "benign_jpeg_compression": {"auc": true, "lo": true, "hi": true, "n": true, "null5": true, "null95": true}, "benign_random_dropout": {"auc": true, "lo": true, "hi": true, "n": true, "null5": true, "null95": true}, "n_fgsm_equal": true, "all_bit_exact": true}
+===[17:59:33] STAGE 0b: calibration cell full re-fit on poti3 vs earlier poti3 re-fit
+===[17:59:35] cell={'layer': 'mlp_10', 'rep': 'z', 'seed': 42, 'band': 'fixed', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.8000,2.2000] n_band={'fgsm': 230, 'benign_gaussian_noise': 302, 'benign_gaussian_blur': 212, 'benign_jpeg_compression': 250, 'benign_random_dropout': 298}
+===[17:59:35] loading z latents from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_10/latents
+===[17:59:36] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[17:59:36] label_alignment_ok=True dx_label_join_ok=None
+===[17:59:36] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:00:10] single clean-vs-fgsm detector held-out AUC(z)=0.9325
+===[18:00:10] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:00:40] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:00:40] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:00:42] collapse: family_adds_power=True p=0
+===[18:00:42] P1 cell stats: band=[1.8000,2.2000] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_10/sae/sae_health.json', 'fve': 0.936414314357835, 'dead': 0.041015625, 'L0': 131.69374084472656, 'ok': True}
+===[18:00:46]   benign_gaussian_noise: n=302 AUC=0.5114 [0.4637,0.5591] → no-premium gated=True alarm=0.7715231788079471
+===[18:00:46]   benign_gaussian_blur: n=212 AUC=0.9096 [0.8788,0.9358] → premium gated=True alarm=0.10377358490566038
+===[18:00:46]   benign_jpeg_compression: n=250 AUC=0.8611 [0.8258,0.8924] → premium gated=True alarm=0.172
+===[18:00:46]   benign_random_dropout: n=298 AUC=0.7737 [0.7354,0.8119] → premium gated=True alarm=0.35570469798657717
+===[18:00:46] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/calib_poti3/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/calib_poti3/collapse_table.csv (71s)
+{"identical_to_previous_poti3_refit": true, "max_abs_score_diff": 0.0}
+===[18:00:46] STAGE 1: cell seed=42 layer=mlp_0 rep=x
+===[18:00:48] cell={'layer': 'mlp_0', 'rep': 'x', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.0643,0.1027] n_band={'fgsm': 800, 'benign_gaussian_noise': 0, 'benign_gaussian_blur': 63, 'benign_jpeg_compression': 1, 'benign_random_dropout': 1}
+===[18:00:48] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed42/reps_mlp_0.pt
+===[18:00:50] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:00:50] label_alignment_ok=True dx_label_join_ok=None
+===[18:00:50] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:01:32] single clean-vs-fgsm detector held-out AUC(x)=0.9992
+===[18:01:32] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:02:13] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:02:13] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:02:13] collapse: family_adds_power=True p=0
+===[18:02:13] P1 cell stats: band=[0.0643,0.1027] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_0/sae/sae_health.json', 'fve': 0.7525669132071173, 'dead': 0.41015625, 'L0': 101.41849517822266, 'ok': False}
+===[18:02:15]   benign_gaussian_noise: n=0 AUC=nan [nan,nan] → insufficient gated=True alarm=None
+===[18:02:15]   benign_gaussian_blur: n=63 AUC=0.9999 [0.9995,1.0000] → insufficient gated=True alarm=0.031746031746031744
+===[18:02:15]   benign_jpeg_compression: n=1 AUC=0.9925 [0.9864,0.9975] → insufficient gated=True alarm=1.0
+===[18:02:15]   benign_random_dropout: n=1 AUC=0.9962 [0.9913,1.0000] → insufficient gated=True alarm=1.0
+===[18:02:15] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_0_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_0_x/collapse_table.csv (87s)
+===[18:02:16] STAGE 1: cell seed=42 layer=mlp_0 rep=z
+===[18:02:18] cell={'layer': 'mlp_0', 'rep': 'z', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.0643,0.1027] n_band={'fgsm': 800, 'benign_gaussian_noise': 0, 'benign_gaussian_blur': 63, 'benign_jpeg_compression': 1, 'benign_random_dropout': 1}
+===[18:02:18] loading z latents from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_0/latents
+===[18:02:19] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:02:19] label_alignment_ok=True dx_label_join_ok=None
+===[18:02:19] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:03:26] single clean-vs-fgsm detector held-out AUC(z)=0.9436
+===[18:03:26] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:04:29] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:04:29] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:04:29] collapse: family_adds_power=True p=0
+===[18:04:29] P1 cell stats: band=[0.0643,0.1027] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_0/sae/sae_health.json', 'fve': 0.7525669132071173, 'dead': 0.41015625, 'L0': 101.41849517822266, 'ok': False}
+===[18:04:31]   benign_gaussian_noise: n=0 AUC=nan [nan,nan] → insufficient gated=False alarm=None
+===[18:04:31]   benign_gaussian_blur: n=63 AUC=0.9812 [0.9601,0.9965] → insufficient gated=False alarm=0.031746031746031744
+===[18:04:31]   benign_jpeg_compression: n=1 AUC=0.7462 [0.7135,0.7745] → insufficient gated=False alarm=1.0
+===[18:04:31]   benign_random_dropout: n=1 AUC=0.9975 [0.9937,1.0000] → insufficient gated=False alarm=0.0
+===[18:04:31] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_0_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_0_z/collapse_table.csv (133s)
+===[18:04:32] STAGE 1: cell seed=42 layer=mlp_3 rep=x
+===[18:04:34] cell={'layer': 'mlp_3', 'rep': 'x', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.7043,1.1698] n_band={'fgsm': 800, 'benign_gaussian_noise': 3, 'benign_gaussian_blur': 1137, 'benign_jpeg_compression': 56, 'benign_random_dropout': 23}
+===[18:04:34] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed42/reps_mlp_3.pt
+===[18:04:35] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:04:35] label_alignment_ok=True dx_label_join_ok=None
+===[18:04:35] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:04:40] single clean-vs-fgsm detector held-out AUC(x)=1.0000
+===[18:04:40] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:04:46] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:04:46] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:04:46] collapse: family_adds_power=True p=0
+===[18:04:46] P1 cell stats: band=[0.7043,1.1698] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_3/sae/sae_health.json', 'fve': 0.7789425664593104, 'dead': 0.0126953125, 'L0': 199.95809936523438, 'ok': False}
+===[18:04:48]   benign_gaussian_noise: n=3 AUC=0.0117 [0.0000,0.0385] → insufficient gated=True alarm=1.0
+===[18:04:48]   benign_gaussian_blur: n=1137 AUC=1.0000 [1.0000,1.0000] → premium gated=True alarm=0.0
+===[18:04:48]   benign_jpeg_compression: n=56 AUC=0.9995 [0.9987,1.0000] → insufficient gated=True alarm=0.6785714285714286
+===[18:04:48]   benign_random_dropout: n=23 AUC=0.9014 [0.8308,0.9574] → insufficient gated=True alarm=0.9130434782608695
+===[18:04:48] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_3_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_3_x/collapse_table.csv (14s)
+===[18:04:48] STAGE 1: cell seed=42 layer=mlp_3 rep=z
+===[18:04:50] cell={'layer': 'mlp_3', 'rep': 'z', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.7043,1.1698] n_band={'fgsm': 800, 'benign_gaussian_noise': 3, 'benign_gaussian_blur': 1137, 'benign_jpeg_compression': 56, 'benign_random_dropout': 23}
+===[18:04:50] loading z latents from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_3/latents
+===[18:04:51] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:04:51] label_alignment_ok=True dx_label_join_ok=None
+===[18:04:51] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:04:59] single clean-vs-fgsm detector held-out AUC(z)=0.9999
+===[18:04:59] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:05:06] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:05:06] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:05:06] collapse: family_adds_power=True p=0
+===[18:05:06] P1 cell stats: band=[0.7043,1.1698] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_3/sae/sae_health.json', 'fve': 0.7789425664593104, 'dead': 0.0126953125, 'L0': 199.95809936523438, 'ok': False}
+===[18:05:10]   benign_gaussian_noise: n=3 AUC=0.1225 [0.0000,0.2735] → insufficient gated=False alarm=1.0
+===[18:05:10]   benign_gaussian_blur: n=1137 AUC=1.0000 [1.0000,1.0000] → invalid-SAE gated=False alarm=0.0008795074758135445
+===[18:05:10]   benign_jpeg_compression: n=56 AUC=0.9406 [0.8911,0.9798] → insufficient gated=False alarm=0.7857142857142857
+===[18:05:10]   benign_random_dropout: n=23 AUC=0.6573 [0.5216,0.7870] → insufficient gated=False alarm=0.9130434782608695
+===[18:05:10] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_3_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_3_z/collapse_table.csv (21s)
+===[18:05:11] STAGE 1: cell seed=42 layer=mlp_6 rep=x
+===[18:05:13] cell={'layer': 'mlp_6', 'rep': 'x', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.0481,1.5276] n_band={'fgsm': 800, 'benign_gaussian_noise': 988, 'benign_gaussian_blur': 1031, 'benign_jpeg_compression': 161, 'benign_random_dropout': 887}
+===[18:05:13] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed42/reps_mlp_6.pt
+===[18:05:14] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:05:14] label_alignment_ok=True dx_label_join_ok=None
+===[18:05:14] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:05:28] single clean-vs-fgsm detector held-out AUC(x)=0.9928
+===[18:05:28] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:05:39] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:05:39] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:05:39] collapse: family_adds_power=True p=0
+===[18:05:39] P1 cell stats: band=[1.0481,1.5276] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_6/sae/sae_health.json', 'fve': 0.7197797353323364, 'dead': 0.001953125, 'L0': 262.4924621582031, 'ok': False}
+===[18:05:44]   benign_gaussian_noise: n=988 AUC=0.3702 [0.3501,0.3918] → no-premium gated=True alarm=0.9959514170040485
+===[18:05:44]   benign_gaussian_blur: n=1031 AUC=0.9955 [0.9936,0.9971] → premium gated=True alarm=0.04558680892337536
+===[18:05:44]   benign_jpeg_compression: n=161 AUC=0.9167 [0.8955,0.9357] → premium gated=True alarm=0.6832298136645962
+===[18:05:44]   benign_random_dropout: n=887 AUC=0.7831 [0.7617,0.8037] → premium gated=True alarm=0.8906426155580609
+===[18:05:44] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_6_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_6_x/collapse_table.csv (31s)
+===[18:05:44] STAGE 1: cell seed=42 layer=mlp_6 rep=z
+===[18:05:46] cell={'layer': 'mlp_6', 'rep': 'z', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.0481,1.5276] n_band={'fgsm': 800, 'benign_gaussian_noise': 988, 'benign_gaussian_blur': 1031, 'benign_jpeg_compression': 161, 'benign_random_dropout': 887}
+===[18:05:46] loading z latents from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_6/latents
+===[18:05:47] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:05:47] label_alignment_ok=True dx_label_join_ok=None
+===[18:05:47] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:06:01] single clean-vs-fgsm detector held-out AUC(z)=0.9772
+===[18:06:01] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:06:16] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:06:16] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:06:17] collapse: family_adds_power=True p=0
+===[18:06:17] P1 cell stats: band=[1.0481,1.5276] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_6/sae/sae_health.json', 'fve': 0.7197797353323364, 'dead': 0.001953125, 'L0': 262.4924621582031, 'ok': False}
+===[18:06:19]   benign_gaussian_noise: n=988 AUC=0.3763 [0.3547,0.3997] → invalid-SAE gated=False alarm=0.9848178137651822
+===[18:06:19]   benign_gaussian_blur: n=1031 AUC=0.9738 [0.9675,0.9795] → invalid-SAE gated=False alarm=0.0950533462657614
+===[18:06:19]   benign_jpeg_compression: n=161 AUC=0.8774 [0.8526,0.8990] → invalid-SAE gated=False alarm=0.5217391304347826
+===[18:06:19]   benign_random_dropout: n=887 AUC=0.8173 [0.7975,0.8365] → invalid-SAE gated=False alarm=0.5343855693348365
+===[18:06:19] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_6_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_6_z/collapse_table.csv (33s)
+===[18:06:20] STAGE 1: cell seed=42 layer=mlp_9 rep=x
+===[18:06:22] cell={'layer': 'mlp_9', 'rep': 'x', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.1454,1.7085] n_band={'fgsm': 800, 'benign_gaussian_noise': 421, 'benign_gaussian_blur': 303, 'benign_jpeg_compression': 726, 'benign_random_dropout': 375}
+===[18:06:22] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed42/reps_mlp_9.pt
+===[18:06:23] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:06:23] label_alignment_ok=True dx_label_join_ok=None
+===[18:06:23] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:07:09] single clean-vs-fgsm detector held-out AUC(x)=0.9679
+===[18:07:09] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:07:52] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:07:52] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:07:54] collapse: family_adds_power=True p=0
+===[18:07:54] P1 cell stats: band=[1.1454,1.7085] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_9/sae/sae_health.json', 'fve': 0.6972688467475356, 'dead': 0.0234375, 'L0': 157.94061279296875, 'ok': False}
+===[18:07:58]   benign_gaussian_noise: n=421 AUC=0.2542 [0.2321,0.2811] → no-premium gated=True alarm=0.9881235154394299
+===[18:07:58]   benign_gaussian_blur: n=303 AUC=0.8824 [0.8613,0.9036] → premium gated=True alarm=0.29042904290429045
+===[18:07:58]   benign_jpeg_compression: n=726 AUC=0.7440 [0.7210,0.7651] → premium gated=True alarm=0.6322314049586777
+===[18:07:58]   benign_random_dropout: n=375 AUC=0.6805 [0.6505,0.7072] → premium gated=True alarm=0.792
+===[18:07:58] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_9_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_9_x/collapse_table.csv (96s)
+===[18:07:58] STAGE 1: cell seed=42 layer=mlp_9 rep=z
+===[18:08:07] cell={'layer': 'mlp_9', 'rep': 'z', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.1454,1.7085] n_band={'fgsm': 800, 'benign_gaussian_noise': 421, 'benign_gaussian_blur': 303, 'benign_jpeg_compression': 726, 'benign_random_dropout': 375}
+===[18:08:07] loading z latents from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_9/latents
+===[18:08:08] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:08:08] label_alignment_ok=True dx_label_join_ok=None
+===[18:08:08] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:08:47] single clean-vs-fgsm detector held-out AUC(z)=0.8856
+===[18:08:47] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:09:26] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:09:26] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:09:26] collapse: family_adds_power=True p=0
+===[18:09:26] P1 cell stats: band=[1.1454,1.7085] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_9/sae/sae_health.json', 'fve': 0.6972688467475356, 'dead': 0.0234375, 'L0': 157.94061279296875, 'ok': False}
+===[18:09:30]   benign_gaussian_noise: n=421 AUC=0.3398 [0.3133,0.3666] → invalid-SAE gated=False alarm=0.8527315914489311
+===[18:09:30]   benign_gaussian_blur: n=303 AUC=0.7951 [0.7662,0.8219] → invalid-SAE gated=False alarm=0.1617161716171617
+===[18:09:30]   benign_jpeg_compression: n=726 AUC=0.7170 [0.6949,0.7406] → invalid-SAE gated=False alarm=0.2369146005509642
+===[18:09:30]   benign_random_dropout: n=375 AUC=0.5769 [0.5435,0.6098] → invalid-SAE gated=False alarm=0.456
+===[18:09:30] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_9_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_9_z/collapse_table.csv (83s)
+===[18:09:31] STAGE 1: cell seed=42 layer=mlp_10 rep=x
+===[18:09:33] cell={'layer': 'mlp_10', 'rep': 'x', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.2099,2.3996] n_band={'fgsm': 800, 'benign_gaussian_noise': 944, 'benign_gaussian_blur': 738, 'benign_jpeg_compression': 833, 'benign_random_dropout': 920}
+===[18:09:33] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed42/reps_mlp_10.pt
+===[18:09:34] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:09:34] label_alignment_ok=True dx_label_join_ok=None
+===[18:09:34] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:10:25] single clean-vs-fgsm detector held-out AUC(x)=0.9887
+===[18:10:25] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:11:08] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:11:08] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:11:09] collapse: family_adds_power=True p=0
+===[18:11:09] P1 cell stats: band=[1.2099,2.3996] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_10/sae/sae_health.json', 'fve': 0.936414314357835, 'dead': 0.041015625, 'L0': 131.69374084472656, 'ok': True}
+===[18:11:13]   benign_gaussian_noise: n=944 AUC=0.2942 [0.2729,0.3141] → no-premium gated=True alarm=1.0
+===[18:11:13]   benign_gaussian_blur: n=738 AUC=0.9852 [0.9810,0.9889] → premium gated=True alarm=0.0948509485094851
+===[18:11:13]   benign_jpeg_compression: n=833 AUC=0.8713 [0.8562,0.8865] → premium gated=True alarm=0.6002400960384153
+===[18:11:13]   benign_random_dropout: n=920 AUC=0.7875 [0.7682,0.8063] → premium gated=True alarm=0.808695652173913
+===[18:11:13] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_10_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_10_x/collapse_table.csv (100s)
+===[18:11:13] STAGE 1: cell seed=42 layer=mlp_10 rep=z
+===[18:11:16] cell={'layer': 'mlp_10', 'rep': 'z', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.2099,2.3996] n_band={'fgsm': 800, 'benign_gaussian_noise': 944, 'benign_gaussian_blur': 738, 'benign_jpeg_compression': 833, 'benign_random_dropout': 920}
+===[18:11:16] loading z latents from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_10/latents
+===[18:11:16] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:11:16] label_alignment_ok=True dx_label_join_ok=None
+===[18:11:16] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:11:48] single clean-vs-fgsm detector held-out AUC(z)=0.9325
+===[18:11:48] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:12:18] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:12:18] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:12:19] collapse: family_adds_power=True p=0
+===[18:12:19] P1 cell stats: band=[1.2099,2.3996] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_10/sae/sae_health.json', 'fve': 0.936414314357835, 'dead': 0.041015625, 'L0': 131.69374084472656, 'ok': True}
+===[18:12:21]   benign_gaussian_noise: n=944 AUC=0.4828 [0.4561,0.5077] → no-premium gated=True alarm=0.7680084745762712
+===[18:12:21]   benign_gaussian_blur: n=738 AUC=0.9030 [0.8875,0.9173] → premium gated=True alarm=0.0989159891598916
+===[18:12:21]   benign_jpeg_compression: n=833 AUC=0.8684 [0.8507,0.8844] → premium gated=True alarm=0.14645858343337334
+===[18:12:21]   benign_random_dropout: n=920 AUC=0.7821 [0.7609,0.8026] → premium gated=True alarm=0.3032608695652174
+===[18:12:21] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_10_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_10_z/collapse_table.csv (66s)
+===[18:12:22] STAGE 1: cell seed=42 layer=mlp_11 rep=x
+===[18:12:24] cell={'layer': 'mlp_11', 'rep': 'x', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.5830,1.3723] n_band={'fgsm': 800, 'benign_gaussian_noise': 838, 'benign_gaussian_blur': 752, 'benign_jpeg_compression': 889, 'benign_random_dropout': 821}
+===[18:12:24] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed42/reps_mlp_11.pt
+===[18:12:24] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:12:24] label_alignment_ok=True dx_label_join_ok=None
+===[18:12:24] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:13:03] single clean-vs-fgsm detector held-out AUC(x)=0.9884
+===[18:13:03] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:13:37] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:13:37] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:13:37] collapse: family_adds_power=True p=0
+===[18:13:37] P1 cell stats: band=[0.5830,1.3723] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_11/sae/sae_health.json', 'fve': 0.947344380421001, 'dead': 0.3662109375, 'L0': 113.54293823242188, 'ok': False}
+===[18:13:40]   benign_gaussian_noise: n=838 AUC=0.3081 [0.2854,0.3285] → no-premium gated=True alarm=0.9976133651551312
+===[18:13:40]   benign_gaussian_blur: n=752 AUC=0.9852 [0.9806,0.9895] → premium gated=True alarm=0.07180851063829788
+===[18:13:40]   benign_jpeg_compression: n=889 AUC=0.7240 [0.7019,0.7464] → premium gated=True alarm=0.7997750281214848
+===[18:13:40]   benign_random_dropout: n=821 AUC=0.6541 [0.6282,0.6774] → premium gated=True alarm=0.8879415347137637
+===[18:13:40] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_11_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_11_x/collapse_table.csv (76s)
+===[18:13:40] STAGE 1: cell seed=42 layer=mlp_11 rep=z
+===[18:13:42] cell={'layer': 'mlp_11', 'rep': 'z', 'seed': 42, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.5830,1.3723] n_band={'fgsm': 800, 'benign_gaussian_noise': 838, 'benign_gaussian_blur': 752, 'benign_jpeg_compression': 889, 'benign_random_dropout': 821}
+===[18:13:42] loading z latents from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_11/latents
+===[18:13:44] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:13:44] label_alignment_ok=True dx_label_join_ok=None
+===[18:13:44] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:14:52] single clean-vs-fgsm detector held-out AUC(z)=0.9176
+===[18:14:52] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:15:57] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:15:57] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:15:58] collapse: family_adds_power=True p=0
+===[18:15:58] P1 cell stats: band=[0.5830,1.3723] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_11/sae/sae_health.json', 'fve': 0.947344380421001, 'dead': 0.3662109375, 'L0': 113.54293823242188, 'ok': False}
+===[18:16:02]   benign_gaussian_noise: n=838 AUC=0.3846 [0.3606,0.4076] → invalid-SAE gated=False alarm=0.8389021479713604
+===[18:16:02]   benign_gaussian_blur: n=752 AUC=0.8794 [0.8626,0.8956] → invalid-SAE gated=False alarm=0.10638297872340426
+===[18:16:02]   benign_jpeg_compression: n=889 AUC=0.6273 [0.6020,0.6521] → invalid-SAE gated=False alarm=0.5286839145106862
+===[18:16:02]   benign_random_dropout: n=821 AUC=0.6673 [0.6423,0.6910] → invalid-SAE gated=False alarm=0.4336175395858709
+===[18:16:02] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_11_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed42_mlp_11_z/collapse_table.csv (140s)
+===[18:16:02] STAGE 1: cell seed=44 layer=mlp_0 rep=x
+===[18:16:05] cell={'layer': 'mlp_0', 'rep': 'x', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.0643,0.1038] n_band={'fgsm': 800, 'benign_gaussian_noise': 0, 'benign_gaussian_blur': 62, 'benign_jpeg_compression': 1, 'benign_random_dropout': 0}
+===[18:16:05] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_0.pt
+===[18:16:06] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:16:06] label_alignment_ok=True dx_label_join_ok=True
+===[18:16:06] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:16:54] single clean-vs-fgsm detector held-out AUC(x)=0.9975
+===[18:16:54] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:17:38] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:17:38] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:17:39] collapse: family_adds_power=True p=0
+===[18:17:39] P1 cell stats: band=[0.0643,0.1038] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_0/sae/sae_health.json', 'fve': 0.763696673871571, 'dead': 0.376953125, 'L0': 98.08163452148438, 'ok': False}
+===[18:17:42]   benign_gaussian_noise: n=0 AUC=nan [nan,nan] → insufficient gated=True alarm=None
+===[18:17:42]   benign_gaussian_blur: n=62 AUC=0.9988 [0.9962,1.0000] → insufficient gated=True alarm=0.0
+===[18:17:42]   benign_jpeg_compression: n=1 AUC=0.9988 [0.9962,0.9988] → insufficient gated=True alarm=0.0
+===[18:17:42]   benign_random_dropout: n=0 AUC=nan [nan,nan] → insufficient gated=True alarm=None
+===[18:17:42] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_0_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_0_x/collapse_table.csv (97s)
+===[18:17:42] STAGE 1: cell seed=44 layer=mlp_0 rep=z
+===[18:17:44] cell={'layer': 'mlp_0', 'rep': 'z', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.0643,0.1038] n_band={'fgsm': 800, 'benign_gaussian_noise': 0, 'benign_gaussian_blur': 62, 'benign_jpeg_compression': 1, 'benign_random_dropout': 0}
+===[18:17:44] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_0.pt
+===[18:17:45] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:17:45] label_alignment_ok=True dx_label_join_ok=True
+===[18:17:45] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:18:41] single clean-vs-fgsm detector held-out AUC(z)=0.9479
+===[18:18:41] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:19:45] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:19:45] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:19:46] collapse: family_adds_power=True p=0
+===[18:19:46] P1 cell stats: band=[0.0643,0.1038] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_0/sae/sae_health.json', 'fve': 0.763696673871571, 'dead': 0.376953125, 'L0': 98.08163452148438, 'ok': False}
+===[18:19:49]   benign_gaussian_noise: n=0 AUC=nan [nan,nan] → insufficient gated=False alarm=None
+===[18:19:49]   benign_gaussian_blur: n=62 AUC=0.9707 [0.9343,0.9916] → insufficient gated=False alarm=0.016129032258064516
+===[18:19:49]   benign_jpeg_compression: n=1 AUC=0.0006 [0.0006,0.0019] → insufficient gated=False alarm=1.0
+===[18:19:49]   benign_random_dropout: n=0 AUC=nan [nan,nan] → insufficient gated=False alarm=None
+===[18:19:49] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_0_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_0_z/collapse_table.csv (124s)
+===[18:19:49] STAGE 1: cell seed=44 layer=mlp_3 rep=x
+===[18:19:52] cell={'layer': 'mlp_3', 'rep': 'x', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.7169,1.1638] n_band={'fgsm': 800, 'benign_gaussian_noise': 5, 'benign_gaussian_blur': 1112, 'benign_jpeg_compression': 56, 'benign_random_dropout': 23}
+===[18:19:52] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_3.pt
+===[18:19:53] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:19:53] label_alignment_ok=True dx_label_join_ok=True
+===[18:19:53] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:19:58] single clean-vs-fgsm detector held-out AUC(x)=0.9999
+===[18:19:58] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:20:04] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:20:04] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:20:04] collapse: family_adds_power=True p=0
+===[18:20:04] P1 cell stats: band=[0.7169,1.1638] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_3/sae/sae_health.json', 'fve': 0.7870921486963205, 'dead': 0.0146484375, 'L0': 201.88343811035156, 'ok': False}
+===[18:20:08]   benign_gaussian_noise: n=5 AUC=0.0853 [0.0000,0.2880] → insufficient gated=True alarm=1.0
+===[18:20:08]   benign_gaussian_blur: n=1112 AUC=1.0000 [1.0000,1.0000] → premium gated=True alarm=0.0
+===[18:20:08]   benign_jpeg_compression: n=56 AUC=0.9989 [0.9969,1.0000] → insufficient gated=True alarm=0.6785714285714286
+===[18:20:08]   benign_random_dropout: n=23 AUC=0.8921 [0.8180,0.9518] → insufficient gated=True alarm=1.0
+===[18:20:08] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_3_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_3_x/collapse_table.csv (16s)
+===[18:20:08] STAGE 1: cell seed=44 layer=mlp_3 rep=z
+===[18:20:11] cell={'layer': 'mlp_3', 'rep': 'z', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.7169,1.1638] n_band={'fgsm': 800, 'benign_gaussian_noise': 5, 'benign_gaussian_blur': 1112, 'benign_jpeg_compression': 56, 'benign_random_dropout': 23}
+===[18:20:11] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_3.pt
+===[18:20:11] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:20:11] label_alignment_ok=True dx_label_join_ok=True
+===[18:20:11] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:20:21] single clean-vs-fgsm detector held-out AUC(z)=0.9995
+===[18:20:21] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:20:31] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:20:31] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:20:31] collapse: family_adds_power=True p=0
+===[18:20:31] P1 cell stats: band=[0.7169,1.1638] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_3/sae/sae_health.json', 'fve': 0.7870921486963205, 'dead': 0.0146484375, 'L0': 201.88343811035156, 'ok': False}
+===[18:20:35]   benign_gaussian_noise: n=5 AUC=0.2890 [0.0500,0.7389] → insufficient gated=False alarm=1.0
+===[18:20:35]   benign_gaussian_blur: n=1112 AUC=1.0000 [1.0000,1.0000] → invalid-SAE gated=False alarm=0.0
+===[18:20:35]   benign_jpeg_compression: n=56 AUC=0.9628 [0.9341,0.9847] → insufficient gated=False alarm=0.75
+===[18:20:35]   benign_random_dropout: n=23 AUC=0.8308 [0.7553,0.8971] → insufficient gated=False alarm=1.0
+===[18:20:35] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_3_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_3_z/collapse_table.csv (25s)
+===[18:20:36] STAGE 1: cell seed=44 layer=mlp_6 rep=x
+===[18:20:38] cell={'layer': 'mlp_6', 'rep': 'x', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.0470,1.4918] n_band={'fgsm': 800, 'benign_gaussian_noise': 917, 'benign_gaussian_blur': 1026, 'benign_jpeg_compression': 135, 'benign_random_dropout': 823}
+===[18:20:38] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_6.pt
+===[18:20:39] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:20:39] label_alignment_ok=True dx_label_join_ok=True
+===[18:20:39] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:20:52] single clean-vs-fgsm detector held-out AUC(x)=0.9928
+===[18:20:52] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:21:05] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:21:05] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:21:05] collapse: family_adds_power=True p=0
+===[18:21:05] P1 cell stats: band=[1.0470,1.4918] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_6/sae/sae_health.json', 'fve': 0.7227855553426799, 'dead': 0.0009765625, 'L0': 263.3453063964844, 'ok': False}
+===[18:21:09]   benign_gaussian_noise: n=917 AUC=0.4042 [0.3810,0.4286] → no-premium gated=True alarm=1.0
+===[18:21:09]   benign_gaussian_blur: n=1026 AUC=0.9915 [0.9882,0.9941] → premium gated=True alarm=0.08187134502923976
+===[18:21:09]   benign_jpeg_compression: n=135 AUC=0.9205 [0.8983,0.9416] → premium gated=True alarm=0.5851851851851851
+===[18:21:09]   benign_random_dropout: n=823 AUC=0.8614 [0.8450,0.8779] → premium gated=True alarm=0.8262454434993924
+===[18:21:10] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_6_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_6_x/collapse_table.csv (32s)
+===[18:21:10] STAGE 1: cell seed=44 layer=mlp_6 rep=z
+===[18:21:12] cell={'layer': 'mlp_6', 'rep': 'z', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.0470,1.4918] n_band={'fgsm': 800, 'benign_gaussian_noise': 917, 'benign_gaussian_blur': 1026, 'benign_jpeg_compression': 135, 'benign_random_dropout': 823}
+===[18:21:12] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_6.pt
+===[18:21:12] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:21:12] label_alignment_ok=True dx_label_join_ok=True
+===[18:21:12] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:21:29] single clean-vs-fgsm detector held-out AUC(z)=0.9833
+===[18:21:29] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:21:43] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:21:43] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:21:43] collapse: family_adds_power=True p=0
+===[18:21:43] P1 cell stats: band=[1.0470,1.4918] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_6/sae/sae_health.json', 'fve': 0.7227855553426799, 'dead': 0.0009765625, 'L0': 263.3453063964844, 'ok': False}
+===[18:21:46]   benign_gaussian_noise: n=917 AUC=0.3776 [0.3539,0.4010] → invalid-SAE gated=False alarm=0.9890948745910578
+===[18:21:46]   benign_gaussian_blur: n=1026 AUC=0.9577 [0.9491,0.9661] → invalid-SAE gated=False alarm=0.1617933723196881
+===[18:21:46]   benign_jpeg_compression: n=135 AUC=0.8886 [0.8565,0.9169] → invalid-SAE gated=False alarm=0.4666666666666667
+===[18:21:46]   benign_random_dropout: n=823 AUC=0.8984 [0.8822,0.9145] → invalid-SAE gated=False alarm=0.38153098420413123
+===[18:21:46] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_6_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_6_z/collapse_table.csv (34s)
+===[18:21:46] STAGE 1: cell seed=44 layer=mlp_9 rep=x
+===[18:21:48] cell={'layer': 'mlp_9', 'rep': 'x', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.1171,1.7214] n_band={'fgsm': 800, 'benign_gaussian_noise': 465, 'benign_gaussian_blur': 361, 'benign_jpeg_compression': 793, 'benign_random_dropout': 407}
+===[18:21:48] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_9.pt
+===[18:21:49] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:21:49] label_alignment_ok=True dx_label_join_ok=True
+===[18:21:49] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:22:35] single clean-vs-fgsm detector held-out AUC(x)=0.9681
+===[18:22:35] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:23:21] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:23:21] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:23:22] collapse: family_adds_power=True p=0
+===[18:23:22] P1 cell stats: band=[1.1171,1.7214] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_9/sae/sae_health.json', 'fve': 0.7017409457828379, 'dead': 0.021484375, 'L0': 160.34483337402344, 'ok': False}
+===[18:23:26]   benign_gaussian_noise: n=465 AUC=0.2979 [0.2717,0.3247] → no-premium gated=True alarm=0.9720430107526882
+===[18:23:26]   benign_gaussian_blur: n=361 AUC=0.9304 [0.9155,0.9448] → premium gated=True alarm=0.16066481994459833
+===[18:23:26]   benign_jpeg_compression: n=793 AUC=0.7919 [0.7721,0.8123] → premium gated=True alarm=0.5409836065573771
+===[18:23:26]   benign_random_dropout: n=407 AUC=0.6683 [0.6408,0.6954] → premium gated=True alarm=0.8034398034398035
+===[18:23:26] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_9_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_9_x/collapse_table.csv (98s)
+===[18:23:26] STAGE 1: cell seed=44 layer=mlp_9 rep=z
+===[18:23:29] cell={'layer': 'mlp_9', 'rep': 'z', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.1171,1.7214] n_band={'fgsm': 800, 'benign_gaussian_noise': 465, 'benign_gaussian_blur': 361, 'benign_jpeg_compression': 793, 'benign_random_dropout': 407}
+===[18:23:29] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_9.pt
+===[18:23:29] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:23:29] label_alignment_ok=True dx_label_join_ok=True
+===[18:23:29] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:24:09] single clean-vs-fgsm detector held-out AUC(z)=0.8892
+===[18:24:09] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:24:49] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:24:49] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:24:51] collapse: family_adds_power=True p=0
+===[18:24:51] P1 cell stats: band=[1.1171,1.7214] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_9/sae/sae_health.json', 'fve': 0.7017409457828379, 'dead': 0.021484375, 'L0': 160.34483337402344, 'ok': False}
+===[18:24:53]   benign_gaussian_noise: n=465 AUC=0.3958 [0.3683,0.4255] → invalid-SAE gated=False alarm=0.8043010752688172
+===[18:24:53]   benign_gaussian_blur: n=361 AUC=0.7993 [0.7750,0.8250] → invalid-SAE gated=False alarm=0.15789473684210525
+===[18:24:53]   benign_jpeg_compression: n=793 AUC=0.7444 [0.7220,0.7666] → invalid-SAE gated=False alarm=0.22824716267339218
+===[18:24:53]   benign_random_dropout: n=407 AUC=0.6898 [0.6615,0.7192] → invalid-SAE gated=False alarm=0.28746928746928746
+===[18:24:53] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_9_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_9_z/collapse_table.csv (84s)
+===[18:24:54] STAGE 1: cell seed=44 layer=mlp_10 rep=x
+===[18:25:02] cell={'layer': 'mlp_10', 'rep': 'x', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.1766,2.4354] n_band={'fgsm': 800, 'benign_gaussian_noise': 917, 'benign_gaussian_blur': 755, 'benign_jpeg_compression': 879, 'benign_random_dropout': 967}
+===[18:25:02] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_10.pt
+===[18:25:04] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:25:04] label_alignment_ok=True dx_label_join_ok=True
+===[18:25:04] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:25:55] single clean-vs-fgsm detector held-out AUC(x)=0.9834
+===[18:25:55] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:26:47] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:26:47] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:26:48] collapse: family_adds_power=True p=0
+===[18:26:48] P1 cell stats: band=[1.1766,2.4354] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_10/sae/sae_health.json', 'fve': 0.9388484190816409, 'dead': 0.0458984375, 'L0': 134.50999450683594, 'ok': True}
+===[18:26:50]   benign_gaussian_noise: n=917 AUC=0.3207 [0.2999,0.3432] → no-premium gated=True alarm=0.9945474372955289
+===[18:26:50]   benign_gaussian_blur: n=755 AUC=0.9862 [0.9813,0.9903] → premium gated=True alarm=0.045033112582781455
+===[18:26:50]   benign_jpeg_compression: n=879 AUC=0.9039 [0.8907,0.9170] → premium gated=True alarm=0.3799772468714448
+===[18:26:50]   benign_random_dropout: n=967 AUC=0.8371 [0.8209,0.8547] → premium gated=True alarm=0.6059979317476732
+===[18:26:51] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_10_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_10_x/collapse_table.csv (109s)
+===[18:26:51] STAGE 1: cell seed=44 layer=mlp_10 rep=z
+===[18:26:53] cell={'layer': 'mlp_10', 'rep': 'z', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.1766,2.4354] n_band={'fgsm': 800, 'benign_gaussian_noise': 917, 'benign_gaussian_blur': 755, 'benign_jpeg_compression': 879, 'benign_random_dropout': 967}
+===[18:26:53] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_10.pt
+===[18:26:53] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:26:53] label_alignment_ok=True dx_label_join_ok=True
+===[18:26:53] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:27:28] single clean-vs-fgsm detector held-out AUC(z)=0.9312
+===[18:27:28] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:28:02] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:28:02] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:28:03] collapse: family_adds_power=True p=0
+===[18:28:03] P1 cell stats: band=[1.1766,2.4354] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_10/sae/sae_health.json', 'fve': 0.9388484190816409, 'dead': 0.0458984375, 'L0': 134.50999450683594, 'ok': True}
+===[18:28:05]   benign_gaussian_noise: n=917 AUC=0.5209 [0.4957,0.5461] → no-premium gated=True alarm=0.7568157033805889
+===[18:28:05]   benign_gaussian_blur: n=755 AUC=0.9015 [0.8860,0.9157] → premium gated=True alarm=0.10728476821192053
+===[18:28:05]   benign_jpeg_compression: n=879 AUC=0.8663 [0.8501,0.8814] → premium gated=True alarm=0.1558589306029579
+===[18:28:05]   benign_random_dropout: n=967 AUC=0.7375 [0.7148,0.7598] → premium gated=True alarm=0.41675284384694933
+===[18:28:05] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_10_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_10_z/collapse_table.csv (72s)
+===[18:28:06] STAGE 1: cell seed=44 layer=mlp_11 rep=x
+===[18:28:08] cell={'layer': 'mlp_11', 'rep': 'x', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.5712,1.3892] n_band={'fgsm': 800, 'benign_gaussian_noise': 879, 'benign_gaussian_blur': 713, 'benign_jpeg_compression': 882, 'benign_random_dropout': 867}
+===[18:28:08] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_11.pt
+===[18:28:09] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:28:09] label_alignment_ok=True dx_label_join_ok=True
+===[18:28:09] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:28:49] single clean-vs-fgsm detector held-out AUC(x)=0.9864
+===[18:28:49] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:29:27] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:29:27] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:29:27] collapse: family_adds_power=True p=0
+===[18:29:27] P1 cell stats: band=[0.5712,1.3892] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_11/sae/sae_health.json', 'fve': 0.9479785850444995, 'dead': 0.3486328125, 'L0': 121.23161315917969, 'ok': False}
+===[18:29:30]   benign_gaussian_noise: n=879 AUC=0.2884 [0.2674,0.3098] → no-premium gated=True alarm=0.9931740614334471
+===[18:29:30]   benign_gaussian_blur: n=713 AUC=0.9799 [0.9733,0.9856] → premium gated=True alarm=0.07713884992987377
+===[18:29:30]   benign_jpeg_compression: n=882 AUC=0.7887 [0.7686,0.8079] → premium gated=True alarm=0.6870748299319728
+===[18:29:30]   benign_random_dropout: n=867 AUC=0.7132 [0.6903,0.7356] → premium gated=True alarm=0.7727797001153403
+===[18:29:30] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_11_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_11_x/collapse_table.csv (82s)
+===[18:29:30] STAGE 1: cell seed=44 layer=mlp_11 rep=z
+===[18:29:33] cell={'layer': 'mlp_11', 'rep': 'z', 'seed': 44, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.5712,1.3892] n_band={'fgsm': 800, 'benign_gaussian_noise': 879, 'benign_gaussian_blur': 713, 'benign_jpeg_compression': 882, 'benign_random_dropout': 867}
+===[18:29:33] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed44/reps_mlp_11.pt
+===[18:29:33] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:29:33] label_alignment_ok=True dx_label_join_ok=True
+===[18:29:33] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:30:42] single clean-vs-fgsm detector held-out AUC(z)=0.9201
+===[18:30:42] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:31:45] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:31:45] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:31:45] collapse: family_adds_power=True p=0
+===[18:31:45] P1 cell stats: band=[0.5712,1.3892] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed44/work/sae_mlp_11/sae/sae_health.json', 'fve': 0.9479785850444995, 'dead': 0.3486328125, 'L0': 121.23161315917969, 'ok': False}
+===[18:31:48]   benign_gaussian_noise: n=879 AUC=0.3968 [0.3722,0.4210] → invalid-SAE gated=False alarm=0.8464163822525598
+===[18:31:48]   benign_gaussian_blur: n=713 AUC=0.8684 [0.8505,0.8849] → invalid-SAE gated=False alarm=0.1388499298737728
+===[18:31:48]   benign_jpeg_compression: n=882 AUC=0.7722 [0.7489,0.7924] → invalid-SAE gated=False alarm=0.2766439909297052
+===[18:31:48]   benign_random_dropout: n=867 AUC=0.7172 [0.6938,0.7394] → invalid-SAE gated=False alarm=0.37831603229527105
+===[18:31:48] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_11_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed44_mlp_11_z/collapse_table.csv (135s)
+===[18:31:48] STAGE 1: cell seed=46 layer=mlp_0 rep=x
+===[18:31:51] cell={'layer': 'mlp_0', 'rep': 'x', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.0643,0.1002] n_band={'fgsm': 800, 'benign_gaussian_noise': 0, 'benign_gaussian_blur': 50, 'benign_jpeg_compression': 1, 'benign_random_dropout': 0}
+===[18:31:51] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_0.pt
+===[18:31:52] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:31:52] label_alignment_ok=True dx_label_join_ok=True
+===[18:31:52] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:32:35] single clean-vs-fgsm detector held-out AUC(x)=0.9990
+===[18:32:35] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:33:19] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:33:19] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:33:20] collapse: family_adds_power=True p=0
+===[18:33:20] P1 cell stats: band=[0.0643,0.1002] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_0/sae/sae_health.json', 'fve': 0.7589633491801793, 'dead': 0.4267578125, 'L0': 97.87439727783203, 'ok': False}
+===[18:33:21]   benign_gaussian_noise: n=0 AUC=nan [nan,nan] → insufficient gated=True alarm=None
+===[18:33:21]   benign_gaussian_blur: n=50 AUC=0.9999 [0.9997,1.0000] → insufficient gated=True alarm=0.0
+===[18:33:21]   benign_jpeg_compression: n=1 AUC=0.9812 [0.9710,0.9899] → insufficient gated=True alarm=1.0
+===[18:33:21]   benign_random_dropout: n=0 AUC=nan [nan,nan] → insufficient gated=True alarm=None
+===[18:33:21] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_0_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_0_x/collapse_table.csv (91s)
+===[18:33:22] STAGE 1: cell seed=46 layer=mlp_0 rep=z
+===[18:33:25] cell={'layer': 'mlp_0', 'rep': 'z', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.0643,0.1002] n_band={'fgsm': 800, 'benign_gaussian_noise': 0, 'benign_gaussian_blur': 50, 'benign_jpeg_compression': 1, 'benign_random_dropout': 0}
+===[18:33:25] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_0.pt
+===[18:33:25] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:33:25] label_alignment_ok=True dx_label_join_ok=True
+===[18:33:25] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:34:26] single clean-vs-fgsm detector held-out AUC(z)=0.9380
+===[18:34:26] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:35:30] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:35:30] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:35:31] collapse: family_adds_power=True p=0
+===[18:35:31] P1 cell stats: band=[0.0643,0.1002] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_0/sae/sae_health.json', 'fve': 0.7589633491801793, 'dead': 0.4267578125, 'L0': 97.87439727783203, 'ok': False}
+===[18:35:34]   benign_gaussian_noise: n=0 AUC=nan [nan,nan] → insufficient gated=False alarm=None
+===[18:35:34]   benign_gaussian_blur: n=50 AUC=0.9867 [0.9792,0.9935] → insufficient gated=False alarm=0.0
+===[18:35:34]   benign_jpeg_compression: n=1 AUC=0.9437 [0.9258,0.9589] → insufficient gated=False alarm=0.0
+===[18:35:34]   benign_random_dropout: n=0 AUC=nan [nan,nan] → insufficient gated=False alarm=None
+===[18:35:34] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_0_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_0_z/collapse_table.csv (129s)
+===[18:35:34] STAGE 1: cell seed=46 layer=mlp_3 rep=x
+===[18:35:36] cell={'layer': 'mlp_3', 'rep': 'x', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.7266,1.1473] n_band={'fgsm': 800, 'benign_gaussian_noise': 2, 'benign_gaussian_blur': 1032, 'benign_jpeg_compression': 53, 'benign_random_dropout': 29}
+===[18:35:36] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_3.pt
+===[18:35:38] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:35:38] label_alignment_ok=True dx_label_join_ok=True
+===[18:35:38] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:35:43] single clean-vs-fgsm detector held-out AUC(x)=1.0000
+===[18:35:43] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:35:48] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:35:48] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:35:49] collapse: family_adds_power=True p=0
+===[18:35:49] P1 cell stats: band=[0.7266,1.1473] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_3/sae/sae_health.json', 'fve': 0.7866907233764636, 'dead': 0.0126953125, 'L0': 201.4838104248047, 'ok': False}
+===[18:35:51]   benign_gaussian_noise: n=2 AUC=0.0006 [0.0000,0.0032] → insufficient gated=True alarm=1.0
+===[18:35:51]   benign_gaussian_blur: n=1032 AUC=1.0000 [1.0000,1.0000] → premium gated=True alarm=0.0
+===[18:35:51]   benign_jpeg_compression: n=53 AUC=0.9994 [0.9985,1.0000] → insufficient gated=True alarm=0.7169811320754716
+===[18:35:51]   benign_random_dropout: n=29 AUC=0.9117 [0.8393,0.9636] → insufficient gated=True alarm=0.9655172413793104
+===[18:35:51] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_3_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_3_x/collapse_table.csv (14s)
+===[18:35:51] STAGE 1: cell seed=46 layer=mlp_3 rep=z
+===[18:35:53] cell={'layer': 'mlp_3', 'rep': 'z', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.7266,1.1473] n_band={'fgsm': 800, 'benign_gaussian_noise': 2, 'benign_gaussian_blur': 1032, 'benign_jpeg_compression': 53, 'benign_random_dropout': 29}
+===[18:35:53] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_3.pt
+===[18:35:54] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:35:54] label_alignment_ok=True dx_label_join_ok=True
+===[18:35:54] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:36:02] single clean-vs-fgsm detector held-out AUC(z)=0.9993
+===[18:36:02] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:36:11] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:36:11] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:36:11] collapse: family_adds_power=True p=0
+===[18:36:11] P1 cell stats: band=[0.7266,1.1473] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_3/sae/sae_health.json', 'fve': 0.7866907233764636, 'dead': 0.0126953125, 'L0': 201.4838104248047, 'ok': False}
+===[18:36:15]   benign_gaussian_noise: n=2 AUC=0.0119 [0.0000,0.0287] → insufficient gated=False alarm=1.0
+===[18:36:15]   benign_gaussian_blur: n=1032 AUC=0.9988 [0.9962,1.0000] → invalid-SAE gated=False alarm=0.0029069767441860465
+===[18:36:15]   benign_jpeg_compression: n=53 AUC=0.9925 [0.9863,0.9972] → insufficient gated=False alarm=0.6226415094339622
+===[18:36:15]   benign_random_dropout: n=29 AUC=0.9225 [0.8661,0.9671] → insufficient gated=False alarm=0.896551724137931
+===[18:36:15] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_3_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_3_z/collapse_table.csv (22s)
+===[18:36:16] STAGE 1: cell seed=46 layer=mlp_6 rep=x
+===[18:36:18] cell={'layer': 'mlp_6', 'rep': 'x', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.0627,1.5170] n_band={'fgsm': 800, 'benign_gaussian_noise': 961, 'benign_gaussian_blur': 977, 'benign_jpeg_compression': 153, 'benign_random_dropout': 867}
+===[18:36:18] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_6.pt
+===[18:36:20] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:36:20] label_alignment_ok=True dx_label_join_ok=True
+===[18:36:20] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:36:34] single clean-vs-fgsm detector held-out AUC(x)=0.9941
+===[18:36:34] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:36:46] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:36:46] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:36:46] collapse: family_adds_power=True p=0
+===[18:36:46] P1 cell stats: band=[1.0627,1.5170] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_6/sae/sae_health.json', 'fve': 0.7159419205815876, 'dead': 0.0009765625, 'L0': 261.25958251953125, 'ok': False}
+===[18:36:49]   benign_gaussian_noise: n=961 AUC=0.3611 [0.3382,0.3844] → no-premium gated=True alarm=0.9979188345473465
+===[18:36:49]   benign_gaussian_blur: n=977 AUC=0.9934 [0.9911,0.9957] → premium gated=True alarm=0.06448311156601842
+===[18:36:49]   benign_jpeg_compression: n=153 AUC=0.8548 [0.8282,0.8791] → premium gated=True alarm=0.9019607843137255
+===[18:36:49]   benign_random_dropout: n=867 AUC=0.8340 [0.8154,0.8519] → premium gated=True alarm=0.8823529411764706
+===[18:36:49] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_6_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_6_x/collapse_table.csv (31s)
+===[18:36:49] STAGE 1: cell seed=46 layer=mlp_6 rep=z
+===[18:36:52] cell={'layer': 'mlp_6', 'rep': 'z', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.0627,1.5170] n_band={'fgsm': 800, 'benign_gaussian_noise': 961, 'benign_gaussian_blur': 977, 'benign_jpeg_compression': 153, 'benign_random_dropout': 867}
+===[18:36:52] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_6.pt
+===[18:36:52] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:36:52] label_alignment_ok=True dx_label_join_ok=True
+===[18:36:52] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:37:10] single clean-vs-fgsm detector held-out AUC(z)=0.9776
+===[18:37:10] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:37:25] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:37:25] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:37:25] collapse: family_adds_power=True p=0
+===[18:37:25] P1 cell stats: band=[1.0627,1.5170] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_6/sae/sae_health.json', 'fve': 0.7159419205815876, 'dead': 0.0009765625, 'L0': 261.25958251953125, 'ok': False}
+===[18:37:28]   benign_gaussian_noise: n=961 AUC=0.3509 [0.3275,0.3740] → invalid-SAE gated=False alarm=0.9958376690946931
+===[18:37:28]   benign_gaussian_blur: n=977 AUC=0.9743 [0.9683,0.9802] → invalid-SAE gated=False alarm=0.08393039918116683
+===[18:37:28]   benign_jpeg_compression: n=153 AUC=0.8287 [0.7963,0.8586] → invalid-SAE gated=False alarm=0.6013071895424836
+===[18:37:28]   benign_random_dropout: n=867 AUC=0.8563 [0.8380,0.8737] → invalid-SAE gated=False alarm=0.4544405997693195
+===[18:37:28] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_6_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_6_z/collapse_table.csv (36s)
+===[18:37:28] STAGE 1: cell seed=46 layer=mlp_9 rep=x
+===[18:37:30] cell={'layer': 'mlp_9', 'rep': 'x', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.1402,1.7206] n_band={'fgsm': 800, 'benign_gaussian_noise': 405, 'benign_gaussian_blur': 288, 'benign_jpeg_compression': 799, 'benign_random_dropout': 386}
+===[18:37:30] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_9.pt
+===[18:37:31] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:37:31] label_alignment_ok=True dx_label_join_ok=True
+===[18:37:31] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:38:23] single clean-vs-fgsm detector held-out AUC(x)=0.9673
+===[18:38:23] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:39:02] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:39:02] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:39:03] collapse: family_adds_power=True p=0
+===[18:39:03] P1 cell stats: band=[1.1402,1.7206] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_9/sae/sae_health.json', 'fve': 0.6933163506882167, 'dead': 0.02734375, 'L0': 157.81082153320312, 'ok': False}
+===[18:39:05]   benign_gaussian_noise: n=405 AUC=0.2323 [0.2073,0.2582] → no-premium gated=True alarm=0.9925925925925926
+===[18:39:05]   benign_gaussian_blur: n=288 AUC=0.9047 [0.8849,0.9221] → premium gated=True alarm=0.2361111111111111
+===[18:39:05]   benign_jpeg_compression: n=799 AUC=0.6981 [0.6754,0.7211] → premium gated=True alarm=0.685857321652065
+===[18:39:05]   benign_random_dropout: n=386 AUC=0.6559 [0.6274,0.6824] → premium gated=True alarm=0.8082901554404145
+===[18:39:05] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_9_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_9_x/collapse_table.csv (95s)
+===[18:39:05] STAGE 1: cell seed=46 layer=mlp_9 rep=z
+===[18:39:08] cell={'layer': 'mlp_9', 'rep': 'z', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.1402,1.7206] n_band={'fgsm': 800, 'benign_gaussian_noise': 405, 'benign_gaussian_blur': 288, 'benign_jpeg_compression': 799, 'benign_random_dropout': 386}
+===[18:39:08] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_9.pt
+===[18:39:08] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:39:08] label_alignment_ok=True dx_label_join_ok=True
+===[18:39:08] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:39:48] single clean-vs-fgsm detector held-out AUC(z)=0.9101
+===[18:39:48] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:40:23] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:40:23] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:40:23] collapse: family_adds_power=True p=0
+===[18:40:23] P1 cell stats: band=[1.1402,1.7206] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_9/sae/sae_health.json', 'fve': 0.6933163506882167, 'dead': 0.02734375, 'L0': 157.81082153320312, 'ok': False}
+===[18:40:27]   benign_gaussian_noise: n=405 AUC=0.3408 [0.3116,0.3691] → invalid-SAE gated=False alarm=0.9234567901234568
+===[18:40:27]   benign_gaussian_blur: n=288 AUC=0.8571 [0.8364,0.8778] → invalid-SAE gated=False alarm=0.14583333333333334
+===[18:40:27]   benign_jpeg_compression: n=799 AUC=0.7969 [0.7775,0.8175] → invalid-SAE gated=False alarm=0.22403003754693368
+===[18:40:27]   benign_random_dropout: n=386 AUC=0.6414 [0.6130,0.6681] → invalid-SAE gated=False alarm=0.5103626943005182
+===[18:40:27] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_9_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_9_z/collapse_table.csv (80s)
+===[18:40:28] STAGE 1: cell seed=46 layer=mlp_10 rep=x
+===[18:40:30] cell={'layer': 'mlp_10', 'rep': 'x', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.2098,2.4209] n_band={'fgsm': 800, 'benign_gaussian_noise': 882, 'benign_gaussian_blur': 724, 'benign_jpeg_compression': 819, 'benign_random_dropout': 922}
+===[18:40:30] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_10.pt
+===[18:40:32] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:40:32] label_alignment_ok=True dx_label_join_ok=True
+===[18:40:32] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:41:18] single clean-vs-fgsm detector held-out AUC(x)=0.9894
+===[18:41:18] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:42:01] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:42:01] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:42:01] collapse: family_adds_power=True p=0
+===[18:42:01] P1 cell stats: band=[1.2098,2.4209] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_10/sae/sae_health.json', 'fve': 0.9375489275506563, 'dead': 0.0380859375, 'L0': 130.79795837402344, 'ok': True}
+===[18:42:05]   benign_gaussian_noise: n=882 AUC=0.2724 [0.2514,0.2935] → no-premium gated=True alarm=0.9988662131519275
+===[18:42:05]   benign_gaussian_blur: n=724 AUC=0.9828 [0.9778,0.9875] → premium gated=True alarm=0.08149171270718232
+===[18:42:05]   benign_jpeg_compression: n=819 AUC=0.8257 [0.8079,0.8434] → premium gated=True alarm=0.6532356532356532
+===[18:42:05]   benign_random_dropout: n=922 AUC=0.7830 [0.7622,0.8026] → premium gated=True alarm=0.806941431670282
+===[18:42:05] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_10_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_10_x/collapse_table.csv (95s)
+===[18:42:06] STAGE 1: cell seed=46 layer=mlp_10 rep=z
+===[18:42:08] cell={'layer': 'mlp_10', 'rep': 'z', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.2098,2.4209] n_band={'fgsm': 800, 'benign_gaussian_noise': 882, 'benign_gaussian_blur': 724, 'benign_jpeg_compression': 819, 'benign_random_dropout': 922}
+===[18:42:08] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_10.pt
+===[18:42:09] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:42:09] label_alignment_ok=True dx_label_join_ok=True
+===[18:42:09] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:42:40] single clean-vs-fgsm detector held-out AUC(z)=0.9364
+===[18:42:40] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:43:08] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:43:08] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:43:09] collapse: family_adds_power=True p=0
+===[18:43:09] P1 cell stats: band=[1.2098,2.4209] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_10/sae/sae_health.json', 'fve': 0.9375489275506563, 'dead': 0.0380859375, 'L0': 130.79795837402344, 'ok': True}
+===[18:43:13]   benign_gaussian_noise: n=882 AUC=0.4658 [0.4421,0.4894] → no-premium gated=True alarm=0.7947845804988662
+===[18:43:13]   benign_gaussian_blur: n=724 AUC=0.9045 [0.8896,0.9193] → premium gated=True alarm=0.11049723756906077
+===[18:43:13]   benign_jpeg_compression: n=819 AUC=0.8029 [0.7835,0.8238] → premium gated=True alarm=0.2698412698412698
+===[18:43:13]   benign_random_dropout: n=922 AUC=0.7118 [0.6893,0.7354] → premium gated=True alarm=0.455531453362256
+===[18:43:13] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_10_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_10_z/collapse_table.csv (65s)
+===[18:43:14] STAGE 1: cell seed=46 layer=mlp_11 rep=x
+===[18:43:16] cell={'layer': 'mlp_11', 'rep': 'x', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.5755,1.3990] n_band={'fgsm': 800, 'benign_gaussian_noise': 878, 'benign_gaussian_blur': 698, 'benign_jpeg_compression': 883, 'benign_random_dropout': 860}
+===[18:43:16] loading x from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_11.pt
+===[18:43:17] loaded clean n=1600, D=768; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:43:17] label_alignment_ok=True dx_label_join_ok=True
+===[18:43:17] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:43:56] single clean-vs-fgsm detector held-out AUC(x)=0.9891
+===[18:43:56] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:44:29] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:44:29] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:44:29] collapse: family_adds_power=True p=0
+===[18:44:29] P1 cell stats: band=[0.5755,1.3990] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_11/sae/sae_health.json', 'fve': 0.948662676037151, 'dead': 0.25, 'L0': 109.95413970947266, 'ok': True}
+===[18:44:32]   benign_gaussian_noise: n=878 AUC=0.2927 [0.2715,0.3153] → no-premium gated=True alarm=1.0
+===[18:44:32]   benign_gaussian_blur: n=698 AUC=0.9839 [0.9782,0.9887] → premium gated=True alarm=0.06303724928366762
+===[18:44:32]   benign_jpeg_compression: n=883 AUC=0.8015 [0.7816,0.8194] → premium gated=True alarm=0.6987542468856173
+===[18:44:32]   benign_random_dropout: n=860 AUC=0.7049 [0.6835,0.7288] → premium gated=True alarm=0.8220930232558139
+===[18:44:32] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_11_x/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_11_x/collapse_table.csv (76s)
+===[18:44:32] STAGE 1: cell seed=46 layer=mlp_11 rep=z
+===[18:44:35] cell={'layer': 'mlp_11', 'rep': 'z', 'seed': 46, 'band': 'iqr', 'band_lo': 1.8, 'band_hi': 2.2} band=[0.5755,1.3990] n_band={'fgsm': 800, 'benign_gaussian_noise': 878, 'benign_gaussian_blur': 698, 'benign_jpeg_compression': 883, 'benign_random_dropout': 860}
+===[18:44:35] loading z from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed46/reps_mlp_11.pt
+===[18:44:35] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[18:44:35] label_alignment_ok=True dx_label_join_ok=True
+===[18:44:35] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[18:45:41] single clean-vs-fgsm detector held-out AUC(z)=0.9087
+===[18:45:41] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[18:46:50] fold_replication max|Δ|=0.00e+00 ok=True
+===[18:46:50] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[18:46:50] collapse: family_adds_power=True p=0
+===[18:46:50] P1 cell stats: band=[0.5755,1.3990] bootstrap n=1000 sae={'path': '/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed46/work/sae_mlp_11/sae/sae_health.json', 'fve': 0.948662676037151, 'dead': 0.25, 'L0': 109.95413970947266, 'ok': True}
+===[18:46:54]   benign_gaussian_noise: n=878 AUC=0.3946 [0.3727,0.4184] → no-premium gated=False alarm=0.806378132118451
+===[18:46:54]   benign_gaussian_blur: n=698 AUC=0.8788 [0.8614,0.8949] → premium gated=False alarm=0.09455587392550144
+===[18:46:54]   benign_jpeg_compression: n=883 AUC=0.6198 [0.5921,0.6438] → inconclusive gated=False alarm=0.5084937712344281
+===[18:46:54]   benign_random_dropout: n=860 AUC=0.5822 [0.5575,0.6076] → inconclusive gated=False alarm=0.5337209302325582
+===[18:46:54] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_11_z/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells/seed46_mlp_11_z/collapse_table.csv (140s)
+===[18:46:55] STAGE 2: aggregate every cell on disk
+===[18:46:58] loaded 36 cells from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm/cells
+===[18:47:29] rep=x branch=not reached (incomplete) missing=12
+===[18:47:29] rep=z branch=not reached (incomplete) missing=2
+===[18:47:29] reading table: not reached (incomplete)
+===[18:47:29] DONE → /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/confirm
+===[18:47:29] DONE

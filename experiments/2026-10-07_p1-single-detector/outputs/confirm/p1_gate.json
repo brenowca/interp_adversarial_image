@@ -1,0 +1,166 @@
+{
+  "rules": "JOURNAL_V3 P1 step 4\u20135 \u2014 aggregate per-cell outputs into the gate.\n\nReads every cell written by ``collapse_driver.py`` under ``--cells-dir``\n(``seed<S>_<layer>_<rep>/{p1_cell.csv, collapse_table.csv}``) and emits:\n\n  * ``p1_cells.csv``      one row per layer \u00d7 seed \u00d7 rep \u00d7 family (step 4).\n  * ``p1_layer_agg.csv``  seed-aggregated verdict per layer \u00d7 rep \u00d7 family.\n  * ``p1_gate.json``      consistency per family, branch per rep, x/z reading-table row,\n                          completeness, and the rules exactly as implemented.\n\nRules (JOURNAL_V3 \u00a73 + the pre-results amendment of 2026-10-07):\n  * A cell verdict is one of no-premium / premium / inconclusive / insufficient /\n    invalid-SAE (the last two are \"not a verdict\").\n  * (ii) Seed aggregation per layer \u00d7 rep \u00d7 family uses only the seeds whose cell has a\n    verdict; fewer than MIN_SEEDS (3) such seeds \u2192 ``insufficient``. Otherwise the\n    seed-mean AUC with a 95% CI from a bootstrap over seeds \u00d7 sources (seeds resampled\n    with replacement, then source images within each drawn seed, same source-weighting\n    as the cell bootstrap), and the three-band verdict on that CI.\n  * Consistency of a family = a verdict v reached in \u2265 4/6 layers (seed-aggregated)\n    AND in \u2265 4/5 seeds at mlp_10. Insufficient / invalid-SAE / missing count against.\n    (iii) For ``z`` only the mlp_10 seed criterion applies (z gated at mlp_10 only).\n  * Branches (per rep): A = every family consistent no-premium; B = noise consistent\n    no-premium and every other family consistent with a verdict \u2260 no-premium;\n    C = some family without a consistent verdict; otherwise ``unlisted`` (a consistent\n    pattern the plan does not name \u2014 flagged, not mapped).\n  * The gate is ``not reached`` while any gated cell is missing.\n\nPure aggregation over on-disk CSVs; CPU-only; no detector is fit here.\n",
+  "reps": {
+    "x": {
+      "complete": false,
+      "missing_gated_cells": [
+        "seed43_mlp_0",
+        "seed43_mlp_3",
+        "seed43_mlp_6",
+        "seed43_mlp_9",
+        "seed43_mlp_10",
+        "seed43_mlp_11",
+        "seed45_mlp_0",
+        "seed45_mlp_3",
+        "seed45_mlp_6",
+        "seed45_mlp_9",
+        "seed45_mlp_10",
+        "seed45_mlp_11"
+      ],
+      "families": {
+        "benign_gaussian_noise": {
+          "layer_verdicts": {
+            "mlp_0": "insufficient",
+            "mlp_3": "insufficient",
+            "mlp_6": "no-premium",
+            "mlp_9": "no-premium",
+            "mlp_10": "no-premium",
+            "mlp_11": "no-premium"
+          },
+          "mlp_10_seed_verdicts": {
+            "42": "no-premium",
+            "44": "no-premium",
+            "46": "no-premium"
+          },
+          "consistent_verdict": null
+        },
+        "benign_gaussian_blur": {
+          "layer_verdicts": {
+            "mlp_0": "insufficient",
+            "mlp_3": "premium",
+            "mlp_6": "premium",
+            "mlp_9": "premium",
+            "mlp_10": "premium",
+            "mlp_11": "premium"
+          },
+          "mlp_10_seed_verdicts": {
+            "42": "premium",
+            "44": "premium",
+            "46": "premium"
+          },
+          "consistent_verdict": null
+        },
+        "benign_jpeg_compression": {
+          "layer_verdicts": {
+            "mlp_0": "insufficient",
+            "mlp_3": "insufficient",
+            "mlp_6": "premium",
+            "mlp_9": "premium",
+            "mlp_10": "premium",
+            "mlp_11": "premium"
+          },
+          "mlp_10_seed_verdicts": {
+            "42": "premium",
+            "44": "premium",
+            "46": "premium"
+          },
+          "consistent_verdict": null
+        },
+        "benign_random_dropout": {
+          "layer_verdicts": {
+            "mlp_0": "insufficient",
+            "mlp_3": "insufficient",
+            "mlp_6": "premium",
+            "mlp_9": "premium",
+            "mlp_10": "premium",
+            "mlp_11": "premium"
+          },
+          "mlp_10_seed_verdicts": {
+            "42": "premium",
+            "44": "premium",
+            "46": "premium"
+          },
+          "consistent_verdict": null
+        }
+      },
+      "branch": "not reached (incomplete)"
+    },
+    "z": {
+      "complete": false,
+      "missing_gated_cells": [
+        "seed43_mlp_10",
+        "seed45_mlp_10"
+      ],
+      "families": {
+        "benign_gaussian_noise": {
+          "layer_verdicts": {
+            "mlp_0": "insufficient",
+            "mlp_3": "insufficient",
+            "mlp_6": "insufficient",
+            "mlp_9": "insufficient",
+            "mlp_10": "no-premium",
+            "mlp_11": "insufficient"
+          },
+          "mlp_10_seed_verdicts": {
+            "42": "no-premium",
+            "44": "no-premium",
+            "46": "no-premium"
+          },
+          "consistent_verdict": null
+        },
+        "benign_gaussian_blur": {
+          "layer_verdicts": {
+            "mlp_0": "insufficient",
+            "mlp_3": "insufficient",
+            "mlp_6": "insufficient",
+            "mlp_9": "insufficient",
+            "mlp_10": "premium",
+            "mlp_11": "insufficient"
+          },
+          "mlp_10_seed_verdicts": {
+            "42": "premium",
+            "44": "premium",
+            "46": "premium"
+          },
+          "consistent_verdict": null
+        },
+        "benign_jpeg_compression": {
+          "layer_verdicts": {
+            "mlp_0": "insufficient",
+            "mlp_3": "insufficient",
+            "mlp_6": "insufficient",
+            "mlp_9": "insufficient",
+            "mlp_10": "premium",
+            "mlp_11": "insufficient"
+          },
+          "mlp_10_seed_verdicts": {
+            "42": "premium",
+            "44": "premium",
+            "46": "premium"
+          },
+          "consistent_verdict": null
+        },
+        "benign_random_dropout": {
+          "layer_verdicts": {
+            "mlp_0": "insufficient",
+            "mlp_3": "insufficient",
+            "mlp_6": "insufficient",
+            "mlp_9": "insufficient",
+            "mlp_10": "premium",
+            "mlp_11": "insufficient"
+          },
+          "mlp_10_seed_verdicts": {
+            "42": "premium",
+            "44": "premium",
+            "46": "premium"
+          },
+          "consistent_verdict": null
+        }
+      },
+      "branch": "not reached (incomplete)"
+    }
+  },
+  "reading_table": "not reached (incomplete)",
+  "n_cells": 36,
+  "elapsed_s": 31.5
+}

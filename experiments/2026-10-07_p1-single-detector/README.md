@@ -1,7 +1,9 @@
 # 2026-10-07 — P1 single detector across layers × seeds (JOURNAL_V3 §3)
 
-**Status: outcome-blind prep only.** P1 is `Freeze: [TO FREEZE]` (primary rep `x` vs
-`z` pending Breno). Nothing here crosses a detector score with a family outside the
+**Status (2026-10-07 evening): confirmatory cells for seeds 42/44/46 done (job 829461, poti3);
+gate not reached until seeds 43/45 exist.** P1 was FROZEN 2026-10-07 (x and z confirmatory) with a
+pre-results amendment (JOURNAL_V3 §3). Earlier text below documents the outcome-blind prep, when P1
+was `[TO FREEZE]`. Nothing here crosses a detector score with a family outside the
 calibration cell. `collapse_driver.py` enforces this: it refuses to score any other
 cell until the P1 `Freeze:` line reads `[FROZEN …]` (verified: refusal message in the
 session log, cell mlp_10/z/42/iqr).
@@ -103,6 +105,29 @@ rounding. Not a code bug; a numerical-environment dependence of the scores.
 - [x] Step 2: driver generalized in place; freeze guard; stats path bit-exact; full cell reproduced to 3 d.p. on poti3
 - [x] Step 2: reference node for P1 detector fits = poti3 (Breno 2026-10-07); tupi1 test 829397 cancelled
 - [x] Step 3: seed 42 E1-consistent regen on poti (job 829402) — ‖Δx‖ at 6 layers, x, z
-- [ ] Step 3: seeds 44, 46 on tupi (job 829403, queued)
+- [x] Step 3: seeds 44, 46 on tupi2 (job 829403) — ‖Δx‖ @ mlp_10 bit-exact vs archive, 5 families
 - [ ] Step 3: seeds 43, 45 — need cidia (reserved to 2026-10-12) or Breno's OK for fresh draws
-- [ ] Step 4+: after freeze only
+- [x] Step 4 (partial): seeds 42/44/46 × 6 layers × {x,z} (job 829461, poti3, SHA 42855e5)
+- [ ] Step 4: seeds 43, 45 (after cidia regen) → resubmit `p1_run.sh` with `SEEDS="43 45"`
+- [ ] Step 5: branch (needs all 5 seeds); plots (`p1_heatmap_{x,z}`, `p1_seeds`, `p1_score_grid_{x,z}`, `p1_alarm`) not yet implemented
+
+## P1 confirmatory — partial (seeds 42, 44, 46; source: `outputs/confirm/`)
+
+Job 829461 on poti3 (i7-14700KF), SHA 42855e5. Driver `collapse_driver.py` (amendment (i),(iii));
+aggregation `p1_aggregate.py` (amendment (ii), consistency, branches, reading table).
+
+Sanity (all from `outputs/confirm/`):
+- `calib_stats_check.json`: stats path on the published scores bit-exact (all families, auc/CI/null/n).
+- `calib_node_check.json`: calibration re-fit on poti3 identical to the earlier poti3 re-fit (max |Δscore| 0.0).
+- 36/36 cells: label_alignment_ok, fold_replication_ok; dx_label_join_ok True for seeds 44/46 (seed 42 dx CSV has no label column → None).
+- Held-out single-detector AUC per cell (`cells/*/metrics.json`): x 0.9673–1.0, z 0.8856–0.9999.
+
+Per-cell table: `p1_cells.csv` (one row per layer × seed × rep × family). Seed-aggregated
+(3 seeds, `p1_layer_agg.csv`), x: noise no-premium at mlp_6/9/10/11 (seed-mean AUC 0.378 / 0.261 /
+0.296 / 0.296); blur, jpeg, dropout premium at mlp_6/9/10/11; mlp_0 insufficient for all four
+families, mlp_3 insufficient except blur (premium). z (gated at mlp_10 only): noise 0.490
+[0.46, 0.52] no-premium; blur 0.903, jpeg 0.846, dropout 0.744, premium.
+
+Gate (`p1_gate.json`): **not reached (incomplete)** — x misses 12 gated cells (seeds 43, 45 × 6
+layers), z misses 2 (seeds 43, 45 @ mlp_10). No consistency verdict exists yet (mlp_10 criterion
+needs ≥ 4/5 seeds).
