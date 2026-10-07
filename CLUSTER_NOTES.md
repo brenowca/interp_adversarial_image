@@ -566,3 +566,6 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - Jobs 829397 / 829403 (na fila) foram submetidos com SOURCE_SHA pré-rebase (objetos ainda existem no reflog; mesmo código). Ao arquivar, citar o SHA equivalente pós-rebase.
 - [ ] P1 agora está FROZEN (3460b34; x e z confirmatórios). O driver libera células não-calibração. Antes de rodar o confirmatório: decidir mlp_0/mlp_3 com n insuficiente na banda IQR e z com SAE health falhando em 5/6 camadas (seed 42) — Breno.
 - [ ] git push (363860a … HEAD) — Breno.
+- Decisão Breno (2026-10-07): ajustes de detector (P1 confirmatório e reprodução do calibration cell) rodam **pinados em poti3** (`sbatch --nodelist=poti3`). A geração/regeneração de dados continua no modelo de GPU do run de referência (42 → poti, 44/46 → tupi, 43/45 → cidia).
+- SAE health, todos os seeds (`sae_health.json`, outcome-blind): mlp_10 passa em 5/5 seeds; mlp_11 dead > 0.30 em 42/44/45 (0.366/0.349/0.311), ok em 43/46; mlp_0/3/6/9 FVE 0.69–0.79 < 0.9 em 5/5 seeds (mlp_0 também dead 0.38–0.45).
+- [ ] Emenda pré-resultado ao P1 congelado (tratamento de células insuficientes e de `z` com SAE reprovado) — Breno decide e recongela.
