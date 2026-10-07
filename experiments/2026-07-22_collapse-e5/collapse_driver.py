@@ -31,7 +31,13 @@ P1 cell statistics (JOURNAL_V3 §3), per benign family, inside the matched band:
     band ``iqr`` = FGSM's interquartile range of ‖Δx‖ at this layer and seed.
   * verdict: ``insufficient`` if n_family < 100 or n_fgsm < 100 in the band; else
     ``no-premium`` if CI upper ≤ 0.60, ``premium`` if CI lower > 0.60, else
-    ``inconclusive``.
+    ``inconclusive``. "Insufficient" is per layer × seed × rep × family (P1 amendment
+    2026-10-07, (i)): one family short of n does not void the others.
+  * P1 amendment (iii): a ``z`` cell whose SAE fails health (FVE < 0.9 or dead > 0.30)
+    has verdict ``invalid-SAE``; ``z`` is gated at mlp_10 only (other layers
+    exploratory). ``x`` is gated at every layer. Numbers are still computed and
+    reported. Seed aggregation and consistency (amendment (ii)) live in
+    ``experiments/2026-10-07_p1-single-detector/p1_aggregate.py``.
   * alarm rate (exploratory): fraction scoring above the threshold that gives 5% FPR
     on held-out clean.
 
@@ -80,6 +86,8 @@ MATCHED_LO, MATCHED_HI = 1.8, 2.2
 P1_THRESHOLD = 0.60
 P1_MIN_N = 100
 ALARM_FPR = 0.05
+SAE_FVE_MIN, SAE_DEAD_MAX = 0.9, 0.30          # P1 amendment (iii)
+Z_GATED_LAYERS = ("mlp_10",)                   # P1 amendment (iii)
 CALIBRATION_CELL = {"layer": "mlp_10", "rep": "z", "seed": 42,
                     "band": "fixed", "band_lo": MATCHED_LO, "band_hi": MATCHED_HI}
 
@@ -90,8 +98,9 @@ P1_RUNS = REPO_ROOT / "experiments/2026-10-07_p1-single-detector/outputs/runs"
 
 
 def default_paths(seed: int, layer: str) -> dict:
-    """seed 42: E1 latents/SAEs (the published cell) + P1 reduction of the playground
-    (x, labelled ‖Δx‖). Seeds 43–46: P1 regeneration (x, z, ‖Δx‖) + multiseed SAEs."""
+    """seed 42: E1 latents/SAEs/‖Δx‖ (the published cell) + x from the P1 regeneration
+    on poti (benigns bit-exact vs E1). Seeds 43–46: P1 regeneration (x, z, ‖Δx‖) +
+    multiseed SAEs."""
     if seed == 42:
         return {"latents_dir": E1 / f"runs/lat_{layer}/latents",
                 "reps_pt": P1_RUNS / f"seed42/reps_{layer}.pt",
@@ -168,6 +177,38 @@ def _auc(a, b):
     return (r[:len(a)].sum() - len(a) * (len(a) + 1) / 2) / (len(a) * len(b))
 
 
+def p1_verdict(n_fam: int, n_fgsm: int, lo_ci: float, hi_ci: float) -> str:
+    """Three-band verdict of one cell (JOURNAL_V3 §3), insufficient below P1_MIN_N."""
+    if n_fam < P1_MIN_N or n_fgsm < P1_MIN_N:
+        return "insufficient"
+    if hi_ci <= P1_THRESHOLD:
+        return "no-premium"
+    if lo_ci > P1_THRESHOLD:
+        return "premium"
+    return "inconclusive"
+
+
+def sae_ok(health: dict | None) -> bool | None:
+    """P1 amendment (iii) health rule; None when no health record is available."""
+    if health is None:
+        return None
+    return health["fve"] >= SAE_FVE_MIN and health["dead"] <= SAE_DEAD_MAX
+
+
+def apply_amendment(p1: dict, rep: str, layer: str, health_ok: bool | None) -> dict:
+    """P1 amendment (iii), in place on p1_cell_stats output: ``z`` with a failing (or
+    unknown) SAE → verdict ``invalid-SAE``; ``gated`` marks cells that enter the gate
+    (x: every layer; z: Z_GATED_LAYERS only). The computed numbers are untouched."""
+    gated = rep == "x" or layer in Z_GATED_LAYERS
+    for r in p1["families"].values():
+        if rep == "z" and not health_ok and r["verdict"] != "insufficient":
+            r["verdict"] = "invalid-SAE"
+        r["gated"] = gated
+    p1["sae_ok"] = health_ok
+    p1["gated"] = gated
+    return p1
+
+
 def p1_cell_stats(table: pd.DataFrame, lo: float, hi: float, clean_scores,
                   n_boot: int = 1000, rng_seed: int = 0) -> dict:
     """Per benign family in the band: AUC, bootstrap CI over sources, permutation null,
@@ -200,14 +241,7 @@ def p1_cell_stats(table: pd.DataFrame, lo: float, hi: float, clean_scores,
             p = rng.permutation(pool)
             nul.append(_auc(p[:len(fg)], p[len(fg):]))
         lo_ci, hi_ci = np.nanpercentile(boots, 2.5), np.nanpercentile(boots, 97.5)
-        if len(fb) < P1_MIN_N or len(fg) < P1_MIN_N:
-            verdict = "insufficient"
-        elif hi_ci <= P1_THRESHOLD:
-            verdict = "no-premium"
-        elif lo_ci > P1_THRESHOLD:
-            verdict = "premium"
-        else:
-            verdict = "inconclusive"
+        verdict = p1_verdict(len(fb), len(fg), lo_ci, hi_ci)
         out["families"][f] = {
             "n": int(len(fb)), "auc": float(a0), "lo": float(lo_ci), "hi": float(hi_ci),
             "null5": float(np.percentile(nul, 5)), "null95": float(np.percentile(nul, 95)),
@@ -387,12 +421,23 @@ def main() -> None:
     verdict = plot_collapse(dx_all, score_all, fam_all, fig_path)  # returns collapse_test dict
     hb(f"collapse: family_adds_power={verdict['family_adds_power']} p={verdict['p_value']:.3g}")
 
-    # ---- P1 cell statistics ----
-    hb(f"P1 cell stats: band=[{lo:.4f},{hi:.4f}] bootstrap n={args.n_boot}")
+    # ---- P1 cell statistics (+ amendment (iii): SAE health, z gated at mlp_10) ----
+    sae_health_path = Path(args.sae_health or dflt["sae_health"])
+    sae_health = None
+    if sae_health_path.exists():
+        h = json.loads(sae_health_path.read_text())
+        sae_health = {"path": str(sae_health_path),
+                      "fve": h["reconstruction_fve"], "dead": h["dead_feature_fraction"],
+                      "L0": h["L0_mean"]}
+        sae_health["ok"] = sae_ok(sae_health)
+    elif args.rep == "z":
+        raise RuntimeError(f"rep z needs SAE health (amendment iii); missing {sae_health_path}")
+    hb(f"P1 cell stats: band=[{lo:.4f},{hi:.4f}] bootstrap n={args.n_boot} sae={sae_health}")
     p1 = p1_cell_stats(table, lo, hi, list(clean_score.values()), n_boot=args.n_boot)
+    apply_amendment(p1, args.rep, args.layer, sae_health["ok"] if sae_health else None)
     for f, r in p1["families"].items():
         hb(f"  {f}: n={r['n']} AUC={r['auc']:.4f} [{r['lo']:.4f},{r['hi']:.4f}] "
-           f"→ {r['verdict']} alarm={r['alarm_rate']}")
+           f"→ {r['verdict']} gated={r['gated']} alarm={r['alarm_rate']}")
 
     # ---- per-family summaries (E5) ----
     def fam_stats(mask_band: bool):
@@ -415,21 +460,12 @@ def main() -> None:
     with (out / "p1_cell.csv").open("w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["layer", "seed", "rep", "family", "band_lo", "band_hi", "n_band",
-                    "n_fgsm_band", "auc", "ci_lo", "ci_hi", "verdict", "alarm_rate",
-                    "alarm_rate_fgsm"])
+                    "n_fgsm_band", "auc", "ci_lo", "ci_hi", "verdict", "gated", "sae_ok",
+                    "alarm_rate", "alarm_rate_fgsm"])
         for f, r in p1["families"].items():
             w.writerow([args.layer, args.seed, args.rep, f, lo, hi, r["n"], p1["n_fgsm_in_band"],
-                        r["auc"], r["lo"], r["hi"], r["verdict"], r["alarm_rate"],
-                        p1["alarm_rate_fgsm_in_band"]])
-
-    sae_health_path = Path(args.sae_health or dflt["sae_health"])
-    sae_health = None
-    if sae_health_path.exists():
-        h = json.loads(sae_health_path.read_text())
-        sae_health = {"path": str(sae_health_path),
-                      "fve": h["reconstruction_fve"], "dead": h["dead_feature_fraction"],
-                      "L0": h["L0_mean"],
-                      "ok": h["reconstruction_fve"] >= 0.9 and h["dead_feature_fraction"] <= 0.30}
+                        r["auc"], r["lo"], r["hi"], r["verdict"], r["gated"], p1["sae_ok"],
+                        r["alarm_rate"], p1["alarm_rate_fgsm_in_band"]])
 
     metrics = {
         "experiment": "P1_single_detector_cell" if not is_calibration else "P1_calibration_cell",
