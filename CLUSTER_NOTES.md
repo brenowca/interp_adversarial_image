@@ -528,3 +528,35 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - `experiments/2026-10-07_p1-calibration-cell/`: calibração do critério do P1 na célula já publicada (mlp_10, z, seed 42), local/CPU. PNG gitignored — regenerar com o comando do README.
 - [ ] **Pendência humana:** congelar P1 (representação primária `x` vs `z`); P2–P6 após reunião com orientadores (2026-10-09).
 - [ ] git: commit desta sessão pendente de push (Breno, guardrail 1). Nada roda no PCAD antes do pull.
+
+## 2026-10-07 (sessão PCAD — JOURNAL_V3 Step 0 + P1 passos 2–3, outcome-blind)
+
+- Exp dir: `experiments/2026-10-07_p1-single-detector/` (README tem tudo com fontes).
+- **Step 0 — playground ≠ E1 seed 42 para noise e dropout.** Labels, blur, jpeg idênticos
+  (‖Δx‖ ≤ 1e-6), FGSM ≤ 4e-3, mas gaussian noise / random dropout são **outras realizações**
+  (‖Δx‖ max |Δ| 3.56 @ mlp_10). Causa verificada por smoke: o RNG CUDA dos benignos depende
+  do **modelo de GPU** (E1 = poti5 RTX 4070; playground = tupi3 RTX 4090). Regenerar o
+  seed 42 em poti reproduz E1 **bit-exato** (4 benignos, ‖Δx‖ e z, 6 layers; FGSM ≤ 2e-3) —
+  job 829402. ⚠️ Vale para qualquer regeneração futura (P2 inclusive): rodar no MESMO
+  modelo de GPU do run de referência, senão noise/dropout mudam.
+- **P1 passo 2**: `collapse_driver.py` generalizado in place (26e23e1; trava de freeze:
+  recusa célula ≠ calibração enquanto P1 `[TO FREEZE]`). Caminho de estatística
+  bit-exato com os scores publicados. Célula inteira: poti3 (829398) bate a 3 casas
+  (held-out 0.9325), **não bit-exato** (scores max |Δ| 0.10); draco6 (CPU antiga) diverge
+  ~0.01 em AUC. Causa: treino clean-vs-FGSM separável (train acc 1.0) → solução LBFGS
+  fracamente determinada; scores dependem de BLAS/CPU. Teste no nó original tupi1:
+  job **829397** na fila.
+- **P1 passo 3**: seed 42 pronto (x, z, ‖Δx‖ 6 layers). Seeds 44, 46 em tupi (4090 = original):
+  array **829403** na fila (fidelity automática vs `disp/` arquivado). Seeds 43, 45 originais
+  em **cidia (2080 Ti), reservado p/ outro usuário até 2026-10-12** — não submetidos.
+- [ ] **Decisão Breno**: seeds 43/45 — esperar cidia (≥ 2026-10-13, reproduz o run
+      multiseed) ou regenerar em outra GPU (novas realizações de noise/dropout; SAEs
+      arquivados continuam valendo p/ clean ≈ idêntico)?
+- [ ] **Decisão Breno (antes do freeze do P1)**: (a) com banda IQR por layer, seed 42 tem
+      mlp_0 "insufficient" nas 4 famílias e mlp_3 em 3/4 → no máximo 4 layers avaliáveis
+      no critério "≥ 4/6"; (b) SAE health seed 42: só mlp_10 passa (FVE < 0.9 em
+      mlp_0/3/6/9; dead 0.366 em mlp_11) — pesa na escolha x vs z; (c) scores dependem
+      do hardware de CPU (~1e-4 AUC entre poti3 e tupi1-publicado; ~1e-2 em draco6) —
+      fixar a classe de nó dos runs confirmatórios?
+- [ ] Conferir jobs 829397 (calib tupi1) e 829403 (seeds 44/46) quando rodarem.
+- [ ] git push pendente: commits desta sessão (26e23e1 … HEAD) — Breno (guardrail 1).

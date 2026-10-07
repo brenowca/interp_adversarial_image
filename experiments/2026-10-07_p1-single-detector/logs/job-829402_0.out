@@ -1,0 +1,103 @@
+===[13:13:41] seed=42: node=poti3 job=829402_0 sha=b33764acae6622f601d0112fb28f6dd10089ca1a MAX_BATCHES=50 out=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed42
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+HEAD is now at b33764a P1 regen: per-seed reference run + SAEs (seed 42 -> E1); GPU-model note
+seed: 42
+===[13:13:45] seed=42: STAGE 1: generate fgsm@0004 + 4 dx-matched benigns
+Files already downloaded and verified
+Files already downloaded and verified
+===[13:14:11] seed=42: generate benign_gaussian_noise
+Files already downloaded and verified
+Files already downloaded and verified
+===[13:14:22] seed=42: generate benign_gaussian_blur
+Files already downloaded and verified
+Files already downloaded and verified
+===[13:14:34] seed=42: generate benign_jpeg_compression
+Files already downloaded and verified
+Files already downloaded and verified
+===[13:14:48] seed=42: generate benign_random_dropout
+Files already downloaded and verified
+Files already downloaded and verified
+===[13:14:58] seed=42: STAGE 2: check_alignment (labels + clean images across family runs)
+  fgsm                         labels=True clean_imgs=True pert_pairing=True
+  benign_gaussian_noise        labels=True clean_imgs=True pert_pairing=True
+  benign_gaussian_blur         labels=True clean_imgs=True pert_pairing=True
+  benign_jpeg_compression      labels=True clean_imgs=True pert_pairing=True
+  benign_random_dropout        labels=True clean_imgs=True pert_pairing=True
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed42/alignment.json: labels_align_ok=True clean_alignment_ok=True
+===[13:15:03] seed=42: STAGE 3: collect_activations (6 layers) → $SCRATCH
+===[13:16:02] seed=42: STAGE 4: reduce_acts (x, z via seed-42 SAEs, labelled ‖Δx‖ × 6 layers)
+===[13:16:04] SAE mlp_0: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_0/sae/sae.pt
+===[13:16:04] SAE mlp_3: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_3/sae/sae.pt
+===[13:16:04] SAE mlp_6: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_6/sae/sae.pt
+===[13:16:04] SAE mlp_9: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_9/sae/sae.pt
+===[13:16:04] SAE mlp_10: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_10/sae/sae.pt
+===[13:16:04] SAE mlp_11: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_mlp_11/sae/sae.pt
+===[13:16:05] clean: 1/50 files (1s)
+===[13:16:05] clean: 11/50 files (1s)
+===[13:16:05] clean: 21/50 files (1s)
+===[13:16:06] clean: 31/50 files (2s)
+===[13:16:06] clean: 41/50 files (2s)
+===[13:16:06] clean: n=1600 done (2s)
+===[13:16:06] fgsm: 1/50 files (3s)
+===[13:16:07] fgsm: 11/50 files (3s)
+===[13:16:07] fgsm: 21/50 files (3s)
+===[13:16:07] fgsm: 31/50 files (3s)
+===[13:16:08] fgsm: 41/50 files (4s)
+===[13:16:08] fgsm: n=1600 done (4s)
+===[13:16:08] benign_gaussian_noise: 1/50 files (4s)
+===[13:16:08] benign_gaussian_noise: 11/50 files (4s)
+===[13:16:09] benign_gaussian_noise: 21/50 files (5s)
+===[13:16:09] benign_gaussian_noise: 31/50 files (5s)
+===[13:16:09] benign_gaussian_noise: 41/50 files (5s)
+===[13:16:09] benign_gaussian_noise: n=1600 done (6s)
+===[13:16:10] benign_gaussian_blur: 1/50 files (6s)
+===[13:16:10] benign_gaussian_blur: 11/50 files (6s)
+===[13:16:10] benign_gaussian_blur: 21/50 files (6s)
+===[13:16:11] benign_gaussian_blur: 31/50 files (7s)
+===[13:16:11] benign_gaussian_blur: 41/50 files (7s)
+===[13:16:11] benign_gaussian_blur: n=1600 done (7s)
+===[13:16:11] benign_jpeg_compression: 1/50 files (7s)
+===[13:16:12] benign_jpeg_compression: 11/50 files (8s)
+===[13:16:12] benign_jpeg_compression: 21/50 files (8s)
+===[13:16:12] benign_jpeg_compression: 31/50 files (8s)
+===[13:16:13] benign_jpeg_compression: 41/50 files (9s)
+===[13:16:13] benign_jpeg_compression: n=1600 done (9s)
+===[13:16:13] benign_random_dropout: 1/50 files (9s)
+===[13:16:13] benign_random_dropout: 11/50 files (9s)
+===[13:16:14] benign_random_dropout: 21/50 files (10s)
+===[13:16:14] benign_random_dropout: 31/50 files (10s)
+===[13:16:14] benign_random_dropout: 41/50 files (10s)
+===[13:16:14] benign_random_dropout: n=1600 done (11s)
+===[13:16:22] DONE label_alignment_ok=True (18.3s)
+===[13:16:22] seed=42: STAGE 5: fidelity — regenerated ‖Δx‖ @ mlp_10 vs reference run (/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement)
+{
+  "fgsm": {
+    "n_archived": 1600,
+    "max_abs": 0.0012888908386230469,
+    "exact": false
+  },
+  "benign_gaussian_noise": {
+    "n_archived": 1600,
+    "max_abs": 0.0,
+    "exact": true
+  },
+  "benign_gaussian_blur": {
+    "n_archived": 1600,
+    "max_abs": 0.0,
+    "exact": true
+  },
+  "benign_jpeg_compression": {
+    "n_archived": 1600,
+    "max_abs": 0.0,
+    "exact": true
+  },
+  "benign_random_dropout": {
+    "n_archived": 1600,
+    "max_abs": 0.0,
+    "exact": true
+  },
+  "all_within_1e-4": false
+}
+46G	/scratch/bwsrdcarvalho//p1-regen-829402_0
+===[13:16:22] seed=42: DONE

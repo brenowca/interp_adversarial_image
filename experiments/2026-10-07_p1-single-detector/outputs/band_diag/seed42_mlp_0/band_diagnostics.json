@@ -1,0 +1,61 @@
+{
+  "cell": {
+    "layer": "mlp_0",
+    "rep": "z",
+    "seed": 42,
+    "band": "iqr",
+    "band_lo": 1.8,
+    "band_hi": 2.2
+  },
+  "outcome_blind": true,
+  "displacement_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/displacement.csv",
+  "band": [
+    0.06426472403109074,
+    0.1026548258960247
+  ],
+  "n_band": {
+    "fgsm": 800,
+    "benign_gaussian_noise": 0,
+    "benign_gaussian_blur": 63,
+    "benign_jpeg_compression": 1,
+    "benign_random_dropout": 1
+  },
+  "insufficient_families": [
+    "benign_gaussian_noise",
+    "benign_gaussian_blur",
+    "benign_jpeg_compression",
+    "benign_random_dropout"
+  ],
+  "dx_summary": {
+    "fgsm": {
+      "mean": 0.08619118539849296,
+      "median": 0.08267255872488022,
+      "q1": 0.06426472403109074,
+      "q3": 0.1026548258960247
+    },
+    "benign_gaussian_noise": {
+      "mean": 0.9053382546082139,
+      "median": 0.9105069637298584,
+      "q1": 0.7683657705783844,
+      "q3": 1.0402516424655914
+    },
+    "benign_gaussian_blur": {
+      "mean": 0.20884425754542463,
+      "median": 0.20170163363218307,
+      "q1": 0.1584823578596115,
+      "q3": 0.2511974349617958
+    },
+    "benign_jpeg_compression": {
+      "mean": 0.33318098559975623,
+      "median": 0.3358614146709442,
+      "q1": 0.2895015925168991,
+      "q3": 0.38032085448503494
+    },
+    "benign_random_dropout": {
+      "mean": 0.8619149567559361,
+      "median": 0.824468731880188,
+      "q1": 0.6267924457788467,
+      "q3": 1.0734727084636688
+    }
+  }
+}

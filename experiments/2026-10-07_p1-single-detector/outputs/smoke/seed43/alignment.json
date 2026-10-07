@@ -1,0 +1,37 @@
+{
+  "n_batches_ref": 3,
+  "per_family": {
+    "fgsm": {
+      "n_batches": 3,
+      "labels_vs_ref": true,
+      "clean_images_vs_ref": true,
+      "pert_labels_vs_own_clean": true
+    },
+    "benign_gaussian_noise": {
+      "n_batches": 3,
+      "labels_vs_ref": true,
+      "clean_images_vs_ref": true,
+      "pert_labels_vs_own_clean": true
+    },
+    "benign_gaussian_blur": {
+      "n_batches": 3,
+      "labels_vs_ref": true,
+      "clean_images_vs_ref": true,
+      "pert_labels_vs_own_clean": true
+    },
+    "benign_jpeg_compression": {
+      "n_batches": 3,
+      "labels_vs_ref": true,
+      "clean_images_vs_ref": true,
+      "pert_labels_vs_own_clean": true
+    },
+    "benign_random_dropout": {
+      "n_batches": 3,
+      "labels_vs_ref": true,
+      "clean_images_vs_ref": true,
+      "pert_labels_vs_own_clean": true
+    }
+  },
+  "labels_align_ok": true,
+  "clean_alignment_ok": true
+}

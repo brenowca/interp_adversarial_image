@@ -1,0 +1,20 @@
+===[13:05:47] node=poti3 job=829398 sha=26e23e10c35dcacf0478ed585df88f2661f899d2 cpu=Intel(R) Core(TM) i7-14700KF
+HEAD is now at 26e23e1 P1 step 2: generalize collapse_driver.py in place (--layer/--rep/--seed/--band, freeze guard, P1 cell stats); reduce_acts + step0 equivalence scripts
+===[13:06:08] collapse_driver.py --layer mlp_10 --rep z --seed 42 --band fixed
+===[13:06:48] cell={'layer': 'mlp_10', 'rep': 'z', 'seed': 42, 'band': 'fixed', 'band_lo': 1.8, 'band_hi': 2.2} band=[1.8000,2.2000] n_band={'fgsm': 230, 'benign_gaussian_noise': 302, 'benign_gaussian_blur': 212, 'benign_jpeg_compression': 250, 'benign_random_dropout': 298}
+===[13:06:48] loading z latents from /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_mlp_10/latents
+===[13:06:49] loaded clean n=1600, D=1024; families=['fgsm', 'benign_gaussian_noise', 'benign_gaussian_blur', 'benign_jpeg_compression', 'benign_random_dropout']
+===[13:06:49] label_alignment_ok=True dx_label_join_ok=None
+===[13:06:49] scoring clean+fgsm via grouped_cv_scores (the single clean-vs-fgsm detector)
+===[13:07:22] single clean-vs-fgsm detector held-out AUC(z)=0.9325
+===[13:07:22] scoring benigns out-of-sample (held-out by source) with the clean-vs-fgsm detector
+===[13:07:55] fold_replication max|Δ|=0.00e+00 ok=True
+===[13:07:55] pooled n=8000 over families {'fgsm': 1600, 'benign_gaussian_noise': 1600, 'benign_gaussian_blur': 1600, 'benign_jpeg_compression': 1600, 'benign_random_dropout': 1600}
+===[13:07:58] collapse: family_adds_power=True p=0
+===[13:07:58] P1 cell stats: band=[1.8000,2.2000] bootstrap n=1000
+===[13:08:01]   benign_gaussian_noise: n=302 AUC=0.5114 [0.4637,0.5591] → no-premium alarm=0.7715231788079471
+===[13:08:01]   benign_gaussian_blur: n=212 AUC=0.9096 [0.8788,0.9358] → premium alarm=0.10377358490566038
+===[13:08:01]   benign_jpeg_compression: n=250 AUC=0.8611 [0.8258,0.8924] → premium alarm=0.172
+===[13:08:01]   benign_random_dropout: n=298 AUC=0.7737 [0.7354,0.8119] → premium alarm=0.35570469798657717
+===[13:08:02] DONE — wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/calib_repro_poti3/metrics.json, p1_cell.csv, /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/calib_repro_poti3/collapse_table.csv (73s)
+===[13:08:10] DONE

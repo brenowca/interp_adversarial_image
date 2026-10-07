@@ -381,3 +381,15 @@ the Log below:
 - Gate verdict: not applicable (calibration cell, excluded).
 - Effect on the gate: CI three-band rule and alarm-rate secondary added to P1.
 - Pending for Breno: freeze P1 (approve the `x`/`z` reading table); freeze P2–P6 after the advisors' meeting (2026-10-09).
+
+### 2026-10-07 — Step 0 + P1 steps 2–3 (outcome-blind; PCAD)
+- Jobs: 829398 (calib poti3), 829399/829400 (regen smokes), 829402 (seed 42 regen, poti3) · queued: 829397 (calib tupi1), 829403 (seeds 44, 46, tupi) · SHA: 26e23e1 (driver), b33764a (regen) · Exp dir: `experiments/2026-10-07_p1-single-detector/`
+- Numbers (from `outputs/step0_equivalence.json`, `outputs/step0_regen42_vs_e1.json`, `outputs/calib_repro_*/metrics.json`, `outputs/band_diag/*/band_diagnostics.json`):
+	- Playground vs E1 seed 42: labels equal; ‖Δx‖ blur/jpeg ≤ 9.5e-7, FGSM ≤ 9.7e-3; **noise/dropout differ** (max 3.56 / 3.52 @ mlp_10). Cause: CUDA RNG depends on GPU model.
+	- Seed 42 regenerated on poti (RTX 4070 = E1's GPU): 4 benigns bit-exact (‖Δx‖ and z, 6 layers); FGSM ‖Δx‖ ≤ 1.95e-3.
+	- Calibration cell via the generalized driver: stats path bit-exact on the published scores; full re-fit on poti3 AUCs 0.5114 / 0.9096 / 0.8611 / 0.7737 vs published 0.5115 / 0.9096 / 0.8611 / 0.7735 (not bit-exact; LBFGS on a separable fold is CPU/BLAS-sensitive). tupi1 (original node) pending.
+	- n in FGSM-IQR band, seed 42: mlp_0 benigns 0/63/1/1; mlp_3 3/1137/56/23 (noise/blur/jpeg/dropout); mlp_6–11 all ≥ 161.
+- Gate verdict: not reached (P1 was `[TO FREEZE]` during this work; no non-calibration cell scored — driver refused). P1 was frozen afterwards upstream (3460b34).
+- Sanity: label alignment ok (all families, 6 layers); calibration cell reproduced to 3 d.p., not bit-exact (pending tupi1); SAE health seed 42 only mlp_10 passes.
+- Exploratory (not gated): none.
+- Pending for Breno: seeds 43/45 need cidia (reserved to 2026-10-12) or OK for fresh draws; open for the frozen P1 design — insufficient n at mlp_0/mlp_3 under the IQR band, z SAE health, and whether to pin the node class for confirmatory runs. See `CLUSTER_NOTES.md` 2026-10-07 (sessão PCAD).
