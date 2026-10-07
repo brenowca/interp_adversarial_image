@@ -215,6 +215,30 @@ seed, one SAE, one attack draw — they are not independent and understate varia
   ‖Δx‖ family-blind; E12 shows *which part* of Δx carries the score).
 - **Cost:** low-moderate (E12a near-free; E12b needs per-example Jacobians).
 
+### E15 — native-resolution replication: ImageNet val, core tables  [EXPLORATORY — kills "toy dataset" + the degenerate-manifold confound]
+- **Why:** the current setup (CIFAR-10 upsampled 32→224 through an ImageNet
+  backbone) is vulnerable on two fronts: (a) external — single, small, peculiar
+  dataset under a title about ViTs in general, and side-by-side with SAEgis's
+  native-resolution domains; (b) **internal** — the upsampled clean manifold is
+  blurry/low-frequency, so *any* high-frequency perturbation is trivially
+  off-manifold; the whole result pattern could be setup-specific ("blur, not
+  meaning"). E15 addresses both at once.
+- **Structural shortcut:** the backbone is ImageNet-pretrained — **no head
+  training needed**. Use the original ViT-B/16 ImageNet-1k classifier out of the
+  box on ~1600 ImageNet val source images.
+- **Design:** retrain the SAE on clean ImageNet activations (canonical layer
+  minimum; six layers if budget allows); FGSM at sub-saturated ε + the four benign
+  families recalibrated; stego control; decomposition table + H2 core under the
+  same grouped-CV protocol, with E4's variance treatment and ‖Δx‖ emission.
+- **Pre-stated expectation:** the qualitative pattern reproduces (raw x
+  sufficient, z never above x, detectability tracks ‖Δx‖, benign families
+  comparably detectable at matched displacement). If it does *not* reproduce, the
+  CIFAR result is setup-specific and the paper's scope must shrink accordingly.
+- **Priority:** below the v2 gates (E1/E2/E5), above everything in Tier 3. If only
+  one addition fits the compute budget, E15 wins over any Tier-3 item.
+- **Cost:** moderate (≈ E1-scale: one SAE retrain + attack generation + existing
+  CV pipeline; no head training).
+
 ---
 
 ## Tier 3 — deferred post-v2 (decided 2026-07-21: not in this paper)
@@ -236,9 +260,37 @@ MLP probe + token-level features across tasks — upgrades "we don't see fine
 structure" toward "it isn't there" (§Limitations already promises this direction).
 E9 and E12 cover the paper's immediate needs; full version is thesis material.
 
-**Out of scope for this paper:** on-manifold / unrestricted adversarial examples
-(GAN/diffusion — the ultimate limit test; one sentence in future work), VLM
-extension.
+### E14 — semantic morph: on-manifold generative attack (Breno, 2026-07)  [DEFERRED — flagship of the next chapter/paper] ⚑
+- **Idea:** use a generative editor to morph each image *toward another class*
+  (dog → dog-with-cat-features) at varying strength λ — a perturbation whose
+  nature is semantic: the mirror image of FGSM (meaning with on-manifold
+  displacement vs magnitude with no meaning). If the detector fires on FGSM and
+  stays silent on a morph that actually flips the classifier, that is a **double
+  dissociation** — the strongest possible form of "magnitude, not meaning".
+- **Key conceptual payoff:** the morph is the only perturbation that
+  **decorrelates ‖Δx‖ from off-manifoldness** (large ‖Δx‖ — the activation
+  travels toward the target-class region — but small off-manifold component: the
+  clean-trained SAE reconstructs it well, small r). All current families confound
+  the two, so E5 cannot tell "reads raw ‖Δx‖" from "reads off-manifold
+  displacement". The two readings make *opposite* predictions here: raw-‖Δx‖
+  reader → morph detected; off-manifold reader → morph invisible. Either outcome
+  sharpens "magnitude" into the precise variable the detector reads.
+- **Mandatory controls:** (1) generator fingerprints — the clean side of the
+  detection task must be the *identity reconstruction by the same generator*
+  (dog→dog), never the original image (generated-image-detection literature:
+  generator artifacts are trivially detectable); (2) label validity — sweep λ
+  with two curves, target-model flip rate and perceptual label (human or an
+  independent proxy); the valid attack regime is where the perceptual label holds
+  and the target flips; (3) distribution clash — our CIFAR-upsampled clean set is
+  blurry, generator output is sharp; this experiment wants native-resolution data
+  (ImageNet subset), i.e., new head/SAE/calibration. Thesis-scale cost.
+- **Positioning:** the attack itself is not novel (unrestricted adversarial
+  examples — Song et al. 2018; semantic adversarial attacks; on/off-manifold —
+  Stutz et al. 2019); the novelty is its use as a *characterization instrument*
+  and the ‖Δx‖ × off-manifold dissociation.
+- **This paper:** one future-work paragraph stating the dissociation test.
+
+**Out of scope for this paper:** E14 execution (above), VLM extension.
 
 ---
 
@@ -253,6 +305,7 @@ E4(a)                 — seeds/bootstrap alongside E1/E2 reruns
 E5                    — after E1 (per-example ‖Δx‖ emission); the paper's key figure
 E6 (PGD), E8, E12b    — parallel to E1
 E7 (CW)               — after E5 infra exists, so its result lands on the curve
+E15 (ImageNet)        — parallel to E7 (independent pipeline; SAE retrain is the long pole)
 E10, E11, E13         — post-v2 / thesis
 ```
 
@@ -261,8 +314,22 @@ E10, E11, E13         — post-v2 / thesis
   definition; E10/E11 deferred post-v2; displacement axis fixed to activation
   space; E1 confirmed additive to the frozen ε=0.012 gate; statistical package
   (multi-seed/bootstrap + gap CI + null controls) required for headline numbers.
-- **Open:** none blocking execution. Scope of *reporting* (which exploratory runs
-  make the main text vs appendix) decided at write-up time by Breno.
+- **2026-07-21 (Breno, voice):** E14 (semantic morph, on-manifold generative
+  attack) added as deferred flagship of the next chapter/paper; in this paper it
+  gets a future-work paragraph framing the ‖Δx‖ × off-manifold dissociation.
+- **2026-07-21 (Breno):** venue pivoted from NeurIPS 2026 workshop to **AAAI 2027
+  main track**; E15 (native-resolution ImageNet replication) added at
+  above-Tier-3 priority. ⚠ AAAI-27 deadlines: abstracts 2026-07-21 (AoE), full
+  papers 2026-07-28, supplementary 2026-07-31 — this cycle cannot fit the Tier-1
+  gates; venue/cycle feasibility is an open decision (see below).
+- **Open — venue cycle (Breno ⚑):** whether to (a) submit an abstract now and
+  attempt the 07-28 cycle with the paper as-is (central claim still PENDING-V2 —
+  high rejection risk at main-track rigor), (b) target the next suitable
+  main-venue deadline (e.g., ICLR 2027, historically late September — enough for
+  Tier 1 + E6/E8/E12 + likely E15), or (c) AAAI 2028 / other. The experiment plan
+  is venue-independent; only the cut line moves.
+- **Open:** scope of *reporting* (which exploratory runs make the main text vs
+  appendix) decided at write-up time by Breno.
 
 ## Paper-side consequences already known
 - Reframe stego as *control*, not attack (Setup + Table 1 caption).
