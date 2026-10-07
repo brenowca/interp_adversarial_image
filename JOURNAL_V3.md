@@ -117,7 +117,7 @@ cleanup deleted activations (`acts/`, `activations/`, `act/`) and cheap attacks
 
 ## 3. P1 — Single detector across layers and seeds (fixes W1)
 
-**Freeze: [TO FREEZE]** — primary representation pending Breno (proposal: `x`).
+**Freeze: [TO FREEZE]** — pending Breno's approval of the `x`/`z` reading table below. Both representations are confirmatory.
 
 **Type:** confirmatory. This is the paper's spine.
 
@@ -142,9 +142,10 @@ mlp_10 / `z` / seed 42 / band [1.8, 2.2], already published. Results are in its
 **This cell is excluded from the confirmatory count.**
 
 **Fixed a priori (once frozen).**
-- **Units:** 6 layers {mlp_0, 3, 6, 9, 10, 11} × 5 seeds {42..46} × 4 benign families. Representation:
-	- **Primary:** `x`, mean-pooled raw activations. *(PENDING BRENO)*
-	- **Secondary:** `z`, reported in full but not gated.
+- **Units:** 6 layers {mlp_0, 3, 6, 9, 10, 11} × 5 seeds {42..46} × 4 benign families × **2 representations, both confirmatory**:
+	- `x`: mean-pooled raw activations
+	- `z`: mean-pooled SAE latents
+	Each representation gets its own branch (A/B/C below). The headline is then read from the **`x`/`z` reading table**, fixed now so that having two representations does not become two chances at a preferred story.
 - **Detector:** standardized logistic regression (LBFGS, max_iter 1000), clean vs FGSM, per layer × seed × rep, grouped 5-fold by source image. Benign examples are scored by the fold model that held out their source.
 - **Matched band per layer:** FGSM's interquartile range of ‖Δx‖ at that layer and seed. Report n per family in the band. If any family has n < 100 in a cell, that cell is "insufficient", not a verdict. *(This replaces the fixed [1.8, 2.2], which only makes sense at mlp_10. The calibration cell used [1.8, 2.2].)*
 - **Metric:** AUC = P(score_FGSM > score_family) in the band. 95% CI by bootstrap over source images (1000).
@@ -159,9 +160,18 @@ mlp_10 / `z` / seed 42 / band [1.8, 2.2], already published. Results are in its
 - **B.** Only high-frequency-texture families (noise) are `no-premium`, consistent → *"the detector reads displacement plus high-frequency texture; the attack has no premium over benign noise of matched texture and displacement."* **(expected)** §6.1 becomes the main result.
 - **C.** Inconsistent across layers or seeds → the claim is restricted to the layers/seeds where it holds, the variation is reported, and "every layer, five seeds" is dropped.
 
+**`x`/`z` reading table (fixed a priori).** Branch strength order is A > B > C.
+
+| `x` branch | `z` branch | Headline |
+|---|---|---|
+| B | B | **Strongest:** the claim holds regardless of representation. |
+| B | ≠ B | Headline from `x`, consistent with the paper's "the SAE is not needed for the signal". The `z` discrepancy is reported as a finding: the SAE changes what the detector reads. |
+| ≠ B | B | The claim holds only in SAE latent space. Weaker; the abstract must say "in SAE latent space". |
+| same | same | The common branch holds for both representations. |
+| any other combination | | Headline uses the **weaker** of the two branches. Both are reported. |
+
 **Secondary (exploratory, report always).**
 - **Alarm rate** per family at the threshold giving 5% FPR on held-out clean. Scores are near-binary, so this is the readable version of the AUC.
-- The `z` representation.
 - Full score distributions.
 
 **Steps.**
@@ -370,4 +380,4 @@ the Log below:
 	- FGSM n in band 230
 - Gate verdict: not applicable (calibration cell, excluded).
 - Effect on the gate: CI three-band rule and alarm-rate secondary added to P1.
-- Pending for Breno: freeze P1 (primary rep `x` vs `z`); freeze P2–P6 after the advisors' meeting (2026-10-09).
+- Pending for Breno: freeze P1 (approve the `x`/`z` reading table); freeze P2–P6 after the advisors' meeting (2026-10-09).
