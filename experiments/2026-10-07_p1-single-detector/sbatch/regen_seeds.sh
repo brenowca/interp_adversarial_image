@@ -38,12 +38,21 @@ OUT=$EXPDIR/outputs/runs/seed${SEED}
 [ "$MAX_BATCHES" = 50 ] || OUT=$EXPDIR/outputs/smoke/seed${SEED}
 BENIGN_TYPES="gaussian_noise gaussian_blur jpeg_compression random_dropout"
 FAMILIES="fgsm benign_gaussian_noise benign_gaussian_blur benign_jpeg_compression benign_random_dropout"
+# Reference run per seed: 42 → E1 (poti5, RTX 4070; its SAEs/latents are the published
+# cell); 43–46 → the multiseed run (cidia 2080 Ti: 43, 45; tupi3 4090: 44, 46). Benign
+# noise/dropout draws are only reproduced on the SAME GPU model (CUDA RNG; verified
+# 2026-10-07 by smoke), so submit each seed to its original GPU model's partition.
+REF_DISP=$MSDIR/outputs/runs/seed${SEED}/work/disp
+SAE_TMPL=$MSDIR/outputs/runs/seed${SEED}/work/sae_{layer}/sae/sae.pt
+if [ "$SEED" = 42 ]; then
+  REF_DISP=$E1DIR/outputs/displacement
+  SAE_TMPL=$E1DIR/outputs/runs/sae_{layer}/sae/sae.pt
+fi
 
 hb "node=$(hostname) job=$JOB sha=$SOURCE_SHA MAX_BATCHES=$MAX_BATCHES out=$OUT"
 nvidia-smi --query-gpu=name,memory.total --format=csv || true
 for p in "$E1DIR"/outputs/calib/benign_{gaussian_noise,gaussian_blur,jpeg_compression,random_dropout}_dx.yaml \
-         "$MSDIR"/outputs/runs/seed${SEED}/work/sae_mlp_{0,3,6,9,10,11}/sae/sae.pt \
-         "$MSDIR"/outputs/runs/seed${SEED}/work/disp/dx_fgsm_mlp_10.csv; do
+         "${SAE_TMPL/\{layer\}/mlp_10}" "$REF_DISP/dx_fgsm_mlp_10.csv"; do
   [ -e "$p" ] || { echo "FAIL: missing $p"; exit 1; }
 done
 
@@ -81,13 +90,13 @@ python -m adv_interp.cli.collect_activations --config config/base.yaml --model-c
 hb "STAGE 4: reduce_acts (x, z via seed-$SEED SAEs, labelled ‖Δx‖ × 6 layers)"
 python "$WORKTREE/experiments/2026-10-07_p1-single-detector/reduce_acts.py" \
   --acts-dir "$WORK/acts/activations" \
-  --sae-template "$MSDIR/outputs/runs/seed${SEED}/work/sae_{layer}/sae/sae.pt" \
+  --sae-template "$SAE_TMPL" \
   --device cuda --out "$OUT"
 
 # Fidelity needs all 50 files: with fewer, sorted() renumbering differs from the archive's.
 if [ "$MAX_BATCHES" = 50 ]; then
-hb "STAGE 5: fidelity — regenerated ‖Δx‖ @ mlp_10 vs archived multiseed disp/"
-python - "$OUT/displacement.csv" "$MSDIR/outputs/runs/seed${SEED}/work/disp" "$OUT/regen_fidelity.json" "$FAMILIES" <<'PY'
+hb "STAGE 5: fidelity — regenerated ‖Δx‖ @ mlp_10 vs reference run ($REF_DISP)"
+python - "$OUT/displacement.csv" "$REF_DISP" "$OUT/regen_fidelity.json" "$FAMILIES" <<'PY'
 import csv, json, sys
 from pathlib import Path
 ours, disp, out, fams = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4].split()
