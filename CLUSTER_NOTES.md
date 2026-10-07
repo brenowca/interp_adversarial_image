@@ -539,7 +539,7 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
   seed 42 em poti reproduz E1 **bit-exato** (4 benignos, ‖Δx‖ e z, 6 layers; FGSM ≤ 2e-3) —
   job 829402. ⚠️ Vale para qualquer regeneração futura (P2 inclusive): rodar no MESMO
   modelo de GPU do run de referência, senão noise/dropout mudam.
-- **P1 passo 2**: `collapse_driver.py` generalizado in place (26e23e1; trava de freeze:
+- **P1 passo 2**: `collapse_driver.py` generalizado in place (363860a; trava de freeze:
   recusa célula ≠ calibração enquanto P1 `[TO FREEZE]`). Caminho de estatística
   bit-exato com os scores publicados. Célula inteira: poti3 (829398) bate a 3 casas
   (held-out 0.9325), **não bit-exato** (scores max |Δ| 0.10); draco6 (CPU antiga) diverge
@@ -559,4 +559,10 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
       do hardware de CPU (~1e-4 AUC entre poti3 e tupi1-publicado; ~1e-2 em draco6) —
       fixar a classe de nó dos runs confirmatórios?
 - [ ] Conferir jobs 829397 (calib tupi1) e 829403 (seeds 44/46) quando rodarem.
-- [ ] git push pendente: commits desta sessão (26e23e1 … HEAD) — Breno (guardrail 1).
+- [ ] git push pendente: commits desta sessão (363860a … HEAD) — Breno (guardrail 1).
+
+### 2026-10-07 (tarde) — rebase sobre origin/main (ce1bb7b, 3460b34 do Breno)
+- Commits da sessão rebaseados: 26e23e1→363860a, d20dd41→a4faa11, 6ef7e53→dff8545, b33764a→0455df7, caf4a10→fa48ac7. Código idêntico (diff vazio fora de JOURNAL_V3.md); único conflito: linha "Pending for Breno" da entrada do calibration cell no Log — mantida a versão do Breno + nova entrada do Log anexada.
+- Jobs 829397 / 829403 (na fila) foram submetidos com SOURCE_SHA pré-rebase (objetos ainda existem no reflog; mesmo código). Ao arquivar, citar o SHA equivalente pós-rebase.
+- [ ] P1 agora está FROZEN (3460b34; x e z confirmatórios). O driver libera células não-calibração. Antes de rodar o confirmatório: decidir mlp_0/mlp_3 com n insuficiente na banda IQR e z com SAE health falhando em 5/6 camadas (seed 42) — Breno.
+- [ ] git push (363860a … HEAD) — Breno.

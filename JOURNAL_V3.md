@@ -383,7 +383,7 @@ the Log below:
 - Pending for Breno: freeze P1 (approve the `x`/`z` reading table); freeze P2–P6 after the advisors' meeting (2026-10-09).
 
 ### 2026-10-07 — Step 0 + P1 steps 2–3 (outcome-blind; PCAD)
-- Jobs: 829398 (calib poti3), 829399/829400 (regen smokes), 829402 (seed 42 regen, poti3) · queued: 829397 (calib tupi1), 829403 (seeds 44, 46, tupi) · SHA: 26e23e1 (driver), b33764a (regen) · Exp dir: `experiments/2026-10-07_p1-single-detector/`
+- Jobs: 829398 (calib poti3), 829399/829400 (regen smokes), 829402 (seed 42 regen, poti3) · queued: 829397 (calib tupi1), 829403 (seeds 44, 46, tupi) · SHA: 363860a (driver), 0455df7 (regen) · Exp dir: `experiments/2026-10-07_p1-single-detector/`
 - Numbers (from `outputs/step0_equivalence.json`, `outputs/step0_regen42_vs_e1.json`, `outputs/calib_repro_*/metrics.json`, `outputs/band_diag/*/band_diagnostics.json`):
 	- Playground vs E1 seed 42: labels equal; ‖Δx‖ blur/jpeg ≤ 9.5e-7, FGSM ≤ 9.7e-3; **noise/dropout differ** (max 3.56 / 3.52 @ mlp_10). Cause: CUDA RNG depends on GPU model.
 	- Seed 42 regenerated on poti (RTX 4070 = E1's GPU): 4 benigns bit-exact (‖Δx‖ and z, 6 layers); FGSM ‖Δx‖ ≤ 1.95e-3.

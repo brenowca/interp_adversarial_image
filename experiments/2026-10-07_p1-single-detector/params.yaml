@@ -9,7 +9,7 @@ experiment:
   plan_ref: JOURNAL_V3.md §3 (P1), §2 (Step 0)
 
 code:
-  driver: experiments/2026-07-22_collapse-e5/collapse_driver.py   # generalized in place (26e23e1)
+  driver: experiments/2026-07-22_collapse-e5/collapse_driver.py   # generalized in place (363860a)
   reduce: experiments/2026-10-07_p1-single-detector/reduce_acts.py
   step0: experiments/2026-10-07_p1-single-detector/step0_equivalence.py
 
