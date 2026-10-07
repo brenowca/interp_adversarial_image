@@ -1,0 +1,39 @@
+# JOURNAL_V3 P1 — single clean-vs-FGSM detector across layers × seeds (fixes W1).
+# Freeze status lives in JOURNAL_V3.md §3 ("Freeze:" line). While it is [TO FREEZE],
+# only outcome-blind work runs here (JOURNAL_V3 §1 rule 2); the driver enforces it.
+
+experiment:
+  source_repo: /home/users/bwsrdcarvalho/repos/interp_adversarial_image
+  kind: confirmatory (after freeze) / outcome-blind prep (before)
+  output_dir: outputs
+  plan_ref: JOURNAL_V3.md §3 (P1), §2 (Step 0)
+
+code:
+  driver: experiments/2026-07-22_collapse-e5/collapse_driver.py   # generalized in place (26e23e1)
+  reduce: experiments/2026-10-07_p1-single-detector/reduce_acts.py
+  step0: experiments/2026-10-07_p1-single-detector/step0_equivalence.py
+
+cells:
+  layers: [mlp_0, mlp_3, mlp_6, mlp_9, mlp_10, mlp_11]
+  seeds: [42, 43, 44, 45, 46]
+  reps: [x, z]               # primary PENDING BRENO (proposal: x)
+  families: [benign_gaussian_noise, benign_gaussian_blur, benign_jpeg_compression, benign_random_dropout]
+  band: iqr                  # FGSM IQR of ‖Δx‖ per layer × seed; calibration cell used fixed [1.8, 2.2]
+  min_n: 100
+  threshold: 0.60
+  n_boot: 1000
+
+inputs:
+  seed42:
+    z: experiments/2026-07-22_h2-matched-dx/outputs/runs/lat_<layer>/latents   # E1 (published cell)
+    x: outputs/runs/seed42/reps_<layer>.pt     # reduce_acts over the multiseed seed-42 playground
+    dx: experiments/2026-07-22_h2-matched-dx/outputs/displacement.csv
+    sae: experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_<layer>/sae/
+  seeds43_46:
+    x_z_dx: outputs/runs/seed<S>/{reps_<layer>.pt, displacement.csv}   # regen (sbatch/regen_seeds.sh)
+    sae: experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed<S>/work/sae_<layer>/sae/
+    calibration: experiments/2026-07-22_h2-matched-dx/outputs/calib/benign_*_dx.yaml   # reused, as in multiseed
+
+slurm:
+  regen: {partition: "tupi,poti,cidia", gpus: 1, cpus: 8, mem: 32G, time: "01:00:00", array: 0-3}
+  calib_repro: {partition: "tupi,poti,cidia", gpus: 0, cpus: 8, mem: 16G, time: "00:30:00"}

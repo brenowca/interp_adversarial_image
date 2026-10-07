@@ -30,7 +30,7 @@ E1DIR=$SOURCE_REPO/experiments/2026-07-22_h2-matched-dx
 MSDIR=$SOURCE_REPO/experiments/2026-07-23_h2-matched-dx-multiseed
 MODEL_CONFIG=config/model/vit_b16_6layer.yaml
 MAX_BATCHES=${MAX_BATCHES:-50}
-SEED=$((43 + ${SLURM_ARRAY_TASK_ID:-0}))
+SEED=${SEED:-$((43 + ${SLURM_ARRAY_TASK_ID:-0}))}   # override: SEED=42 (E1-consistency test)
 JOB=${SLURM_ARRAY_JOB_ID:-local}_${SLURM_ARRAY_TASK_ID:-0}
 WORKTREE=${SCRATCH:-/tmp}/worktree-p1-$JOB
 WORK=${SCRATCH:-/tmp}/p1-regen-$JOB
