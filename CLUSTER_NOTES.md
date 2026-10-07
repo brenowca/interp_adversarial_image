@@ -571,3 +571,5 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [ ] Emenda pré-resultado ao P1 congelado (tratamento de células insuficientes e de `z` com SAE reprovado) — Breno decide e recongela.
 - [x] Emenda pré-resultado ao P1 aprovada pelo Breno e colada abaixo da linha Freeze do P1 em JOURNAL_V3.md (2026-10-07). Driver ainda NÃO implementa (i)–(iii) (agregação por seed, invalid-SAE, gate z só em mlp_10) — próximo passo de código, antes de rodar o confirmatório.
 - [x] Job 829397 (calib em tupi1) cancelado a pedido do Breno (referência = poti3).
+- Seeds 44/46 regenerados em tupi2 (RTX 4090; array 829403): ‖Δx‖ @ mlp_10 bit-exato vs arquivo multiseed nas 5 famílias (`outputs/runs/seed{44,46}/regen_fidelity.json`); alinhamento ok.
+- Job **829461** (p1-confirm, poti3, CPU, SHA 42855e5): calibration sanity + células seeds 42/44/46 × 6 camadas × {x,z} + agregação. Gate fica "not reached" até seeds 43/45 (cidia, a partir de 2026-10-13); resubmeter depois com `SEEDS="43 45"` (células prontas são puladas).
