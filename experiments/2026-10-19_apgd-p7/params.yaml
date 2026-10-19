@@ -1,0 +1,33 @@
+# JOURNAL_V3 P7 — APGD-CE at ε=0.004, two matching arms (L2, Δx). Stage: pilot.
+experiment:
+  slug: 2026-10-19_apgd-p7
+  point: JOURNAL_V3 P7 (role (a): stronger attack, same conclusion?)
+  stage: pilot (outcome-blind)
+  freeze: not frozen (open: blur ceiling arm Δx; gate rule; GPU budget)
+slurm:
+  partition: poti            # RTX 4070 = E1 seed-42 GPU model
+  gres: gpu:1
+  cpus: 8
+  mem: 32G
+  time: "01:00:00"
+model:
+  config: config/model/vit_b16_6layer.yaml
+  layers: [mlp_0, mlp_3, mlp_6, mlp_9, mlp_10, mlp_11]
+attack:
+  config: config/attack/apgd_eps_0004.yaml
+  name: apgd                 # APGD-CE, L∞, untargeted
+  epsilon: 0.004
+  n_iter: 100
+  n_restarts: 1
+  output: max-CE iterate per image (never clean)
+data:
+  seed: 42
+  max_batches: 50            # n = 1600, CIFAR-10 train split (seeded shuffle)
+reuse:
+  h2v2_l2_ref: experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json
+  e1_dx_target: experiments/2026-07-22_h2-matched-dx/outputs/calib/dx_calibration.json
+  e1_seed42_disp: experiments/2026-10-07_p1-single-detector/outputs/runs/seed42/displacement.csv
+decision_rule:
+  tol: 0.20
+  arm_L2: reuse H2-v2 benign_*_l2_0004.yaml if |l2_mean/ref - 1| <= tol, else recalibrate
+  arm_dx: reuse E1 benign_*_dx.yaml if |dx_mlp10_mean/target - 1| <= tol, else recalibrate

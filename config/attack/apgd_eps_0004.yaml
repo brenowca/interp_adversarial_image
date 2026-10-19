@@ -1,0 +1,6 @@
+# APGD-CE, L∞ (Croce & Hein 2020), JOURNAL_V3 P7. Defaults of AutoAttack's APGD-CE.
+name: apgd
+epsilon: 0.004
+n_iter: 100
+n_restarts: 1
+targeted: false

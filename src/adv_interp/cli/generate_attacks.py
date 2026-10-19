@@ -8,6 +8,7 @@ import torch
 
 from adv_interp.attacks.fgsm import fgsm_attack
 from adv_interp.attacks.pgd import pgd_attack
+from adv_interp.attacks.apgd import apgd_ce_attack
 from adv_interp.attacks.carlini_wagner import cw_attack
 from adv_interp.attacks.stego_text import embed_hidden_text
 from adv_interp.attacks.benign_perturbations import apply_benign_perturbation
@@ -42,6 +43,20 @@ def _build_attackers(attack_cfg: Any):
                     steps=getattr(attack_cfg, "steps", 40),
                     step_size=getattr(attack_cfg, "step_size", 0.01),
                     random_start=getattr(attack_cfg, "random_start", True),
+                ),
+            )
+        ]
+    if name == "apgd":
+        return [
+            (
+                "apgd",
+                lambda m, x, y: apgd_ce_attack(
+                    m,
+                    x,
+                    y,
+                    epsilon=getattr(attack_cfg, "epsilon", 0.004),
+                    n_iter=getattr(attack_cfg, "n_iter", 100),
+                    n_restarts=getattr(attack_cfg, "n_restarts", 1),
                 ),
             )
         ]
@@ -170,7 +185,7 @@ def main() -> None:
             # Benign perturbations in _build_attackers take [0,1] images and return
             # [0,1] outputs (noise/blur/JPEG/dropout all make sense in pixel space).
             # We renormalize before saving so downstream stages see the same
-            # ImageNet-normalized space the model was trained on. FGSM/PGD already
+            # ImageNet-normalized space the model was trained on. FGSM/PGD/APGD already
             # return normalized outputs (see src/adv_interp/attacks/fgsm.py).
             if attack_name.startswith("benign"):
                 adv_images = _renormalize(adv_images)

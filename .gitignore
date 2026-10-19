@@ -102,3 +102,5 @@ experiments/2026-08-29_attack-examples/examples/
 # P1 (JOURNAL_V3) — reduce_acts caches (x/z per layer, ~70 MB/layer/seed) + regenerated acts
 experiments/2026-10-07_p1-single-detector/outputs/**/reps_*.pt
 experiments/2026-10-07_p1-single-detector/outputs/runs/*/work/
+experiments/2026-10-19_apgd-p7/outputs/**/reps_*.pt
+experiments/2026-10-19_apgd-p7/outputs/**/work/
