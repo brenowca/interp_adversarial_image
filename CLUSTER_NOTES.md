@@ -589,3 +589,6 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - Job **832408** (p7-calib, poti, SHA 3bdbdfa): calibração do braço Δx para o ‖Δx‖ do APGD (384 imgs seed 42) → `experiments/2026-10-19_apgd-p7/outputs/calib/`. `calibrate_dx.py` do E1 generalizado in place (flags aditivas; defaults = E1).
 - [x] 832408 COMPLETED (poti4, ~8 min): alvo APGD 2.697 (384 imgs); noise/blur/jpeg/dropout razões 1.00/1.00/1.05/1.00, todas dentro de ±20% (blur σ 6.03 com kernel 21). Fallback não acionado. Acurácia do classificador: clean 0.958, noise 0.885, blur 0.802, jpeg 0.810, dropout 0.880 (`outputs/calib/dx_calibration.json`).
 - [ ] Breno: confirmar redação dos ramos A–D do P7 (JOURNAL_V3 §8b).
+- Commit `5418fc2`: pipeline confirmatório do P7 — `sbatch/seeds.sh` (GPU, 1 task/seed, 2 braços em 2 passes de ativações), `p7_detect.py` (CPU poti3, grouped CV §4, retomável, mlp_10 primeiro), `p7_aggregate.py` (tolerância por seed, gap, regra E1, ramo), `p7_gate.py` + `tests/test_p7_gate.py` (15 ok). Validado em fixture sintética (scratchpad).
+- Smoke: **832417** (GPU, seed 42, MAX_BATCHES=3) → **832418** (detect, poti3, afterok).
+- [ ] Breno: operacionalização do ramo B escolhida pelo agente — "premium nas 2 células L2 (x e z) E no-premium nas 2 células Δx"; padrões mistos (ex.: L2 x premium, L2 z ambíguo) caem em D. Confirmar junto com a redação A–D.
