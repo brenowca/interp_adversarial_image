@@ -46,10 +46,23 @@ sbatch --export=ALL,SOURCE_SHA=$SHA experiments/2026-10-19_apgd-p7/sbatch/pilot.
 ```
 
 ## Status
-- [ ] smoke (MAX_BATCHES=2)
-- [ ] pilot seed 42 → `outputs/pilot/seed42/pilot_metrics.json`
-- [ ] matching decision per arm (mechanical, from the rule above)
+- [x] smoke (MAX_BATCHES=2) — job 832381, poti4, OK
+- [x] pilot seed 42 → `outputs/pilot/seed42/pilot_metrics.json` — job 832382, poti4 (RTX 4070), SHA aa958b7, ~23 min wall
+- [x] matching decision per arm (mechanical): arm L2 → reuse H2-v2 benigns; arm Δx → recalibrate to APGD
 - [ ] P7 written into JOURNAL_V3.md and frozen by Breno
 
 ## Results
-_(filled from `outputs/pilot/seed42/pilot_metrics.json` after the run)_
+Source: `outputs/pilot/seed42/pilot_metrics.json` (outcome-blind; no detector).
+
+| Quantity | Value |
+|---|---|
+| n / clean acc / APGD acc | 1600 / 0.96 / 0.000 |
+| ASR (aggregate) / flip rate on clean-correct | 1.000 / 1.000 (1536 flipped) |
+| pixel L∞ max (ε=0.004) | 0.0040001 (`linf_ok`) ; unperturbed images: 0 |
+| input L2 mean (normalized) | 6.027 vs FGSM ref 6.853 → ratio 0.879 → **within ±20% → reuse H2-v2 benigns** |
+| ‖Δx‖ mean @ mlp_10 | 2.738 vs E1 target 1.994 → ratio 1.373 → **outside → recalibrate to 2.738** |
+| same sources as E1 seed 42 | labels equal, x_clean_norm diff 0.0 at all 6 layers |
+| timings (s) | generate 1321, inputs 25, collect 23, reduce 9 |
+
+Consequence for freeze point (1): E1 blur reached only 1.78 at its search ceiling (σ 7.9998/8.0);
+the arm-Δx target is now 2.738, so blur cannot be matched with the current bounds.

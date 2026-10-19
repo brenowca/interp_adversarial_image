@@ -1,0 +1,123 @@
+===[12:08:41] p7-pilot: node=poti4 job=832382 sha=aa958b7fa7693a5619151c98a0d50fe69e518c82 MAX_BATCHES=50 out=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/pilot/seed42
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+HEAD is now at aa958b7 P7 (APGD-CE): attack + tests, generate_attacks wiring, ε=0.004 config; pilot scaffold (outcome-blind, seed 42)
+seed: 42
+===[12:08:46] p7-pilot: STAGE 1: generate APGD-CE ε=0.004 (100 iter, 1 restart) + clean
+Files already downloaded and verified
+Files already downloaded and verified
+===[12:09:46] p7-pilot: hb: generating, 2/50 batches
+===[12:10:46] p7-pilot: hb: generating, 4/50 batches
+===[12:11:46] p7-pilot: hb: generating, 6/50 batches
+===[12:12:46] p7-pilot: hb: generating, 9/50 batches
+===[12:13:46] p7-pilot: hb: generating, 11/50 batches
+===[12:14:46] p7-pilot: hb: generating, 13/50 batches
+===[12:15:47] p7-pilot: hb: generating, 16/50 batches
+===[12:16:47] p7-pilot: hb: generating, 18/50 batches
+===[12:17:47] p7-pilot: hb: generating, 21/50 batches
+===[12:18:47] p7-pilot: hb: generating, 23/50 batches
+===[12:19:47] p7-pilot: hb: generating, 25/50 batches
+===[12:20:47] p7-pilot: hb: generating, 28/50 batches
+===[12:21:47] p7-pilot: hb: generating, 30/50 batches
+===[12:22:47] p7-pilot: hb: generating, 32/50 batches
+===[12:23:47] p7-pilot: hb: generating, 35/50 batches
+===[12:24:47] p7-pilot: hb: generating, 37/50 batches
+===[12:25:47] p7-pilot: hb: generating, 39/50 batches
+===[12:26:47] p7-pilot: hb: generating, 42/50 batches
+===[12:27:47] p7-pilot: hb: generating, 44/50 batches
+===[12:28:47] p7-pilot: hb: generating, 46/50 batches
+===[12:29:47] p7-pilot: hb: generating, 49/50 batches
+===[12:30:47] p7-pilot: hb: generating, 50/50 batches
+===[12:30:47] p7-pilot: STAGE 2: input sanity (L2, L∞ pixel, per-example flips)
+{
+  "attack": "apgd",
+  "eps": 0.004,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.96,
+  "adv_acc": 0.0,
+  "asr_aggregate": 1.0,
+  "flip_rate_on_clean_correct": 1.0,
+  "n_flipped": 1536,
+  "l2_norm_mean": 6.026566741764546,
+  "l2_norm_std": 0.2777543983076934,
+  "linf_pix_max": 0.004000067710876465,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+===[12:31:12] p7-pilot: STAGE 3: collect_activations (6 layers; clean + apgd)
+===[12:31:35] p7-pilot: STAGE 4: reduce_acts (labelled ‖Δx‖ × 6 layers; no SAE)
+===[12:31:37] clean: 1/50 files (0s)
+===[12:31:37] clean: 11/50 files (0s)
+===[12:31:37] clean: 21/50 files (1s)
+===[12:31:38] clean: 31/50 files (1s)
+===[12:31:38] clean: 41/50 files (1s)
+===[12:31:39] clean: n=1600 done (2s)
+===[12:31:39] apgd: 1/50 files (2s)
+===[12:31:39] apgd: 11/50 files (3s)
+===[12:31:40] apgd: 21/50 files (3s)
+===[12:31:40] apgd: 31/50 files (4s)
+===[12:31:41] apgd: 41/50 files (4s)
+===[12:31:43] apgd: n=1600 done (6s)
+===[12:31:44] DONE label_alignment_ok=True (7.5s)
+===[12:31:44] p7-pilot: STAGE 5: pilot_metrics.json (decision rule per arm; same-source check vs E1 seed 42)
+{
+  "inputs": {
+    "attack": "apgd",
+    "eps": 0.004,
+    "n": 1600,
+    "labels_align_ok": true,
+    "clean_acc": 0.96,
+    "adv_acc": 0.0,
+    "asr_aggregate": 1.0,
+    "flip_rate_on_clean_correct": 1.0,
+    "n_flipped": 1536,
+    "l2_norm_mean": 6.026566741764546,
+    "l2_norm_std": 0.2777543983076934,
+    "linf_pix_max": 0.004000067710876465,
+    "linf_ok": true,
+    "n_unperturbed": 0
+  },
+  "arm_L2": {
+    "measured_mean": 6.026566741764546,
+    "existing_target": 6.852603243887424,
+    "ratio": 0.8794565404235668,
+    "within_tol": true,
+    "decision": "reuse_existing_benigns"
+  },
+  "arm_dx": {
+    "measured_mean": 2.7384090972319246,
+    "existing_target": 1.9941314458847046,
+    "ratio": 1.3732339976299899,
+    "within_tol": false,
+    "decision": "recalibrate_to_apgd"
+  },
+  "same_sources_as_e1_seed42": {
+    "mlp_0": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    },
+    "mlp_3": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    },
+    "mlp_6": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    },
+    "mlp_9": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    },
+    "mlp_10": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    },
+    "mlp_11": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    }
+  }
+}
+14G	/scratch/bwsrdcarvalho//p7-pilot-832382
+===[12:31:45] p7-pilot: DONE

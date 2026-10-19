@@ -583,3 +583,5 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - Jobs: **832381** smoke (MAX_BATCHES=2, poti) → **832382** piloto seed 42 (afterok, poti). Outcome-blind: ASR/flips, L2/L∞, ‖Δx‖ × 6 camadas, timings. Sem detector.
 - [ ] Breno, antes do freeze do P7: (1) blur no teto da busca no braço Δx (alargar limites a priori ou tirar o blur); (2) regra do gate (proposta: regra do multiseed E1, gap mean±2std vs 0.05); (3) orçamento GPU do run de 5 seeds (estimativa 7–8 GPU-h, a re-estimar pelo piloto).
 - [ ] git push (aa958b7 …) — Breno.
+- [x] 832381 (smoke) e 832382 (piloto) COMPLETED em poti4 (RTX 4070), ~23 min. `outputs/pilot/seed42/pilot_metrics.json`: ASR 1.000; L∞ ok; L2 6.027 (razão 0.879 vs 6.853) → braço L2 reusa benignos H2-v2; ‖Δx‖@mlp_10 2.738 (razão 1.373 vs 1.994) → braço Δx recalibra. Mesmas fontes que E1 seed 42 (bit-exato).
+- [ ] Breno: com alvo Δx = 2.738 o blur (teto 1.78 no E1) não casa nos limites atuais — ponto (1) do freeze agora é bloqueante para o braço Δx.

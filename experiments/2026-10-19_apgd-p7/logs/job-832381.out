@@ -1,0 +1,36 @@
+===[12:06:09] p7-pilot: node=poti4 job=832381 sha=aa958b7fa7693a5619151c98a0d50fe69e518c82 MAX_BATCHES=2 out=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/smoke/seed42
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+HEAD is now at aa958b7 P7 (APGD-CE): attack + tests, generate_attacks wiring, ε=0.004 config; pilot scaffold (outcome-blind, seed 42)
+seed: 42
+===[12:06:25] p7-pilot: STAGE 1: generate APGD-CE ε=0.004 (100 iter, 1 restart) + clean
+Files already downloaded and verified
+Files already downloaded and verified
+===[12:07:25] p7-pilot: hb: generating, 0/2 batches
+===[12:08:25] p7-pilot: hb: generating, 2/2 batches
+===[12:08:25] p7-pilot: STAGE 2: input sanity (L2, L∞ pixel, per-example flips)
+{
+  "attack": "apgd",
+  "eps": 0.004,
+  "n": 64,
+  "labels_align_ok": true,
+  "clean_acc": 0.953125,
+  "adv_acc": 0.0,
+  "asr_aggregate": 1.0,
+  "flip_rate_on_clean_correct": 1.0,
+  "n_flipped": 61,
+  "l2_norm_mean": 6.002628684043884,
+  "l2_norm_std": 0.26001147416426257,
+  "linf_pix_max": 0.004000067710876465,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+===[12:08:34] p7-pilot: STAGE 3: collect_activations (6 layers; clean + apgd)
+===[12:08:39] p7-pilot: STAGE 4: reduce_acts (labelled ‖Δx‖ × 6 layers; no SAE)
+===[12:08:40] clean: 1/2 files (0s)
+===[12:08:40] clean: n=64 done (0s)
+===[12:08:40] apgd: 1/2 files (0s)
+===[12:08:40] apgd: n=64 done (0s)
+===[12:08:40] DONE label_alignment_ok=True (0.3s)
+554M	/scratch/bwsrdcarvalho//p7-pilot-832381
+===[12:08:40] p7-pilot: DONE

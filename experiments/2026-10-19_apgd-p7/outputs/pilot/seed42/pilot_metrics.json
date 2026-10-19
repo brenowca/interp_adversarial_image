@@ -1,0 +1,142 @@
+{
+  "exploratory": false,
+  "outcome_blind": true,
+  "note": "No detector was fit or read. Pilot feeds the P7 matching decision only.",
+  "inputs": {
+    "attack": "apgd",
+    "eps": 0.004,
+    "n": 1600,
+    "labels_align_ok": true,
+    "clean_acc": 0.96,
+    "adv_acc": 0.0,
+    "asr_aggregate": 1.0,
+    "flip_rate_on_clean_correct": 1.0,
+    "n_flipped": 1536,
+    "l2_norm_mean": 6.026566741764546,
+    "l2_norm_std": 0.2777543983076934,
+    "linf_pix_max": 0.004000067710876465,
+    "linf_ok": true,
+    "n_unperturbed": 0
+  },
+  "reduce_label_alignment_ok": true,
+  "same_sources_as_e1_seed42": {
+    "mlp_0": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    },
+    "mlp_3": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    },
+    "mlp_6": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    },
+    "mlp_9": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    },
+    "mlp_10": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    },
+    "mlp_11": {
+      "labels_equal": true,
+      "x_clean_norm_max_abs_diff": 0.0
+    }
+  },
+  "arm_L2": {
+    "measured_mean": 6.026566741764546,
+    "existing_target": 6.852603243887424,
+    "ratio": 0.8794565404235668,
+    "within_tol": true,
+    "decision": "reuse_existing_benigns"
+  },
+  "arm_dx": {
+    "measured_mean": 2.7384090972319246,
+    "existing_target": 1.9941314458847046,
+    "ratio": 1.3732339976299899,
+    "within_tol": false,
+    "decision": "recalibrate_to_apgd"
+  },
+  "per_layer_dx": {
+    "mlp_0": {
+      "apgd_dx_mean": 0.13206160411704332,
+      "apgd_dx_std": 0.04353676975477398,
+      "apgd_dx_q25": 0.10164293833076954,
+      "apgd_dx_q75": 0.1572227105498314,
+      "e1s42_fgsm_dx_mean": 0.08619109744904563,
+      "e1s42_benign_gaussian_noise_dx_mean": 0.9053382546082139,
+      "e1s42_benign_gaussian_blur_dx_mean": 0.20884425754542463,
+      "e1s42_benign_jpeg_compression_dx_mean": 0.33318098559975623,
+      "e1s42_benign_random_dropout_dx_mean": 0.8619149567559361
+    },
+    "mlp_3": {
+      "apgd_dx_mean": 1.312701363619417,
+      "apgd_dx_std": 0.33371188079885006,
+      "apgd_dx_q25": 1.0761612057685852,
+      "apgd_dx_q75": 1.5329894721508026,
+      "e1s42_fgsm_dx_mean": 0.9722140321135521,
+      "e1s42_benign_gaussian_noise_dx_mean": 2.471491166576743,
+      "e1s42_benign_gaussian_blur_dx_mean": 1.0735970617830752,
+      "e1s42_benign_jpeg_compression_dx_mean": 1.917614931203425,
+      "e1s42_benign_random_dropout_dx_mean": 2.422246070271358
+    },
+    "mlp_6": {
+      "apgd_dx_mean": 1.7135861035808921,
+      "apgd_dx_std": 0.3817822676854684,
+      "apgd_dx_q25": 1.444798856973648,
+      "apgd_dx_q75": 1.9315467178821564,
+      "e1s42_fgsm_dx_mean": 1.3128414652496576,
+      "e1s42_benign_gaussian_noise_dx_mean": 1.4166839438304306,
+      "e1s42_benign_gaussian_blur_dx_mean": 1.1532724710553885,
+      "e1s42_benign_jpeg_compression_dx_mean": 2.060482767112553,
+      "e1s42_benign_random_dropout_dx_mean": 1.3828768466413022
+    },
+    "mlp_9": {
+      "apgd_dx_mean": 2.0214366718381642,
+      "apgd_dx_std": 0.5951154786976293,
+      "apgd_dx_q25": 1.606324702501297,
+      "apgd_dx_q75": 2.3297187089920044,
+      "e1s42_fgsm_dx_mean": 1.4667067351564764,
+      "e1s42_benign_gaussian_noise_dx_mean": 1.0196517859399319,
+      "e1s42_benign_gaussian_blur_dx_mean": 0.9436627644486726,
+      "e1s42_benign_jpeg_compression_dx_mean": 1.38275278698653,
+      "e1s42_benign_random_dropout_dx_mean": 1.0044923494569957
+    },
+    "mlp_10": {
+      "apgd_dx_mean": 2.7384090972319246,
+      "apgd_dx_std": 1.3190909108058704,
+      "apgd_dx_q25": 1.8121062517166138,
+      "apgd_dx_q75": 3.289732813835144,
+      "e1s42_fgsm_dx_mean": 2.001115729380399,
+      "e1s42_benign_gaussian_noise_dx_mean": 2.008691002484411,
+      "e1s42_benign_gaussian_blur_dx_mean": 1.7808110105991364,
+      "e1s42_benign_jpeg_compression_dx_mean": 2.0576439743861554,
+      "e1s42_benign_random_dropout_dx_mean": 2.111122337337583
+    },
+    "mlp_11": {
+      "apgd_dx_mean": 1.4838317263498901,
+      "apgd_dx_std": 0.7984368176891462,
+      "apgd_dx_q25": 0.9017090946435928,
+      "apgd_dx_q75": 1.8448742926120758,
+      "e1s42_fgsm_dx_mean": 1.0757768203690647,
+      "e1s42_benign_gaussian_noise_dx_mean": 0.931024622656405,
+      "e1s42_benign_gaussian_blur_dx_mean": 0.9068876537680626,
+      "e1s42_benign_jpeg_compression_dx_mean": 1.0470522537175566,
+      "e1s42_benign_random_dropout_dx_mean": 0.9047979814652354
+    }
+  },
+  "timings_s": {
+    "generate": 1321,
+    "inputs": 25,
+    "collect": 23,
+    "reduce": 9,
+    "max_batches": 50
+  },
+  "sources": {
+    "h2v2_metrics": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-06-29_h2-v2-eps0004/outputs/h2_crossval/metrics.json",
+    "e1_calib": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/calib/dx_calibration.json",
+    "e1_seed42_disp": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-07_p1-single-detector/outputs/runs/seed42/displacement.csv"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "generate": 120,
+  "inputs": 9,
+  "collect": 5,
+  "reduce": 1,
+  "max_batches": 2
+}
