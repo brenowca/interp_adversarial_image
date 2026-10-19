@@ -66,7 +66,7 @@ sbatch --export=ALL,SOURCE_SHA=$SHA experiments/2026-10-19_apgd-p7/sbatch/pilot.
 - [x] smoke (MAX_BATCHES=2) — job 832381, poti4, OK
 - [x] pilot seed 42 → `outputs/pilot/seed42/pilot_metrics.json` — job 832382, poti4 (RTX 4070), SHA aa958b7, ~23 min wall
 - [x] matching decision per arm (mechanical): arm L2 → reuse H2-v2 benigns; arm Δx → recalibrate to APGD
-- [ ] arm-Δx calibration → `outputs/calib/dx_calibration.json`
+- [x] arm-Δx calibration → `outputs/calib/dx_calibration.json` — job 832408, poti4, SHA 3bdbdfa, ~8 min; all 4 within tol
 - [ ] P7 written into JOURNAL_V3.md and frozen by Breno
 
 ## Results
@@ -84,3 +84,16 @@ Source: `outputs/pilot/seed42/pilot_metrics.json` (outcome-blind; no detector).
 
 Consequence for freeze point (1): E1 blur reached only 1.78 at its search ceiling (σ 7.9998/8.0);
 the arm-Δx target is now 2.738, so blur cannot be matched with the current bounds.
+
+### Stage 2 — arm-Δx calibration
+Source: `outputs/calib/dx_calibration.json` (outcome-blind). Target (APGD, 384 imgs) = 2.697.
+
+| Family | Knob | Realized ‖Δx‖ | Ratio | Within ±20% | Classifier acc (384) |
+|---|---|---|---|---|---|
+| clean | — | — | — | — | 0.958 |
+| gaussian_noise | σ 0.0622 | 2.698 | 1.00 | yes | 0.885 |
+| gaussian_blur (kernel 21) | σ 6.031 | 2.697 | 1.00 | yes | 0.802 |
+| jpeg_compression | quality 13 | 2.823 | 1.05 | yes | 0.810 |
+| random_dropout | p 0.00996 | 2.696 | 1.00 | yes | 0.880 |
+
+No family is `unmatched`; the fallback was not triggered.

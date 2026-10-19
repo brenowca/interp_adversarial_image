@@ -401,7 +401,7 @@ the sentences. The gate itself is frozen.
 
 **Steps.**
 - [x] Pilot, seed 42 (outcome-blind).
-- [ ] Arm-Δx calibration (outcome-blind), job 832408.
+- [x] Arm-Δx calibration (outcome-blind), job 832408: target 2.697; 4/4 within ±20% (blur σ 6.03, kernel 21); no `unmatched` family.
 - [ ] 5-seed run (GPU estimate ~3–4 GPU-h; re-checked from calibration timings).
 - [ ] Gate per cell + aggregation; `outputs/p7_cells.csv`, `metrics.json` with §5 sanity.
 

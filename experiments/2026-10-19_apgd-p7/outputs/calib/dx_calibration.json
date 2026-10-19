@@ -1,0 +1,74 @@
+{
+  "layer": "encoder.layers.encoder_layer_10.mlp",
+  "fgsm_target_dx": 2.6966774463653564,
+  "target_dx": 2.6966774463653564,
+  "target_label": "APGD-CE \u03b5=0.004",
+  "target_dir": "/scratch/bwsrdcarvalho/p7-calib-832408/atk_apgd/attacks/apgd",
+  "dx_bounds": {
+    "gaussian_noise": [
+      0.0001,
+      0.3
+    ],
+    "gaussian_blur": [
+      0.05,
+      16.0
+    ],
+    "jpeg_compression": [
+      1,
+      98
+    ],
+    "random_dropout": [
+      0.0,
+      0.05
+    ]
+  },
+  "fixed_overrides": {
+    "gaussian_blur": {
+      "kernel_size": 21
+    }
+  },
+  "n_calib_images": 384,
+  "tol": 0.2,
+  "families": {
+    "gaussian_noise": {
+      "param": "sigma",
+      "value": 0.06218867187499999,
+      "realized_dx": 2.6981334686279297,
+      "ratio_to_target": 1.0005399319316204,
+      "within_tol": true,
+      "config": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/calib/benign_gaussian_noise_dx_apgd.yaml"
+    },
+    "gaussian_blur": {
+      "param": "sigma",
+      "value": 6.03125,
+      "realized_dx": 2.6965038776397705,
+      "ratio_to_target": 0.9999356360821647,
+      "within_tol": true,
+      "config": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/calib/benign_gaussian_blur_dx_apgd.yaml"
+    },
+    "jpeg_compression": {
+      "param": "quality",
+      "value": 13,
+      "realized_dx": 2.822702169418335,
+      "ratio_to_target": 1.0467333322429189,
+      "within_tol": true,
+      "config": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/calib/benign_jpeg_compression_dx_apgd.yaml"
+    },
+    "random_dropout": {
+      "param": "p",
+      "value": 0.009960937500000003,
+      "realized_dx": 2.6956140995025635,
+      "ratio_to_target": 0.9996056825912842,
+      "within_tol": true,
+      "config": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/calib/benign_random_dropout_dx_apgd.yaml"
+    }
+  },
+  "all_within_tol": true,
+  "classifier_acc_on_calib": {
+    "clean": 0.9583333333333334,
+    "gaussian_noise": 0.8854166666666666,
+    "gaussian_blur": 0.8020833333333334,
+    "jpeg_compression": 0.8098958333333334,
+    "random_dropout": 0.8802083333333334
+  }
+}

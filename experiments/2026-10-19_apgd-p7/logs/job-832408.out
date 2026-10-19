@@ -1,0 +1,36 @@
+===[14:38:18] p7-calib: node=poti4 job=832408 sha=3bdbdfaadaa7e7169cddb4828bdebb74b1454138
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+HEAD is now at 3bdbdfa P7 stage 2: calibrate_dx generalized in place (target label, blur kernel/σ overrides; E1 defaults unchanged); arm-Δx calib job + pre-registered fallback
+seed: 42
+===[14:38:23] p7-calib: STAGE 1: generate APGD-CE ε=0.004, seed 42, 12 batches
+Files already downloaded and verified
+Files already downloaded and verified
+===[14:39:23] p7-calib: hb: generating, 1/12
+===[14:40:23] p7-calib: hb: generating, 4/12
+===[14:41:23] p7-calib: hb: generating, 6/12
+===[14:42:23] p7-calib: hb: generating, 9/12
+===[14:43:23] p7-calib: hb: generating, 11/12
+===[14:44:23] p7-calib: hb: generating, 12/12
+===[14:44:23] p7-calib: STAGE 2: calibrate_dx (target = APGD; blur kernel 21, σ ≤ 16)
+model on cuda:0; hooking encoder.layers.encoder_layer_10.mlp
+calib images: 384 (from 12 batches)
+APGD-CE ε=0.004 target ‖Δx‖ @ mlp_10 = 2.6967 (mean over 384 imgs)
+
+family              param            value       dx   ratio  within
+gaussian_noise      sigma        0.0621887   2.6981    1.00  True
+gaussian_blur       sigma          6.03125   2.6965    1.00  True
+jpeg_compression    quality             13   2.8227    1.05  True
+random_dropout      p           0.00996094   2.6956    1.00  True
+
+wrote /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/calib/dx_calibration.json  (all_within_tol=True)
+===[14:46:23] p7-calib: hb: calibrating
+===[14:46:23] p7-calib: STAGE 3: classifier accuracy on each calibrated family (384 calib images; no detector)
+{
+  "clean": 0.9583333333333334,
+  "gaussian_noise": 0.8854166666666666,
+  "gaussian_blur": 0.8020833333333334,
+  "jpeg_compression": 0.8098958333333334,
+  "random_dropout": 0.8802083333333334
+}
+===[14:46:36] p7-calib: DONE

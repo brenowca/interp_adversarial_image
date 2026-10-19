@@ -587,3 +587,5 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [ ] Breno: com alvo Δx = 2.738 o blur (teto 1.78 no E1) não casa nos limites atuais — ponto (1) do freeze agora é bloqueante para o braço Δx.
 - Breno OK (2026-10-19): blur opção A (kernel 21, σ ≤ 16) com fallback C (`unmatched`, fora do max do gate) definido antes; regra do gate = multiseed E1 (gap mean±2std vs 0.05), 4 células (L2/Δx × x/z @ mlp_10).
 - Job **832408** (p7-calib, poti, SHA 3bdbdfa): calibração do braço Δx para o ‖Δx‖ do APGD (384 imgs seed 42) → `experiments/2026-10-19_apgd-p7/outputs/calib/`. `calibrate_dx.py` do E1 generalizado in place (flags aditivas; defaults = E1).
+- [x] 832408 COMPLETED (poti4, ~8 min): alvo APGD 2.697 (384 imgs); noise/blur/jpeg/dropout razões 1.00/1.00/1.05/1.00, todas dentro de ±20% (blur σ 6.03 com kernel 21). Fallback não acionado. Acurácia do classificador: clean 0.958, noise 0.885, blur 0.802, jpeg 0.810, dropout 0.880 (`outputs/calib/dx_calibration.json`).
+- [ ] Breno: confirmar redação dos ramos A–D do P7 (JOURNAL_V3 §8b).
