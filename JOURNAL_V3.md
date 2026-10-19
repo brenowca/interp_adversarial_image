@@ -351,6 +351,62 @@ everything before running.
 
 ---
 
+## 8b. P7 — Stronger attack: APGD-CE at ε = 0.004
+
+**Freeze: [FROZEN 2026-10-19 by Breno]** — approved in session 2026-10-19 (attack, ε,
+two arms, blur option A with fallback C, E1 gate rule); written and committed by the
+agent at Breno's request. Branch *wording* (below) is the agent's draft; Breno confirms
+the sentences. The gate itself is frozen.
+
+**Type:** confirmatory. Role (a): does the conclusion survive a stronger attack?
+
+**Existing.**
+- `2026-10-19_apgd-p7` pilot (outcome-blind), `outputs/pilot/seed42/pilot_metrics.json`:
+  ASR 1.000, L∞ ok, input L2 6.027 (ratio 0.879 vs FGSM 6.853), ‖Δx‖ @ mlp_10 2.738
+  (ratio 1.373 vs E1 1.994). Same sources as E1 seed 42 (bit-exact clean norms).
+
+**Fixed choices.**
+- **Attack:** APGD-CE, L∞, untargeted, ε = 0.004, 100 iterations, 1 restart
+  (`attacks/apgd.py`; output = max-CE iterate, never the clean image).
+- **Seeds:** 42–46 (`seed = 42 + k`); clean-only SAEs of the E1 multiseed run reused.
+- **Arm L2 ("same budget"):** H2-v2 matched-L2 benigns (`benign_*_l2_0004.yaml`),
+  reused by the pilot's pre-written rule (ratio within ±20%).
+- **Arm Δx ("equal displacement"):** benigns recalibrated to APGD's mean ‖Δx‖ @ mlp_10
+  (seed 42, 384 calibration images). Blur kernel 21, σ ≤ 16 (widened a priori). Any
+  family outside ±20% of the target is `unmatched` in this arm: reported, excluded
+  from the max-benign. Calibration: `outputs/calib/dx_calibration.json`.
+- **Per-seed tolerance:** realized mean per family within ±20% of its arm's target
+  (`matched_l2_ok` / `matched_dx_ok`); out of tolerance in a seed → recalibrate only
+  that family in that seed and document it (E1 multiseed convention).
+- **Evaluation:** `CLAUDE.md` §4 (grouped 5-fold by source, per family, n = 3200/task).
+- **Cells (gated):** 2 arms × {x, z} at mlp_10. Other layers exploratory.
+- **Metric:** gap_s = AUC(clean vs APGD) − max_f AUC(clean vs benign_f), per seed.
+- **Gate (E1 multiseed rule, std = population over 5 seeds):**
+  **no-premium** if mean + 2·std < 0.05; **premium** if mean − 2·std > 0.05; else
+  **ambiguous**. Per cell.
+- **Reported, not gated:** the original H2 gate (gap > 0.3 ∧ max benign < 0.7);
+  absolute AUCs next to every gap (ceiling visibility); classifier accuracy on each
+  benign family; per-example flip rate of APGD.
+
+**Branches** *(wording: agent draft, Breno confirms)*.
+- **A.** no-premium in all 4 cells → *"a stronger attack (APGD-CE, ASR 1.0) has no
+  detection premium over benign perturbations matched in either input L2 or
+  activation displacement."*
+- **B.** premium in arm L2, no-premium in arm Δx → *"at equal input budget the stronger
+  attack is more detectable, and the premium disappears at equal displacement."*
+- **C.** premium in arm Δx (x or z) → *"a stronger attack carries a detectable component
+  beyond displacement, of size gap."* Bounded exception; reported per cell.
+- **D.** any other pattern (ambiguous cells, x ≠ z) → reported per cell, the claim is
+  restricted to the cells where it holds.
+
+**Steps.**
+- [x] Pilot, seed 42 (outcome-blind).
+- [ ] Arm-Δx calibration (outcome-blind), job 832408.
+- [ ] 5-seed run (GPU estimate ~3–4 GPU-h; re-checked from calibration timings).
+- [ ] Gate per cell + aggregation; `outputs/p7_cells.csv`, `metrics.json` with §5 sanity.
+
+---
+
 ## 9. Order, reporting, log
 
 **Order.** Step 0 → P1 (implementation + outcome-blind work now; confirmatory after
