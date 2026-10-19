@@ -592,3 +592,6 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - Commit `5418fc2`: pipeline confirmatório do P7 — `sbatch/seeds.sh` (GPU, 1 task/seed, 2 braços em 2 passes de ativações), `p7_detect.py` (CPU poti3, grouped CV §4, retomável, mlp_10 primeiro), `p7_aggregate.py` (tolerância por seed, gap, regra E1, ramo), `p7_gate.py` + `tests/test_p7_gate.py` (15 ok). Validado em fixture sintética (scratchpad).
 - Smoke: **832417** (GPU, seed 42, MAX_BATCHES=3) → **832418** (detect, poti3, afterok).
 - [ ] Breno: operacionalização do ramo B escolhida pelo agente — "premium nas 2 células L2 (x e z) E no-premium nas 2 células Δx"; padrões mistos (ex.: L2 x premium, L2 z ambíguo) caem em D. Confirmar junto com a redação A–D.
+- [x] 832417 (smoke GPU) COMPLETED em cidia (2080 Ti): alinhamento 9/9, labels ok nos 2 braços, L∞ ok. APGD 80 s/batch na 2080 Ti (vs 26 s/batch na 4070) → array restrito a tupi,poti, walltime 2h.
+- Breno confirmou o ramo B (2026-10-19): premium nas 2 células L2 e no-premium nas 2 células Δx; mistos → D.
+- Array **832420** (p7-seeds, tupi,poti, SHA 5418fc2): seeds 42–46, estágio GPU. Estimativa ~2.5–3 GPU-h. Detect completo (poti3) submetido depois do smoke de detect (832418).

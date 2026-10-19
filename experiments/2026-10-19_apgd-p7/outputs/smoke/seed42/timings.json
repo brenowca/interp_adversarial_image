@@ -1,7 +1,6 @@
 {
-  "generate": 120,
-  "inputs": 9,
-  "collect": 5,
-  "reduce": 1,
-  "max_batches": 2
+  "apgd_generate_s": 240,
+  "all_generate_s": 364,
+  "total_s": 525,
+  "sae_template": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_{layer}/sae/sae.pt"
 }
