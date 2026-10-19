@@ -576,3 +576,10 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [x] Job 829461 COMPLETED (poti3, 47 min): 36 células (seeds 42/44/46), sanity ok; gate "not reached" (faltam 43/45). Resultados em `experiments/2026-10-07_p1-single-detector/outputs/confirm/`; entrada no Log do JOURNAL_V3.
 - [ ] Plots do P1 (heatmap, seeds, score grid, alarm) — implementar quando 43/45 entrarem.
 - [ ] Breno: AUC de noise em x fica abaixo de 0.5 (0.26–0.40); a regra congelada chama de "no-premium" (CI hi ≤ 0.60). Só sinalizado.
+
+### 2026-10-19 — P7 (APGD-CE, ε=0.004) — piloto
+- Breno escolheu (2026-10-19): papel (a) "ataque mais forte, mesma conclusão?"; só APGD-CE; só ε=0.004; dois braços (L2 = "mesmo orçamento", Δx = "deslocamento igual").
+- Commit local `aa958b7`: `attacks/apgd.py` (APGD-CE L∞, saída = iterado de máx. CE, nunca o clean) + `tests/test_apgd.py` (7 ok) + `name: apgd` em generate_attacks + `config/attack/apgd_eps_0004.yaml` + scaffold `experiments/2026-10-19_apgd-p7/`.
+- Jobs: **832381** smoke (MAX_BATCHES=2, poti) → **832382** piloto seed 42 (afterok, poti). Outcome-blind: ASR/flips, L2/L∞, ‖Δx‖ × 6 camadas, timings. Sem detector.
+- [ ] Breno, antes do freeze do P7: (1) blur no teto da busca no braço Δx (alargar limites a priori ou tirar o blur); (2) regra do gate (proposta: regra do multiseed E1, gap mean±2std vs 0.05); (3) orçamento GPU do run de 5 seeds (estimativa 7–8 GPU-h, a re-estimar pelo piloto).
+- [ ] git push (aa958b7 …) — Breno.
