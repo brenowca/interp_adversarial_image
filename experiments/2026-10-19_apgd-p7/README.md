@@ -37,6 +37,23 @@ in arm Δx (widen kernel/σ bounds a priori, or drop blur); (2) gate rule (propo
 multiseed rule, gap mean±2std vs 0.05); (3) GPU budget for the 5-seed run (estimate
 7–8 GPU-h, to be re-estimated from this pilot's timings).
 
+## Stage 2 — arm-Δx calibration (outcome-blind; Breno OK 2026-10-19)
+
+Bisect the 4 benign knobs so mean ‖Δx‖ @ mlp_10 matches APGD's, with
+`2026-07-22_h2-matched-dx/calibrate_dx.py` (E1 driver, generalized in place; defaults
+reproduce E1). Rules written BEFORE the calibration ran:
+
+- **Target** = APGD mean ‖Δx‖ on the calibration subset (seed 42, first 12 batches =
+  384 images), the E1 convention (E1: 1.994 on 384 vs 2.001 on 1600). Freshly generated
+  on poti (same GPU model as the pilot).
+- **Blur bounds widened a priori:** kernel_size 11 → 21, σ ≤ 16 (E1: σ ≤ 8). Other
+  families keep E1's `DX_BOUNDS`.
+- **Fallback (any family):** if realized ‖Δx‖ is outside ±20% of the target, the family
+  is `unmatched` in arm Δx — reported, excluded from the gate's max-benign. Nothing else
+  is retuned.
+- Also reported (no gate): classifier accuracy on each calibrated benign family over the
+  384 calibration images, so a content-destroying blur is visible.
+
 ## Run
 
 ```
@@ -49,6 +66,7 @@ sbatch --export=ALL,SOURCE_SHA=$SHA experiments/2026-10-19_apgd-p7/sbatch/pilot.
 - [x] smoke (MAX_BATCHES=2) — job 832381, poti4, OK
 - [x] pilot seed 42 → `outputs/pilot/seed42/pilot_metrics.json` — job 832382, poti4 (RTX 4070), SHA aa958b7, ~23 min wall
 - [x] matching decision per arm (mechanical): arm L2 → reuse H2-v2 benigns; arm Δx → recalibrate to APGD
+- [ ] arm-Δx calibration → `outputs/calib/dx_calibration.json`
 - [ ] P7 written into JOURNAL_V3.md and frozen by Breno
 
 ## Results
