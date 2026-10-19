@@ -585,3 +585,5 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [ ] git push (aa958b7 …) — Breno.
 - [x] 832381 (smoke) e 832382 (piloto) COMPLETED em poti4 (RTX 4070), ~23 min. `outputs/pilot/seed42/pilot_metrics.json`: ASR 1.000; L∞ ok; L2 6.027 (razão 0.879 vs 6.853) → braço L2 reusa benignos H2-v2; ‖Δx‖@mlp_10 2.738 (razão 1.373 vs 1.994) → braço Δx recalibra. Mesmas fontes que E1 seed 42 (bit-exato).
 - [ ] Breno: com alvo Δx = 2.738 o blur (teto 1.78 no E1) não casa nos limites atuais — ponto (1) do freeze agora é bloqueante para o braço Δx.
+- Breno OK (2026-10-19): blur opção A (kernel 21, σ ≤ 16) com fallback C (`unmatched`, fora do max do gate) definido antes; regra do gate = multiseed E1 (gap mean±2std vs 0.05), 4 células (L2/Δx × x/z @ mlp_10).
+- Job **832408** (p7-calib, poti, SHA 3bdbdfa): calibração do braço Δx para o ‖Δx‖ do APGD (384 imgs seed 42) → `experiments/2026-10-19_apgd-p7/outputs/calib/`. `calibrate_dx.py` do E1 generalizado in place (flags aditivas; defaults = E1).
