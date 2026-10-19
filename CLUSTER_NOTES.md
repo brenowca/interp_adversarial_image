@@ -595,3 +595,5 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [x] 832417 (smoke GPU) COMPLETED em cidia (2080 Ti): alinhamento 9/9, labels ok nos 2 braços, L∞ ok. APGD 80 s/batch na 2080 Ti (vs 26 s/batch na 4070) → array restrito a tupi,poti, walltime 2h.
 - Breno confirmou o ramo B (2026-10-19): premium nas 2 células L2 e no-premium nas 2 células Δx; mistos → D.
 - Array **832420** (p7-seeds, tupi,poti, SHA 5418fc2): seeds 42–46, estágio GPU. Estimativa ~2.5–3 GPU-h. Detect completo (poti3) submetido depois do smoke de detect (832418).
+- [x] Array 832420 COMPLETED (5/5, todas em RTX 4070/poti, 30–33 min/seed, **2.58 GPU-h**). Sanidade por seed (outcome-blind): alinhamento clean 9/9, labels ok nos 2 braços, L∞ ok, 0 imagens sem perturbação, ASR 1.0; tolerância ok em todas as seeds e famílias (L2: razões 1.12–1.15 vs APGD; Δx @ mlp_10: 0.96–1.05).
+- [ ] Smoke do detect 832418 PENDING: poti3 inteiro alocado a outro usuário (cpu=16/16). Pinagem em poti3 é decisão do Breno (2026-10-07) — aguardando; não desviado para outro nó.
