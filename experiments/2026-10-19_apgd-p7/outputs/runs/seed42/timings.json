@@ -1,0 +1,6 @@
+{
+  "apgd_generate_s": 1320,
+  "all_generate_s": 1422,
+  "total_s": 1894,
+  "sae_template": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-22_h2-matched-dx/outputs/runs/sae_{layer}/sae/sae.pt"
+}

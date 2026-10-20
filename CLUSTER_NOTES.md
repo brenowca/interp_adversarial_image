@@ -597,3 +597,7 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - Array **832420** (p7-seeds, tupi,poti, SHA 5418fc2): seeds 42–46, estágio GPU. Estimativa ~2.5–3 GPU-h. Detect completo (poti3) submetido depois do smoke de detect (832418).
 - [x] Array 832420 COMPLETED (5/5, todas em RTX 4070/poti, 30–33 min/seed, **2.58 GPU-h**). Sanidade por seed (outcome-blind): alinhamento clean 9/9, labels ok nos 2 braços, L∞ ok, 0 imagens sem perturbação, ASR 1.0; tolerância ok em todas as seeds e famílias (L2: razões 1.12–1.15 vs APGD; Δx @ mlp_10: 0.96–1.05).
 - [ ] Smoke do detect 832418 PENDING: poti3 inteiro alocado a outro usuário (cpu=16/16). Pinagem em poti3 é decisão do Breno (2026-10-07) — aguardando; não desviado para outro nó.
+
+### 2026-10-20 — P7 detect
+- [x] Smoke do detect 832418 COMPLETED (poti3, 2026-10-20 09:04): 120 linhas, agregação ok (células "not reached 1/5", esperado), sanidade ok. AUCs do smoke (n=96) não são citáveis.
+- Job **832541** (p7-detect, poti3, CPU, SHA 5418fc2): detector completo, seeds 42–46 × 2 braços × 6 camadas × {x,z}, mlp_10 primeiro; depois agregação → `outputs/metrics.json`, `outputs/p7_cells.csv`.

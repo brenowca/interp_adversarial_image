@@ -1,0 +1,40 @@
+{
+  "acts_dir": "/scratch/bwsrdcarvalho/p7-seed-832420_1/acts_L2/activations",
+  "sae_template": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_{layer}/sae/sae.pt",
+  "layers": [
+    "mlp_0",
+    "mlp_3",
+    "mlp_6",
+    "mlp_9",
+    "mlp_10",
+    "mlp_11"
+  ],
+  "families": [
+    "clean",
+    "apgd",
+    "benign_gaussian_noise",
+    "benign_gaussian_blur",
+    "benign_jpeg_compression",
+    "benign_random_dropout"
+  ],
+  "n_per_family": {
+    "clean": 1600,
+    "apgd": 1600,
+    "benign_gaussian_noise": 1600,
+    "benign_gaussian_blur": 1600,
+    "benign_jpeg_compression": 1600,
+    "benign_random_dropout": 1600
+  },
+  "label_alignment_vs_clean": {
+    "clean": true,
+    "apgd": true,
+    "benign_gaussian_noise": true,
+    "benign_gaussian_blur": true,
+    "benign_jpeg_compression": true,
+    "benign_random_dropout": true
+  },
+  "label_alignment_ok": true,
+  "file_order_identical_across_families": true,
+  "device": "cuda",
+  "elapsed_s": 19.3
+}

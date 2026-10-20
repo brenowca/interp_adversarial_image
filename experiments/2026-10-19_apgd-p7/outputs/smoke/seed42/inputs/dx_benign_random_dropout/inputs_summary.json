@@ -1,0 +1,16 @@
+{
+  "attack": "benign_random_dropout",
+  "eps": 1.0,
+  "n": 96,
+  "labels_align_ok": true,
+  "clean_acc": 0.96875,
+  "adv_acc": 0.9166666666666666,
+  "asr_aggregate": 0.05376344086021509,
+  "flip_rate_on_clean_correct": 0.053763440860215055,
+  "n_flipped": 5,
+  "l2_norm_mean": 89.12441571553548,
+  "l2_norm_std": 22.880407368746162,
+  "linf_pix_max": 1.0,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}

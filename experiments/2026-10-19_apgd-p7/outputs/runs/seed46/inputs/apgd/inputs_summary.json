@@ -1,0 +1,16 @@
+{
+  "attack": "apgd",
+  "eps": 0.004,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.964375,
+  "adv_acc": 0.0,
+  "asr_aggregate": 1.0,
+  "flip_rate_on_clean_correct": 1.0,
+  "n_flipped": 1543,
+  "l2_norm_mean": 6.028555402159691,
+  "l2_norm_std": 0.2709874278944547,
+  "linf_pix_max": 0.004000067710876465,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}

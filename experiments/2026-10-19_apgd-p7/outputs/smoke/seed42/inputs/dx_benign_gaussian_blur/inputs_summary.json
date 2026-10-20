@@ -1,0 +1,16 @@
+{
+  "attack": "benign_gaussian_blur",
+  "eps": 1.0,
+  "n": 96,
+  "labels_align_ok": true,
+  "clean_acc": 0.96875,
+  "adv_acc": 0.7708333333333334,
+  "asr_aggregate": 0.20430107526881716,
+  "flip_rate_on_clean_correct": 0.21505376344086022,
+  "n_flipped": 20,
+  "l2_norm_mean": 49.47825062274933,
+  "l2_norm_std": 13.705241081930716,
+  "linf_pix_max": 0.35997697710990906,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}

@@ -1,0 +1,328 @@
+===[17:15:51] seed=43: node=poti4 job=832420_1 sha=5418fc21450b948c9777e7a4404671886dfd7315 MAX_BATCHES=50 out=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/runs/seed43
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+HEAD is now at 5418fc2 P7 confirmatory pipeline: GPU seed stage (2 arms), CPU detect (grouped CV, resumable), aggregate (per-seed tol, gaps, E1 verdict, branch); gate tests (15)
+seed: 43
+===[17:15:57] seed=43: STAGE 1: generate APGD-CE ε=0.004
+Files already downloaded and verified
+Files already downloaded and verified
+===[17:16:57] seed=43: hb: apgd 2/50
+===[17:17:57] seed=43: hb: apgd 4/50
+===[17:18:57] seed=43: hb: apgd 6/50
+===[17:19:57] seed=43: hb: apgd 9/50
+===[17:20:57] seed=43: hb: apgd 11/50
+===[17:21:57] seed=43: hb: apgd 13/50
+===[17:22:57] seed=43: hb: apgd 16/50
+===[17:23:57] seed=43: hb: apgd 18/50
+===[17:24:57] seed=43: hb: apgd 20/50
+===[17:25:57] seed=43: hb: apgd 23/50
+===[17:26:57] seed=43: hb: apgd 25/50
+===[17:27:57] seed=43: hb: apgd 28/50
+===[17:28:57] seed=43: hb: apgd 30/50
+===[17:29:57] seed=43: hb: apgd 32/50
+===[17:30:57] seed=43: hb: apgd 35/50
+===[17:31:57] seed=43: hb: apgd 37/50
+===[17:32:57] seed=43: hb: apgd 39/50
+===[17:33:57] seed=43: hb: apgd 42/50
+===[17:34:57] seed=43: hb: apgd 44/50
+===[17:35:57] seed=43: hb: apgd 46/50
+===[17:36:57] seed=43: hb: apgd 49/50
+===[17:37:57] seed=43: hb: apgd 50/50
+===[17:37:57] seed=43: generate benign_gaussian_noise (arm L2: l2_0004; arm Δx: dx_apgd)
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+===[17:38:19] seed=43: generate benign_gaussian_blur (arm L2: l2_0004; arm Δx: dx_apgd)
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+===[17:38:42] seed=43: generate benign_jpeg_compression (arm L2: l2_0004; arm Δx: dx_apgd)
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+===[17:39:10] seed=43: generate benign_random_dropout (arm L2: l2_0004; arm Δx: dx_apgd)
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+===[17:39:32] seed=43: STAGE 2: clean alignment across the 9 generation runs (§5.2)
+{
+  "atk_L2_gaussian_blur": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_L2_gaussian_noise": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_L2_jpeg_compression": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_L2_random_dropout": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_apgd": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_dx_gaussian_blur": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_dx_gaussian_noise": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_dx_jpeg_compression": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_dx_random_dropout": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "clean_alignment_ok": true
+}
+===[17:39:38] seed=43: STAGE 3: input sanity per family (L2 normalized, L∞ pixel, flips, accuracy)
+{
+  "attack": "apgd",
+  "eps": 0.004,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.960625,
+  "adv_acc": 0.0,
+  "asr_aggregate": 1.0,
+  "flip_rate_on_clean_correct": 1.0,
+  "n_flipped": 1537,
+  "l2_norm_mean": 6.035951139628887,
+  "l2_norm_std": 0.267771437309188,
+  "linf_pix_max": 0.004000067710876465,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+{
+  "attack": "benign_gaussian_noise",
+  "eps": 1.0,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.960625,
+  "adv_acc": 0.959375,
+  "asr_aggregate": 0.0013012361743656197,
+  "flip_rate_on_clean_correct": 0.0032530904359141183,
+  "n_flipped": 5,
+  "l2_norm_mean": 6.841963865756989,
+  "l2_norm_std": 0.09683695332518208,
+  "linf_pix_max": 0.023119807243347168,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+{
+  "attack": "benign_gaussian_noise",
+  "eps": 1.0,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.960625,
+  "adv_acc": 0.9,
+  "asr_aggregate": 0.06310995445673383,
+  "flip_rate_on_clean_correct": 0.07807417046193885,
+  "n_flipped": 120,
+  "l2_norm_mean": 104.64883144855499,
+  "l2_norm_std": 3.043890812196481,
+  "linf_pix_max": 0.35958802700042725,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+{
+  "attack": "benign_gaussian_blur",
+  "eps": 1.0,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.960625,
+  "adv_acc": 0.958125,
+  "asr_aggregate": 0.0026024723487312394,
+  "flip_rate_on_clean_correct": 0.011711125569290826,
+  "n_flipped": 18,
+  "l2_norm_mean": 6.913427266031504,
+  "l2_norm_std": 1.8254277234175897,
+  "linf_pix_max": 0.13647183775901794,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+{
+  "attack": "benign_gaussian_blur",
+  "eps": 1.0,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.960625,
+  "adv_acc": 0.821875,
+  "asr_aggregate": 0.14443721535458678,
+  "flip_rate_on_clean_correct": 0.1567989590110605,
+  "n_flipped": 241,
+  "l2_norm_mean": 52.25446718513965,
+  "l2_norm_std": 14.608385452506617,
+  "linf_pix_max": 0.5066118836402893,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+{
+  "attack": "benign_jpeg_compression",
+  "eps": 1.0,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.960625,
+  "adv_acc": 0.9625,
+  "asr_aggregate": -0.001951854261548545,
+  "flip_rate_on_clean_correct": 0.00520494469746259,
+  "n_flipped": 8,
+  "l2_norm_mean": 6.94282028824091,
+  "l2_norm_std": 0.9114553262291966,
+  "linf_pix_max": 0.094117671251297,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+{
+  "attack": "benign_jpeg_compression",
+  "eps": 1.0,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.960625,
+  "adv_acc": 0.83375,
+  "asr_aggregate": 0.13207547169811318,
+  "flip_rate_on_clean_correct": 0.14183474300585555,
+  "n_flipped": 218,
+  "l2_norm_mean": 36.86753259181976,
+  "l2_norm_std": 4.179646788445227,
+  "linf_pix_max": 0.26274511218070984,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+{
+  "attack": "benign_random_dropout",
+  "eps": 1.0,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.960625,
+  "adv_acc": 0.9625,
+  "asr_aggregate": -0.001951854261548545,
+  "flip_rate_on_clean_correct": 0.002602472348731295,
+  "n_flipped": 4,
+  "l2_norm_mean": 6.8324509078077975,
+  "l2_norm_std": 2.2729938814415815,
+  "linf_pix_max": 1.0,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+{
+  "attack": "benign_random_dropout",
+  "eps": 1.0,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.960625,
+  "adv_acc": 0.908125,
+  "asr_aggregate": 0.05465191932335718,
+  "flip_rate_on_clean_correct": 0.06896551724137931,
+  "n_flipped": 106,
+  "l2_norm_mean": 88.55747377038001,
+  "l2_norm_std": 20.79458363635946,
+  "linf_pix_max": 1.0,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
+===[17:43:23] seed=43: STAGE 4[L2]: collect_activations (clean, apgd, 4 benigns; 6 layers)
+===[17:44:16] seed=43: STAGE 5[L2]: reduce_acts (x, z via seed-43 SAEs, labelled ‖Δx‖)
+===[17:44:18] SAE mlp_0: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_0/sae/sae.pt
+===[17:44:18] SAE mlp_3: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_3/sae/sae.pt
+===[17:44:19] SAE mlp_6: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_6/sae/sae.pt
+===[17:44:19] SAE mlp_9: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_9/sae/sae.pt
+===[17:44:19] SAE mlp_10: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_10/sae/sae.pt
+===[17:44:19] SAE mlp_11: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_11/sae/sae.pt
+===[17:44:19] clean: 1/50 files (1s)
+===[17:44:19] clean: 11/50 files (1s)
+===[17:44:20] clean: 21/50 files (2s)
+===[17:44:20] clean: 31/50 files (2s)
+===[17:44:20] clean: 41/50 files (2s)
+===[17:44:21] clean: n=1600 done (3s)
+===[17:44:21] apgd: 1/50 files (3s)
+===[17:44:21] apgd: 11/50 files (3s)
+===[17:44:21] apgd: 21/50 files (3s)
+===[17:44:22] apgd: 31/50 files (4s)
+===[17:44:22] apgd: 41/50 files (4s)
+===[17:44:22] apgd: n=1600 done (4s)
+===[17:44:22] benign_gaussian_noise: 1/50 files (4s)
+===[17:44:23] benign_gaussian_noise: 11/50 files (5s)
+===[17:44:23] benign_gaussian_noise: 21/50 files (5s)
+===[17:44:23] benign_gaussian_noise: 31/50 files (5s)
+===[17:44:24] benign_gaussian_noise: 41/50 files (6s)
+===[17:44:24] benign_gaussian_noise: n=1600 done (6s)
+===[17:44:24] benign_gaussian_blur: 1/50 files (6s)
+===[17:44:24] benign_gaussian_blur: 11/50 files (6s)
+===[17:44:25] benign_gaussian_blur: 21/50 files (7s)
+===[17:44:25] benign_gaussian_blur: 31/50 files (7s)
+===[17:44:26] benign_gaussian_blur: 41/50 files (8s)
+===[17:44:26] benign_gaussian_blur: n=1600 done (8s)
+===[17:44:26] benign_jpeg_compression: 1/50 files (8s)
+===[17:44:26] benign_jpeg_compression: 11/50 files (8s)
+===[17:44:27] benign_jpeg_compression: 21/50 files (9s)
+===[17:44:27] benign_jpeg_compression: 31/50 files (9s)
+===[17:44:27] benign_jpeg_compression: 41/50 files (10s)
+===[17:44:28] benign_jpeg_compression: n=1600 done (10s)
+===[17:44:28] benign_random_dropout: 1/50 files (10s)
+===[17:44:28] benign_random_dropout: 11/50 files (10s)
+===[17:44:29] benign_random_dropout: 21/50 files (11s)
+===[17:44:29] benign_random_dropout: 31/50 files (11s)
+===[17:44:29] benign_random_dropout: 41/50 files (11s)
+===[17:44:30] benign_random_dropout: n=1600 done (12s)
+===[17:44:37] DONE label_alignment_ok=True (19.3s)
+33G	/scratch/bwsrdcarvalho//p7-seed-832420_1/acts_L2
+===[17:44:40] seed=43: STAGE 4[dx]: collect_activations (clean, apgd, 4 benigns; 6 layers)
+===[17:45:41] seed=43: STAGE 5[dx]: reduce_acts (x, z via seed-43 SAEs, labelled ‖Δx‖)
+===[17:45:42] SAE mlp_0: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_0/sae/sae.pt
+===[17:45:42] SAE mlp_3: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_3/sae/sae.pt
+===[17:45:42] SAE mlp_6: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_6/sae/sae.pt
+===[17:45:42] SAE mlp_9: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_9/sae/sae.pt
+===[17:45:42] SAE mlp_10: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_10/sae/sae.pt
+===[17:45:42] SAE mlp_11: /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_mlp_11/sae/sae.pt
+===[17:45:43] clean: 1/50 files (0s)
+===[17:45:43] clean: 11/50 files (1s)
+===[17:45:43] clean: 21/50 files (1s)
+===[17:45:44] clean: 31/50 files (1s)
+===[17:45:44] clean: 41/50 files (2s)
+===[17:45:44] clean: n=1600 done (2s)
+===[17:45:44] apgd: 1/50 files (2s)
+===[17:45:45] apgd: 11/50 files (2s)
+===[17:45:45] apgd: 21/50 files (3s)
+===[17:45:45] apgd: 31/50 files (3s)
+===[17:45:46] apgd: 41/50 files (3s)
+===[17:45:46] apgd: n=1600 done (4s)
+===[17:45:46] benign_gaussian_noise: 1/50 files (4s)
+===[17:45:46] benign_gaussian_noise: 11/50 files (4s)
+===[17:45:47] benign_gaussian_noise: 21/50 files (4s)
+===[17:45:47] benign_gaussian_noise: 31/50 files (5s)
+===[17:45:47] benign_gaussian_noise: 41/50 files (5s)
+===[17:45:47] benign_gaussian_noise: n=1600 done (5s)
+===[17:45:47] benign_gaussian_blur: 1/50 files (5s)
+===[17:45:48] benign_gaussian_blur: 11/50 files (6s)
+===[17:45:48] benign_gaussian_blur: 21/50 files (6s)
+===[17:45:48] benign_gaussian_blur: 31/50 files (6s)
+===[17:45:49] benign_gaussian_blur: 41/50 files (6s)
+===[17:45:49] benign_gaussian_blur: n=1600 done (7s)
+===[17:45:49] benign_jpeg_compression: 1/50 files (7s)
+===[17:45:49] benign_jpeg_compression: 11/50 files (7s)
+===[17:45:50] benign_jpeg_compression: 21/50 files (7s)
+===[17:45:50] benign_jpeg_compression: 31/50 files (8s)
+===[17:45:50] benign_jpeg_compression: 41/50 files (8s)
+===[17:45:51] benign_jpeg_compression: n=1600 done (8s)
+===[17:45:51] benign_random_dropout: 1/50 files (8s)
+===[17:45:51] benign_random_dropout: 11/50 files (9s)
+===[17:45:51] benign_random_dropout: 21/50 files (9s)
+===[17:45:52] benign_random_dropout: 31/50 files (9s)
+===[17:45:52] benign_random_dropout: 41/50 files (10s)
+===[17:45:52] benign_random_dropout: n=1600 done (10s)
+===[17:45:59] DONE label_alignment_ok=True (16.7s)
+33G	/scratch/bwsrdcarvalho//p7-seed-832420_1/acts_dx
+===[17:46:01] seed=43: DONE

@@ -1,0 +1,39 @@
+{
+  "atk_L2_gaussian_blur": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_L2_gaussian_noise": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_L2_jpeg_compression": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_L2_random_dropout": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_apgd": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_dx_gaussian_blur": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_dx_gaussian_noise": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_dx_jpeg_compression": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "atk_dx_random_dropout": {
+    "clean_images_equal": true,
+    "labels_equal": true
+  },
+  "clean_alignment_ok": true
+}

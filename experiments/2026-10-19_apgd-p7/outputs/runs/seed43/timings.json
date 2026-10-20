@@ -1,0 +1,6 @@
+{
+  "apgd_generate_s": 1320,
+  "all_generate_s": 1415,
+  "total_s": 1804,
+  "sae_template": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-07-23_h2-matched-dx-multiseed/outputs/runs/seed43/work/sae_{layer}/sae/sae.pt"
+}

@@ -1,0 +1,182 @@
+{
+  "point": "JOURNAL_V3 P7 (frozen 2026-10-19)",
+  "gate_layer": "mlp_10",
+  "gated_cells": {
+    "L2_x": {
+      "status": "not reached (1/5 seeds)"
+    },
+    "L2_z": {
+      "status": "not reached (1/5 seeds)"
+    },
+    "dx_x": {
+      "status": "not reached (1/5 seeds)"
+    },
+    "dx_z": {
+      "status": "not reached (1/5 seeds)"
+    }
+  },
+  "branch": "not reached",
+  "matched_at_calibration": {
+    "L2": {
+      "benign_gaussian_noise": true,
+      "benign_gaussian_blur": true,
+      "benign_jpeg_compression": true,
+      "benign_random_dropout": true
+    },
+    "dx": {
+      "benign_gaussian_noise": true,
+      "benign_gaussian_blur": true,
+      "benign_jpeg_compression": true,
+      "benign_random_dropout": true
+    }
+  },
+  "matching_per_seed": {
+    "42": {
+      "L2": {
+        "benign_gaussian_noise": {
+          "ratio": 1.1452392177138022,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 1.1023939469348576,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.1354330718612702,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 1.128021462500731,
+          "within": true
+        }
+      },
+      "dx": {
+        "benign_gaussian_noise": {
+          "ratio": 1.0402338351361688,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 1.0058282839327284,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.0309599916185344,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 1.0280192659773963,
+          "within": true
+        }
+      }
+    }
+  },
+  "sanity_per_seed": {
+    "42": {
+      "clean_alignment_ok": true,
+      "label_alignment_ok": true,
+      "apgd_linf_ok": true,
+      "apgd_n_unperturbed": 0,
+      "apgd_asr_aggregate": 1.0,
+      "apgd_flip_rate_on_clean_correct": 1.0,
+      "clean_acc": 0.96875,
+      "benign_acc": {
+        "L2_benign_gaussian_noise": 0.9791666666666666,
+        "L2_benign_gaussian_blur": 0.96875,
+        "L2_benign_jpeg_compression": 0.96875,
+        "L2_benign_random_dropout": 0.96875,
+        "dx_benign_gaussian_noise": 0.875,
+        "dx_benign_gaussian_blur": 0.7708333333333334,
+        "dx_benign_jpeg_compression": 0.8333333333333334,
+        "dx_benign_random_dropout": 0.9166666666666666
+      },
+      "gpu": "NVIDIA GeForce RTX 2080 Ti\nNVIDIA GeForce RTX 2080 Ti"
+    }
+  },
+  "sanity_all_ok": true,
+  "exploratory_cells": {
+    "L2_mlp_0_x": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "L2_mlp_0_z": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "L2_mlp_3_x": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "L2_mlp_3_z": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "L2_mlp_6_x": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "L2_mlp_6_z": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "L2_mlp_9_x": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "L2_mlp_9_z": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "L2_mlp_11_x": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "L2_mlp_11_z": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_0_x": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_0_z": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_3_x": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_3_z": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_6_x": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_6_z": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_9_x": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_9_z": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_11_x": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_11_z": {
+      "status": "not reached (1/5 seeds)",
+      "exploratory": true
+    }
+  },
+  "sources": {
+    "auc_csv": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/smoke/detect/p7_auc.csv",
+    "runs_dir": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/smoke"
+  }
+}

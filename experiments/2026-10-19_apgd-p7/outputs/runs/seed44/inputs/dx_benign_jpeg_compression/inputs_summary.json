@@ -1,0 +1,16 @@
+{
+  "attack": "benign_jpeg_compression",
+  "eps": 1.0,
+  "n": 1600,
+  "labels_align_ok": true,
+  "clean_acc": 0.966875,
+  "adv_acc": 0.829375,
+  "asr_aggregate": 0.1422107304460246,
+  "flip_rate_on_clean_correct": 0.15513897866839044,
+  "n_flipped": 240,
+  "l2_norm_mean": 36.56123158454895,
+  "l2_norm_std": 4.116325902743795,
+  "linf_pix_max": 0.21960783004760742,
+  "linf_ok": true,
+  "n_unperturbed": 0
+}
