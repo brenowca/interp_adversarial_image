@@ -32,10 +32,7 @@ Applied mechanically by `pilot_summary.py` → `outputs/pilot/seed42/pilot_metri
 
 ### Freeze status
 
-P7 is **not yet frozen**. Open with Breno before freeze: (1) blur at its search ceiling
-in arm Δx (widen kernel/σ bounds a priori, or drop blur); (2) gate rule (proposed: E1
-multiseed rule, gap mean±2std vs 0.05); (3) GPU budget for the 5-seed run (estimate
-7–8 GPU-h, to be re-estimated from this pilot's timings).
+P7 **frozen 2026-10-19 by Breno** (JOURNAL_V3 §8b): blur widened a priori with fallback; E1 multiseed gate rule; branch B operationalization confirmed.
 
 ## Stage 2 — arm-Δx calibration (outcome-blind; Breno OK 2026-10-19)
 
@@ -67,7 +64,10 @@ sbatch --export=ALL,SOURCE_SHA=$SHA experiments/2026-10-19_apgd-p7/sbatch/pilot.
 - [x] pilot seed 42 → `outputs/pilot/seed42/pilot_metrics.json` — job 832382, poti4 (RTX 4070), SHA aa958b7, ~23 min wall
 - [x] matching decision per arm (mechanical): arm L2 → reuse H2-v2 benigns; arm Δx → recalibrate to APGD
 - [x] arm-Δx calibration → `outputs/calib/dx_calibration.json` — job 832408, poti4, SHA 3bdbdfa, ~8 min; all 4 within tol
-- [ ] P7 written into JOURNAL_V3.md and frozen by Breno
+- [x] P7 written into JOURNAL_V3.md and frozen by Breno
+- [x] 5-seed GPU stage — array 832420, RTX 4070, 2.58 GPU-h
+- [x] detect, gate layer mlp_10 (job 832541, poti3) → branch **B**
+- [ ] detect, exploratory layers (resume job 832575)
 
 ## Results
 Source: `outputs/pilot/seed42/pilot_metrics.json` (outcome-blind; no detector).
@@ -97,3 +97,16 @@ Source: `outputs/calib/dx_calibration.json` (outcome-blind). Target (APGD, 384 i
 | random_dropout | p 0.00996 | 2.696 | 1.00 | yes | 0.880 |
 
 No family is `unmatched`; the fallback was not triggered.
+
+### Stage 3 — confirmatory gate (mlp_10, seeds 42–46)
+Source: `outputs/metrics.json` (`gated_cells`, `branch`), per-seed rows in `outputs/p7_cells.csv`.
+
+| Cell | gap mean ± std | mean+2sd / mean−2sd | APGD AUC | max benign AUC (family) | Verdict |
+|---|---|---|---|---|---|
+| L2 x | 0.077 ± 0.005 | 0.088 / 0.066 | 0.999 | 0.922 (blur) | premium |
+| L2 z | 0.271 ± 0.010 | 0.291 / 0.251 | 0.996 | 0.725 (blur) | premium |
+| Δx x | −0.001 ± 0.000 | 0.000 / −0.001 | 0.999 | 1.000 (noise) | no-premium |
+| Δx z | −0.003 ± 0.001 | −0.000 / −0.005 | 0.996 | 0.999 (noise) | no-premium |
+
+**Branch B.** Original H2 gate (reported only) fails in all 20 seed-cells. Ceiling flag: arm-Δx
+max-benign AUC is saturated (≥ 0.999).
