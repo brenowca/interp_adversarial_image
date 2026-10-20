@@ -1,0 +1,298 @@
+===[16:02:31] p7-detect: node=poti3 sha=5418fc21450b948c9777e7a4404671886dfd7315 runs=runs seeds=42 43 44 45 46
+HEAD is now at 5418fc2 P7 confirmatory pipeline: GPU seed stage (2 arms), CPU detect (grouped CV, resumable), aggregate (per-seed tol, gaps, E1 verdict, branch); gate tests (15)
+===[16:02:41] resume: 386 rows already present
+===[16:04:03] seed=46 arm=L2 mlp_6 z benign_gaussian_noise: auc=0.5962 (73s)
+===[16:04:39] seed=46 arm=L2 mlp_6 z benign_gaussian_blur: auc=0.8525 (36s)
+===[16:05:48] seed=46 arm=L2 mlp_6 z benign_jpeg_compression: auc=0.6533 (68s)
+===[16:06:52] seed=46 arm=L2 mlp_6 z benign_random_dropout: auc=0.7137 (65s)
+===[16:07:00] seed=46 arm=dx mlp_6 x apgd: auc=0.9996 (7s)
+===[16:07:02] seed=46 arm=dx mlp_6 x benign_gaussian_noise: auc=1.0000 (2s)
+===[16:07:06] seed=46 arm=dx mlp_6 x benign_gaussian_blur: auc=1.0000 (3s)
+===[16:07:08] seed=46 arm=dx mlp_6 x benign_jpeg_compression: auc=1.0000 (3s)
+===[16:07:11] seed=46 arm=dx mlp_6 x benign_random_dropout: auc=1.0000 (3s)
+===[16:07:19] seed=46 arm=dx mlp_6 z apgd: auc=0.9993 (8s)
+===[16:07:22] seed=46 arm=dx mlp_6 z benign_gaussian_noise: auc=1.0000 (3s)
+===[16:07:26] seed=46 arm=dx mlp_6 z benign_gaussian_blur: auc=0.9991 (5s)
+===[16:07:29] seed=46 arm=dx mlp_6 z benign_jpeg_compression: auc=1.0000 (3s)
+===[16:07:33] seed=46 arm=dx mlp_6 z benign_random_dropout: auc=1.0000 (4s)
+===[16:07:45] seed=42 arm=L2 mlp_9 x apgd: auc=0.9983 (10s)
+===[16:09:31] seed=42 arm=L2 mlp_9 x benign_gaussian_noise: auc=0.6189 (107s)
+===[16:10:50] seed=42 arm=L2 mlp_9 x benign_gaussian_blur: auc=0.8521 (79s)
+===[16:12:37] seed=42 arm=L2 mlp_9 x benign_jpeg_compression: auc=0.6589 (107s)
+===[16:14:31] seed=42 arm=L2 mlp_9 x benign_random_dropout: auc=0.6496 (114s)
+===[16:14:43] seed=42 arm=L2 mlp_9 z apgd: auc=0.9847 (12s)
+===[16:16:04] seed=42 arm=L2 mlp_9 z benign_gaussian_noise: auc=0.5518 (82s)
+===[16:17:09] seed=42 arm=L2 mlp_9 z benign_gaussian_blur: auc=0.6673 (64s)
+===[16:18:28] seed=42 arm=L2 mlp_9 z benign_jpeg_compression: auc=0.5702 (80s)
+===[16:19:47] seed=42 arm=L2 mlp_9 z benign_random_dropout: auc=0.5711 (79s)
+===[16:20:00] seed=42 arm=dx mlp_9 x apgd: auc=0.9983 (12s)
+===[16:20:05] seed=42 arm=dx mlp_9 x benign_gaussian_noise: auc=1.0000 (4s)
+===[16:20:15] seed=42 arm=dx mlp_9 x benign_gaussian_blur: auc=0.9990 (10s)
+===[16:20:19] seed=42 arm=dx mlp_9 x benign_jpeg_compression: auc=1.0000 (4s)
+===[16:20:26] seed=42 arm=dx mlp_9 x benign_random_dropout: auc=0.9999 (7s)
+===[16:20:38] seed=42 arm=dx mlp_9 z apgd: auc=0.9847 (12s)
+===[16:20:43] seed=42 arm=dx mlp_9 z benign_gaussian_noise: auc=0.9983 (5s)
+===[16:20:54] seed=42 arm=dx mlp_9 z benign_gaussian_blur: auc=0.9753 (11s)
+===[16:21:00] seed=42 arm=dx mlp_9 z benign_jpeg_compression: auc=0.9965 (6s)
+===[16:21:09] seed=42 arm=dx mlp_9 z benign_random_dropout: auc=0.9928 (8s)
+===[16:21:21] seed=43 arm=L2 mlp_9 x apgd: auc=0.9979 (12s)
+===[16:23:11] seed=43 arm=L2 mlp_9 x benign_gaussian_noise: auc=0.6211 (110s)
+===[16:24:31] seed=43 arm=L2 mlp_9 x benign_gaussian_blur: auc=0.8634 (80s)
+===[16:26:14] seed=43 arm=L2 mlp_9 x benign_jpeg_compression: auc=0.6630 (103s)
+===[16:28:09] seed=43 arm=L2 mlp_9 x benign_random_dropout: auc=0.6410 (114s)
+===[16:28:21] seed=43 arm=L2 mlp_9 z apgd: auc=0.9877 (13s)
+===[16:29:45] seed=43 arm=L2 mlp_9 z benign_gaussian_noise: auc=0.5530 (84s)
+===[16:30:54] seed=43 arm=L2 mlp_9 z benign_gaussian_blur: auc=0.6834 (69s)
+===[16:32:15] seed=43 arm=L2 mlp_9 z benign_jpeg_compression: auc=0.5750 (81s)
+===[16:33:34] seed=43 arm=L2 mlp_9 z benign_random_dropout: auc=0.5713 (80s)
+===[16:33:47] seed=43 arm=dx mlp_9 x apgd: auc=0.9979 (11s)
+===[16:33:51] seed=43 arm=dx mlp_9 x benign_gaussian_noise: auc=1.0000 (4s)
+===[16:34:01] seed=43 arm=dx mlp_9 x benign_gaussian_blur: auc=0.9994 (10s)
+===[16:34:08] seed=43 arm=dx mlp_9 x benign_jpeg_compression: auc=1.0000 (7s)
+===[16:34:15] seed=43 arm=dx mlp_9 x benign_random_dropout: auc=0.9999 (7s)
+===[16:34:28] seed=43 arm=dx mlp_9 z apgd: auc=0.9877 (13s)
+===[16:34:33] seed=43 arm=dx mlp_9 z benign_gaussian_noise: auc=0.9962 (5s)
+===[16:34:48] seed=43 arm=dx mlp_9 z benign_gaussian_blur: auc=0.9741 (15s)
+===[16:34:55] seed=43 arm=dx mlp_9 z benign_jpeg_compression: auc=0.9961 (7s)
+===[16:35:05] seed=43 arm=dx mlp_9 z benign_random_dropout: auc=0.9931 (10s)
+===[16:35:17] seed=44 arm=L2 mlp_9 x apgd: auc=0.9987 (11s)
+===[16:37:09] seed=44 arm=L2 mlp_9 x benign_gaussian_noise: auc=0.6221 (112s)
+===[16:38:31] seed=44 arm=L2 mlp_9 x benign_gaussian_blur: auc=0.8514 (82s)
+===[16:40:19] seed=44 arm=L2 mlp_9 x benign_jpeg_compression: auc=0.6673 (108s)
+===[16:42:08] seed=44 arm=L2 mlp_9 x benign_random_dropout: auc=0.6477 (110s)
+===[16:42:21] seed=44 arm=L2 mlp_9 z apgd: auc=0.9850 (12s)
+===[16:43:41] seed=44 arm=L2 mlp_9 z benign_gaussian_noise: auc=0.5549 (80s)
+===[16:44:52] seed=44 arm=L2 mlp_9 z benign_gaussian_blur: auc=0.6949 (71s)
+===[16:46:12] seed=44 arm=L2 mlp_9 z benign_jpeg_compression: auc=0.5752 (80s)
+===[16:47:35] seed=44 arm=L2 mlp_9 z benign_random_dropout: auc=0.5694 (83s)
+===[16:47:47] seed=44 arm=dx mlp_9 x apgd: auc=0.9987 (11s)
+===[16:47:52] seed=44 arm=dx mlp_9 x benign_gaussian_noise: auc=1.0000 (4s)
+===[16:48:02] seed=44 arm=dx mlp_9 x benign_gaussian_blur: auc=0.9994 (10s)
+===[16:48:09] seed=44 arm=dx mlp_9 x benign_jpeg_compression: auc=1.0000 (7s)
+===[16:48:17] seed=44 arm=dx mlp_9 x benign_random_dropout: auc=0.9997 (8s)
+===[16:48:29] seed=44 arm=dx mlp_9 z apgd: auc=0.9850 (12s)
+===[16:48:36] seed=44 arm=dx mlp_9 z benign_gaussian_noise: auc=0.9996 (6s)
+===[16:48:50] seed=44 arm=dx mlp_9 z benign_gaussian_blur: auc=0.9770 (14s)
+===[16:48:57] seed=44 arm=dx mlp_9 z benign_jpeg_compression: auc=0.9942 (7s)
+===[16:49:05] seed=44 arm=dx mlp_9 z benign_random_dropout: auc=0.9944 (8s)
+===[16:49:20] seed=45 arm=L2 mlp_9 x apgd: auc=0.9981 (14s)
+===[16:51:16] seed=45 arm=L2 mlp_9 x benign_gaussian_noise: auc=0.6205 (115s)
+===[16:52:43] seed=45 arm=L2 mlp_9 x benign_gaussian_blur: auc=0.8465 (87s)
+===[16:54:28] seed=45 arm=L2 mlp_9 x benign_jpeg_compression: auc=0.6669 (105s)
+===[16:56:27] seed=45 arm=L2 mlp_9 x benign_random_dropout: auc=0.6433 (119s)
+===[16:56:37] seed=45 arm=L2 mlp_9 z apgd: auc=0.9825 (11s)
+===[16:58:03] seed=45 arm=L2 mlp_9 z benign_gaussian_noise: auc=0.5539 (86s)
+===[16:59:12] seed=45 arm=L2 mlp_9 z benign_gaussian_blur: auc=0.6789 (69s)
+===[17:00:34] seed=45 arm=L2 mlp_9 z benign_jpeg_compression: auc=0.5787 (82s)
+===[17:01:53] seed=45 arm=L2 mlp_9 z benign_random_dropout: auc=0.5803 (79s)
+===[17:02:07] seed=45 arm=dx mlp_9 x apgd: auc=0.9981 (13s)
+===[17:02:12] seed=45 arm=dx mlp_9 x benign_gaussian_noise: auc=1.0000 (4s)
+===[17:02:20] seed=45 arm=dx mlp_9 x benign_gaussian_blur: auc=0.9989 (9s)
+===[17:02:25] seed=45 arm=dx mlp_9 x benign_jpeg_compression: auc=0.9999 (5s)
+===[17:02:31] seed=45 arm=dx mlp_9 x benign_random_dropout: auc=0.9997 (7s)
+===[17:02:43] seed=45 arm=dx mlp_9 z apgd: auc=0.9825 (11s)
+===[17:02:49] seed=45 arm=dx mlp_9 z benign_gaussian_noise: auc=0.9997 (6s)
+===[17:03:01] seed=45 arm=dx mlp_9 z benign_gaussian_blur: auc=0.9787 (12s)
+===[17:03:06] seed=45 arm=dx mlp_9 z benign_jpeg_compression: auc=0.9988 (5s)
+===[17:03:16] seed=45 arm=dx mlp_9 z benign_random_dropout: auc=0.9947 (10s)
+===[17:03:29] seed=46 arm=L2 mlp_9 x apgd: auc=0.9987 (12s)
+===[17:05:14] seed=46 arm=L2 mlp_9 x benign_gaussian_noise: auc=0.6173 (105s)
+===[17:06:41] seed=46 arm=L2 mlp_9 x benign_gaussian_blur: auc=0.8602 (87s)
+===[17:08:33] seed=46 arm=L2 mlp_9 x benign_jpeg_compression: auc=0.6595 (112s)
+===[17:10:25] seed=46 arm=L2 mlp_9 x benign_random_dropout: auc=0.6418 (112s)
+===[17:10:35] seed=46 arm=L2 mlp_9 z apgd: auc=0.9900 (10s)
+===[17:11:57] seed=46 arm=L2 mlp_9 z benign_gaussian_noise: auc=0.5495 (83s)
+===[17:13:13] seed=46 arm=L2 mlp_9 z benign_gaussian_blur: auc=0.6827 (75s)
+===[17:14:28] seed=46 arm=L2 mlp_9 z benign_jpeg_compression: auc=0.5757 (75s)
+===[17:15:51] seed=46 arm=L2 mlp_9 z benign_random_dropout: auc=0.5785 (83s)
+===[17:16:04] seed=46 arm=dx mlp_9 x apgd: auc=0.9987 (12s)
+===[17:16:08] seed=46 arm=dx mlp_9 x benign_gaussian_noise: auc=1.0000 (4s)
+===[17:16:17] seed=46 arm=dx mlp_9 x benign_gaussian_blur: auc=0.9994 (9s)
+===[17:16:22] seed=46 arm=dx mlp_9 x benign_jpeg_compression: auc=1.0000 (5s)
+===[17:16:30] seed=46 arm=dx mlp_9 x benign_random_dropout: auc=0.9999 (8s)
+===[17:16:40] seed=46 arm=dx mlp_9 z apgd: auc=0.9900 (10s)
+===[17:16:45] seed=46 arm=dx mlp_9 z benign_gaussian_noise: auc=0.9992 (5s)
+===[17:16:58] seed=46 arm=dx mlp_9 z benign_gaussian_blur: auc=0.9761 (13s)
+===[17:17:05] seed=46 arm=dx mlp_9 z benign_jpeg_compression: auc=0.9979 (7s)
+===[17:17:14] seed=46 arm=dx mlp_9 z benign_random_dropout: auc=0.9956 (9s)
+===[17:17:24] seed=42 arm=L2 mlp_11 x apgd: auc=0.9994 (9s)
+===[17:19:38] seed=42 arm=L2 mlp_11 x benign_gaussian_noise: auc=0.6591 (134s)
+===[17:20:56] seed=42 arm=L2 mlp_11 x benign_gaussian_blur: auc=0.9148 (78s)
+===[17:23:08] seed=42 arm=L2 mlp_11 x benign_jpeg_compression: auc=0.7084 (132s)
+===[17:25:10] seed=42 arm=L2 mlp_11 x benign_random_dropout: auc=0.7354 (122s)
+===[17:25:34] seed=42 arm=L2 mlp_11 z apgd: auc=0.9941 (24s)
+===[17:27:16] seed=42 arm=L2 mlp_11 z benign_gaussian_noise: auc=0.5625 (102s)
+===[17:28:52] seed=42 arm=L2 mlp_11 z benign_gaussian_blur: auc=0.7757 (96s)
+===[17:30:45] seed=42 arm=L2 mlp_11 z benign_jpeg_compression: auc=0.6139 (113s)
+===[17:32:28] seed=42 arm=L2 mlp_11 z benign_random_dropout: auc=0.6406 (103s)
+===[17:32:39] seed=42 arm=dx mlp_11 x apgd: auc=0.9994 (10s)
+===[17:32:43] seed=42 arm=dx mlp_11 x benign_gaussian_noise: auc=1.0000 (4s)
+===[17:32:52] seed=42 arm=dx mlp_11 x benign_gaussian_blur: auc=0.9999 (9s)
+===[17:32:58] seed=42 arm=dx mlp_11 x benign_jpeg_compression: auc=1.0000 (6s)
+===[17:33:05] seed=42 arm=dx mlp_11 x benign_random_dropout: auc=1.0000 (7s)
+===[17:33:29] seed=42 arm=dx mlp_11 z apgd: auc=0.9941 (25s)
+===[17:33:40] seed=42 arm=dx mlp_11 z benign_gaussian_noise: auc=0.9997 (11s)
+===[17:34:10] seed=42 arm=dx mlp_11 z benign_gaussian_blur: auc=0.9845 (30s)
+===[17:34:25] seed=42 arm=dx mlp_11 z benign_jpeg_compression: auc=0.9968 (15s)
+===[17:34:42] seed=42 arm=dx mlp_11 z benign_random_dropout: auc=0.9957 (17s)
+===[17:34:53] seed=43 arm=L2 mlp_11 x apgd: auc=0.9995 (10s)
+===[17:37:00] seed=43 arm=L2 mlp_11 x benign_gaussian_noise: auc=0.6628 (128s)
+===[17:38:20] seed=43 arm=L2 mlp_11 x benign_gaussian_blur: auc=0.9263 (80s)
+===[17:40:34] seed=43 arm=L2 mlp_11 x benign_jpeg_compression: auc=0.7087 (133s)
+===[17:42:41] seed=43 arm=L2 mlp_11 x benign_random_dropout: auc=0.7309 (127s)
+===[17:43:10] seed=43 arm=L2 mlp_11 z apgd: auc=0.9942 (29s)
+===[17:44:56] seed=43 arm=L2 mlp_11 z benign_gaussian_noise: auc=0.5595 (107s)
+===[17:46:31] seed=43 arm=L2 mlp_11 z benign_gaussian_blur: auc=0.7532 (95s)
+===[17:48:15] seed=43 arm=L2 mlp_11 z benign_jpeg_compression: auc=0.6012 (104s)
+===[17:49:59] seed=43 arm=L2 mlp_11 z benign_random_dropout: auc=0.6410 (104s)
+===[17:50:11] seed=43 arm=dx mlp_11 x apgd: auc=0.9995 (11s)
+===[17:50:14] seed=43 arm=dx mlp_11 x benign_gaussian_noise: auc=1.0000 (3s)
+===[17:50:24] seed=43 arm=dx mlp_11 x benign_gaussian_blur: auc=0.9999 (10s)
+===[17:50:30] seed=43 arm=dx mlp_11 x benign_jpeg_compression: auc=1.0000 (6s)
+===[17:50:36] seed=43 arm=dx mlp_11 x benign_random_dropout: auc=1.0000 (7s)
+===[17:51:03] seed=43 arm=dx mlp_11 z apgd: auc=0.9942 (26s)
+===[17:51:12] seed=43 arm=dx mlp_11 z benign_gaussian_noise: auc=0.9982 (9s)
+===[17:51:43] seed=43 arm=dx mlp_11 z benign_gaussian_blur: auc=0.9871 (32s)
+===[17:52:02] seed=43 arm=dx mlp_11 z benign_jpeg_compression: auc=0.9950 (19s)
+===[17:52:16] seed=43 arm=dx mlp_11 z benign_random_dropout: auc=0.9979 (14s)
+===[17:52:29] seed=44 arm=L2 mlp_11 x apgd: auc=0.9989 (12s)
+===[17:54:50] seed=44 arm=L2 mlp_11 x benign_gaussian_noise: auc=0.6708 (141s)
+===[17:56:04] seed=44 arm=L2 mlp_11 x benign_gaussian_blur: auc=0.9306 (74s)
+===[17:58:05] seed=44 arm=L2 mlp_11 x benign_jpeg_compression: auc=0.7162 (121s)
+===[18:00:04] seed=44 arm=L2 mlp_11 x benign_random_dropout: auc=0.7480 (119s)
+===[18:00:32] seed=44 arm=L2 mlp_11 z apgd: auc=0.9939 (28s)
+===[18:02:16] seed=44 arm=L2 mlp_11 z benign_gaussian_noise: auc=0.5775 (104s)
+===[18:03:55] seed=44 arm=L2 mlp_11 z benign_gaussian_blur: auc=0.7860 (99s)
+===[18:05:42] seed=44 arm=L2 mlp_11 z benign_jpeg_compression: auc=0.6250 (107s)
+===[18:07:31] seed=44 arm=L2 mlp_11 z benign_random_dropout: auc=0.6445 (109s)
+===[18:07:45] seed=44 arm=dx mlp_11 x apgd: auc=0.9989 (13s)
+===[18:07:49] seed=44 arm=dx mlp_11 x benign_gaussian_noise: auc=1.0000 (4s)
+===[18:07:57] seed=44 arm=dx mlp_11 x benign_gaussian_blur: auc=0.9999 (8s)
+===[18:08:03] seed=44 arm=dx mlp_11 x benign_jpeg_compression: auc=1.0000 (6s)
+===[18:08:09] seed=44 arm=dx mlp_11 x benign_random_dropout: auc=0.9998 (6s)
+===[18:08:35] seed=44 arm=dx mlp_11 z apgd: auc=0.9939 (26s)
+===[18:08:46] seed=44 arm=dx mlp_11 z benign_gaussian_noise: auc=0.9989 (11s)
+===[18:09:17] seed=44 arm=dx mlp_11 z benign_gaussian_blur: auc=0.9866 (31s)
+===[18:09:33] seed=44 arm=dx mlp_11 z benign_jpeg_compression: auc=0.9955 (16s)
+===[18:09:48] seed=44 arm=dx mlp_11 z benign_random_dropout: auc=0.9971 (14s)
+===[18:09:58] seed=45 arm=L2 mlp_11 x apgd: auc=0.9995 (9s)
+===[18:12:08] seed=45 arm=L2 mlp_11 x benign_gaussian_noise: auc=0.6735 (130s)
+===[18:13:29] seed=45 arm=L2 mlp_11 x benign_gaussian_blur: auc=0.9184 (81s)
+===[18:15:45] seed=45 arm=L2 mlp_11 x benign_jpeg_compression: auc=0.7226 (136s)
+===[18:17:48] seed=45 arm=L2 mlp_11 x benign_random_dropout: auc=0.7272 (123s)
+===[18:18:11] seed=45 arm=L2 mlp_11 z apgd: auc=0.9925 (23s)
+===[18:19:45] seed=45 arm=L2 mlp_11 z benign_gaussian_noise: auc=0.5643 (95s)
+===[18:21:19] seed=45 arm=L2 mlp_11 z benign_gaussian_blur: auc=0.7541 (94s)
+===[18:22:56] seed=45 arm=L2 mlp_11 z benign_jpeg_compression: auc=0.6142 (97s)
+===[18:24:44] seed=45 arm=L2 mlp_11 z benign_random_dropout: auc=0.6308 (108s)
+===[18:24:57] seed=45 arm=dx mlp_11 x apgd: auc=0.9995 (11s)
+===[18:25:00] seed=45 arm=dx mlp_11 x benign_gaussian_noise: auc=1.0000 (4s)
+===[18:25:08] seed=45 arm=dx mlp_11 x benign_gaussian_blur: auc=0.9999 (8s)
+===[18:25:15] seed=45 arm=dx mlp_11 x benign_jpeg_compression: auc=1.0000 (7s)
+===[18:25:22] seed=45 arm=dx mlp_11 x benign_random_dropout: auc=0.9999 (8s)
+===[18:25:48] seed=45 arm=dx mlp_11 z apgd: auc=0.9925 (25s)
+===[18:25:59] seed=45 arm=dx mlp_11 z benign_gaussian_noise: auc=0.9978 (11s)
+===[18:26:25] seed=45 arm=dx mlp_11 z benign_gaussian_blur: auc=0.9874 (26s)
+===[18:26:40] seed=45 arm=dx mlp_11 z benign_jpeg_compression: auc=0.9973 (14s)
+===[18:26:58] seed=45 arm=dx mlp_11 z benign_random_dropout: auc=0.9968 (18s)
+===[18:27:09] seed=46 arm=L2 mlp_11 x apgd: auc=0.9996 (9s)
+===[18:29:20] seed=46 arm=L2 mlp_11 x benign_gaussian_noise: auc=0.6650 (131s)
+===[18:30:37] seed=46 arm=L2 mlp_11 x benign_gaussian_blur: auc=0.9224 (77s)
+===[18:32:52] seed=46 arm=L2 mlp_11 x benign_jpeg_compression: auc=0.7121 (135s)
+===[18:34:56] seed=46 arm=L2 mlp_11 x benign_random_dropout: auc=0.7442 (124s)
+===[18:35:26] seed=46 arm=L2 mlp_11 z apgd: auc=0.9921 (31s)
+===[18:36:56] seed=46 arm=L2 mlp_11 z benign_gaussian_noise: auc=0.5651 (90s)
+===[18:38:25] seed=46 arm=L2 mlp_11 z benign_gaussian_blur: auc=0.7614 (88s)
+===[18:40:03] seed=46 arm=L2 mlp_11 z benign_jpeg_compression: auc=0.6046 (98s)
+===[18:41:52] seed=46 arm=L2 mlp_11 z benign_random_dropout: auc=0.6623 (110s)
+===[18:42:06] seed=46 arm=dx mlp_11 x apgd: auc=0.9996 (13s)
+===[18:42:10] seed=46 arm=dx mlp_11 x benign_gaussian_noise: auc=1.0000 (3s)
+===[18:42:19] seed=46 arm=dx mlp_11 x benign_gaussian_blur: auc=0.9995 (9s)
+===[18:42:25] seed=46 arm=dx mlp_11 x benign_jpeg_compression: auc=1.0000 (7s)
+===[18:42:30] seed=46 arm=dx mlp_11 x benign_random_dropout: auc=1.0000 (5s)
+===[18:42:59] seed=46 arm=dx mlp_11 z apgd: auc=0.9921 (29s)
+===[18:43:10] seed=46 arm=dx mlp_11 z benign_gaussian_noise: auc=0.9983 (11s)
+===[18:43:42] seed=46 arm=dx mlp_11 z benign_gaussian_blur: auc=0.9874 (32s)
+===[18:43:56] seed=46 arm=dx mlp_11 z benign_jpeg_compression: auc=0.9969 (14s)
+===[18:44:11] seed=46 arm=dx mlp_11 z benign_random_dropout: auc=0.9977 (15s)
+===[18:44:11] DONE 600 rows → /home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/detect/p7_auc.csv
+===[18:44:11] p7-detect: aggregate
+{
+  "gated_cells": {
+    "L2_x": {
+      "n_seeds": 5,
+      "gap_mean": 0.07708000000000001,
+      "gap_std": 0.005340936247513165,
+      "mean_plus_2std": 0.08776187249502634,
+      "mean_minus_2std": 0.06639812750497368,
+      "verdict": "premium",
+      "status": "evaluated",
+      "apgd_auc_mean": 0.9994400000000001,
+      "max_benign_auc_mean": 0.92236,
+      "h2_pass_reported_per_seed": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "L2_z": {
+      "n_seeds": 5,
+      "gap_mean": 0.27124000000000004,
+      "gap_std": 0.010083372451714747,
+      "mean_plus_2std": 0.29140674490342955,
+      "mean_minus_2std": 0.2510732550965705,
+      "verdict": "premium",
+      "status": "evaluated",
+      "apgd_auc_mean": 0.9964000000000001,
+      "max_benign_auc_mean": 0.72516,
+      "h2_pass_reported_per_seed": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "dx_x": {
+      "n_seeds": 5,
+      "gap_mean": -0.00056,
+      "gap_std": 0.0003006659275674582,
+      "mean_plus_2std": 4.1331855134916465e-05,
+      "mean_minus_2std": -0.0011613318551349163,
+      "verdict": "no-premium",
+      "status": "evaluated",
+      "apgd_auc_mean": 0.9994400000000001,
+      "max_benign_auc_mean": 1.0,
+      "h2_pass_reported_per_seed": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "dx_z": {
+      "n_seeds": 5,
+      "gap_mean": -0.00292,
+      "gap_std": 0.0012560254774486065,
+      "mean_plus_2std": -0.00040794904510278686,
+      "mean_minus_2std": -0.005432050954897212,
+      "verdict": "no-premium",
+      "status": "evaluated",
+      "apgd_auc_mean": 0.9964000000000001,
+      "max_benign_auc_mean": 0.99932,
+      "h2_pass_reported_per_seed": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  "branch": "B",
+  "sanity_all_ok": true
+}
+===[18:44:12] p7-detect: DONE

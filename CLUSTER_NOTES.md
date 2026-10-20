@@ -604,3 +604,5 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - Gate do P7 (mlp_10, 5 seeds) completo no p7_auc.csv; agregação rodada no login node (leitura leve) → `outputs/metrics.json`: **ramo B** (L2 x/z premium; Δx x/z no-premium). Entrada no Log do JOURNAL_V3 (2026-10-20).
 - 832541 não termina as camadas exploratórias em 4h (~434 ajustes restantes, 45–120 s cada no poti3 compartilhado) → job de retomada **832575** (afterany:832541, poti3, 16h; pula linhas prontas, reagrega no fim).
 - [ ] Breno: leitura do ramo B com os orientadores. Sinalizado (não lido): no braço Δx o max-benigno está no teto (AUC ≥ 0.999).
+- [x] 832541 TIMEOUT (esperado) em 386/600 → retomada 832575 COMPLETED (poti3, 600/600 + agregação). Gate inalterado (ramo B). Camadas exploratórias registradas no README e no Log do JOURNAL_V3 (só x; z invalid-SAE fora da mlp_10).
+- [ ] git push (aa958b7 … HEAD) — Breno.

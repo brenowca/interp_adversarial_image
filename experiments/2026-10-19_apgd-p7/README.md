@@ -67,7 +67,7 @@ sbatch --export=ALL,SOURCE_SHA=$SHA experiments/2026-10-19_apgd-p7/sbatch/pilot.
 - [x] P7 written into JOURNAL_V3.md and frozen by Breno
 - [x] 5-seed GPU stage — array 832420, RTX 4070, 2.58 GPU-h
 - [x] detect, gate layer mlp_10 (job 832541, poti3) → branch **B**
-- [ ] detect, exploratory layers (resume job 832575)
+- [x] detect, exploratory layers (832541 timeout at 386/600 rows → resume 832575, 600/600)
 
 ## Results
 Source: `outputs/pilot/seed42/pilot_metrics.json` (outcome-blind; no detector).
@@ -110,3 +110,14 @@ Source: `outputs/metrics.json` (`gated_cells`, `branch`), per-seed rows in `outp
 
 **Branch B.** Original H2 gate (reported only) fails in all 20 seed-cells. Ceiling flag: arm-Δx
 max-benign AUC is saturated (≥ 0.999).
+
+### Exploratory layers (not gated; `"exploratory": true` in `outputs/metrics.json`)
+x only — z is `invalid-SAE` at mlp_0/3/6/9 (FVE < 0.9, all seeds) and at mlp_11 (dead > 0.30 in seeds 42/44/45).
+
+| Layer | L2 x: gap (verdict) | L2 x: APGD / max benign | Δx x: gap (verdict) | Δx x: APGD / max benign |
+|---|---|---|---|---|
+| mlp_0 | −0.000 (no-premium) | 1.000 / 1.000 | −0.000 (no-premium) | 1.000 / 1.000 |
+| mlp_3 | 0.000 (no-premium) | 1.000 / 1.000 | 0.000 (no-premium) | 1.000 / 1.000 |
+| mlp_6 | 0.043 (ambiguous) | 1.000 / 0.956 | −0.000 (no-premium) | 1.000 / 1.000 |
+| mlp_9 | 0.144 (premium) | 0.998 / 0.855 | −0.002 (no-premium) | 0.998 / 1.000 |
+| mlp_11 | 0.077 (premium) | 0.999 / 0.922 | −0.001 (no-premium) | 0.999 / 1.000 |

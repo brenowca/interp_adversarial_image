@@ -475,3 +475,4 @@ the Log below:
 - Flag (not read): in arm Δx the max-benign AUC is at ceiling (x 1.000, z ≥ 0.999), so the Δx gaps sit near 0 with AUCs saturated; absolute AUCs reported as pre-registered.
 - Exploratory (not gated): other 5 layers still running.
 - Pending for Breno: reading of branch B with advisors.
+- (2026-10-20, addendum) Exploratory layers done (832541 timeout at 386/600 → resume 832575, 600/600; gate cells unchanged, branch B). x only (z invalid-SAE outside mlp_10): arm L2 gap −0.000/0.000/0.043/0.144/0.077 at mlp_0/3/6/9/11 (no-premium, no-premium, ambiguous, premium, premium); arm Δx no-premium at all 5 layers (gaps −0.002…0.000). AUCs at ceiling (1.000) at mlp_0/3 in both arms. Source: `experiments/2026-10-19_apgd-p7/outputs/metrics.json` (`exploratory_cells`). Exploratory — not gated, not read.
