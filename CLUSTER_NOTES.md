@@ -601,3 +601,6 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 ### 2026-10-20 — P7 detect
 - [x] Smoke do detect 832418 COMPLETED (poti3, 2026-10-20 09:04): 120 linhas, agregação ok (células "not reached 1/5", esperado), sanidade ok. AUCs do smoke (n=96) não são citáveis.
 - Job **832541** (p7-detect, poti3, CPU, SHA 5418fc2): detector completo, seeds 42–46 × 2 braços × 6 camadas × {x,z}, mlp_10 primeiro; depois agregação → `outputs/metrics.json`, `outputs/p7_cells.csv`.
+- Gate do P7 (mlp_10, 5 seeds) completo no p7_auc.csv; agregação rodada no login node (leitura leve) → `outputs/metrics.json`: **ramo B** (L2 x/z premium; Δx x/z no-premium). Entrada no Log do JOURNAL_V3 (2026-10-20).
+- 832541 não termina as camadas exploratórias em 4h (~434 ajustes restantes, 45–120 s cada no poti3 compartilhado) → job de retomada **832575** (afterany:832541, poti3, 16h; pula linhas prontas, reagrega no fim).
+- [ ] Breno: leitura do ramo B com os orientadores. Sinalizado (não lido): no braço Δx o max-benigno está no teto (AUC ≥ 0.999).

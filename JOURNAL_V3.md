@@ -462,3 +462,16 @@ the Log below:
 - Exploratory (not gated): alarm rates and collapse test in each `cells/*/metrics.json`.
 - Pending for Breno: seeds 43/45 on cidia (from 2026-10-13). Note: the x noise AUCs are below 0.5; the frozen rule labels any CI upper ≤ 0.60 "no-premium" — flagged, not read.
 
+
+### 2026-10-20 — P7 — confirmatory cells, seeds 42–46 (gate layer complete)
+- Jobs: 832420 (GPU stage, 5 seeds, RTX 4070, 2.58 GPU-h) · 832541 (detect, poti3; exploratory layers continue in a resume job) · SHA: 5418fc2 · Exp dir: `experiments/2026-10-19_apgd-p7/`
+- Numbers (from `outputs/metrics.json`, `outputs/p7_cells.csv`; gap = AUC(APGD) − max matched benign, mlp_10, 5 seeds, pop. std):
+	- L2 x: gap 0.077 ± 0.005 (mean+2sd 0.088, mean−2sd 0.066) → **premium**; APGD AUC 0.999, max benign 0.922 (blur in 5/5 seeds)
+	- L2 z: gap 0.271 ± 0.010 (0.291 / 0.251) → **premium**; APGD 0.996, max benign 0.725 (blur 5/5)
+	- Δx x: gap −0.001 ± 0.000 (0.000 / −0.001) → **no-premium**; APGD 0.999, max benign 1.000 (noise 5/5)
+	- Δx z: gap −0.003 ± 0.001 (−0.000 / −0.005) → **no-premium**; APGD 0.996, max benign 0.999 (noise 5/5)
+- Gate verdict: **branch B** (premium in both L2 cells, no-premium in both Δx cells). Original H2 gate (reported only): fails in 20/20 seed-cells.
+- Sanity: clean alignment 9/9 runs and label alignment in both arms, all seeds; APGD L∞ ≤ ε, 0 unperturbed, ASR 1.0; per-seed tolerance ok (L2 ratios 1.12–1.15, Δx 0.96–1.05); mlp_10 SAE healthy 5/5.
+- Flag (not read): in arm Δx the max-benign AUC is at ceiling (x 1.000, z ≥ 0.999), so the Δx gaps sit near 0 with AUCs saturated; absolute AUCs reported as pre-registered.
+- Exploratory (not gated): other 5 layers still running.
+- Pending for Breno: reading of branch B with advisors.

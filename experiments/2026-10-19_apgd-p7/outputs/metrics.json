@@ -1,0 +1,410 @@
+{
+  "point": "JOURNAL_V3 P7 (frozen 2026-10-19)",
+  "gate_layer": "mlp_10",
+  "gated_cells": {
+    "L2_x": {
+      "n_seeds": 5,
+      "gap_mean": 0.07708000000000001,
+      "gap_std": 0.005340936247513165,
+      "mean_plus_2std": 0.08776187249502634,
+      "mean_minus_2std": 0.06639812750497368,
+      "verdict": "premium",
+      "status": "evaluated",
+      "apgd_auc_mean": 0.9994400000000001,
+      "max_benign_auc_mean": 0.92236,
+      "h2_pass_reported_per_seed": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "L2_z": {
+      "n_seeds": 5,
+      "gap_mean": 0.27124000000000004,
+      "gap_std": 0.010083372451714747,
+      "mean_plus_2std": 0.29140674490342955,
+      "mean_minus_2std": 0.2510732550965705,
+      "verdict": "premium",
+      "status": "evaluated",
+      "apgd_auc_mean": 0.9964000000000001,
+      "max_benign_auc_mean": 0.72516,
+      "h2_pass_reported_per_seed": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "dx_x": {
+      "n_seeds": 5,
+      "gap_mean": -0.00056,
+      "gap_std": 0.0003006659275674582,
+      "mean_plus_2std": 4.1331855134916465e-05,
+      "mean_minus_2std": -0.0011613318551349163,
+      "verdict": "no-premium",
+      "status": "evaluated",
+      "apgd_auc_mean": 0.9994400000000001,
+      "max_benign_auc_mean": 1.0,
+      "h2_pass_reported_per_seed": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "dx_z": {
+      "n_seeds": 5,
+      "gap_mean": -0.00292,
+      "gap_std": 0.0012560254774486065,
+      "mean_plus_2std": -0.00040794904510278686,
+      "mean_minus_2std": -0.005432050954897212,
+      "verdict": "no-premium",
+      "status": "evaluated",
+      "apgd_auc_mean": 0.9964000000000001,
+      "max_benign_auc_mean": 0.99932,
+      "h2_pass_reported_per_seed": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  "branch": "B",
+  "matched_at_calibration": {
+    "L2": {
+      "benign_gaussian_noise": true,
+      "benign_gaussian_blur": true,
+      "benign_jpeg_compression": true,
+      "benign_random_dropout": true
+    },
+    "dx": {
+      "benign_gaussian_noise": true,
+      "benign_gaussian_blur": true,
+      "benign_jpeg_compression": true,
+      "benign_random_dropout": true
+    }
+  },
+  "matching_per_seed": {
+    "42": {
+      "L2": {
+        "benign_gaussian_noise": {
+          "ratio": 1.1354970341276913,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 1.1371092323478587,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.1460716618845488,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 1.1424506237733574,
+          "within": true
+        }
+      },
+      "dx": {
+        "benign_gaussian_noise": {
+          "ratio": 1.0078819184833891,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 0.9801726195727073,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.0044676535647465,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 0.9976276107457454,
+          "within": true
+        }
+      }
+    },
+    "43": {
+      "L2": {
+        "benign_gaussian_noise": {
+          "ratio": 1.1335353298068047,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 1.1453749551817227,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.1502446139197509,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 1.1319592802780511,
+          "within": true
+        }
+      },
+      "dx": {
+        "benign_gaussian_noise": {
+          "ratio": 1.0089346774602668,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 0.9596635672757917,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 0.9912968945486152,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 0.9825405560974365,
+          "within": true
+        }
+      }
+    },
+    "44": {
+      "L2": {
+        "benign_gaussian_noise": {
+          "ratio": 1.134321633691628,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 1.1386220504435633,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.1368528427443334,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 1.145157631799747,
+          "within": true
+        }
+      },
+      "dx": {
+        "benign_gaussian_noise": {
+          "ratio": 1.046132504715492,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 0.997923438507902,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.0228611558836789,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 1.013073278326089,
+          "within": true
+        }
+      }
+    },
+    "45": {
+      "L2": {
+        "benign_gaussian_noise": {
+          "ratio": 1.1335460713270573,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 1.1298988167130788,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.1405209574520017,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 1.1197733233842013,
+          "within": true
+        }
+      },
+      "dx": {
+        "benign_gaussian_noise": {
+          "ratio": 1.0375031927837102,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 0.9922311960361727,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.0407557675336558,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 1.013549694593679,
+          "within": true
+        }
+      }
+    },
+    "46": {
+      "L2": {
+        "benign_gaussian_noise": {
+          "ratio": 1.1341707727419255,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 1.150181277677052,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.1441354599567612,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 1.1452192390849816,
+          "within": true
+        }
+      },
+      "dx": {
+        "benign_gaussian_noise": {
+          "ratio": 1.0406176781171932,
+          "within": true
+        },
+        "benign_gaussian_blur": {
+          "ratio": 0.9909777446203195,
+          "within": true
+        },
+        "benign_jpeg_compression": {
+          "ratio": 1.0220177305964955,
+          "within": true
+        },
+        "benign_random_dropout": {
+          "ratio": 1.0114994718839359,
+          "within": true
+        }
+      }
+    }
+  },
+  "sanity_per_seed": {
+    "42": {
+      "clean_alignment_ok": true,
+      "label_alignment_ok": true,
+      "apgd_linf_ok": true,
+      "apgd_n_unperturbed": 0,
+      "apgd_asr_aggregate": 1.0,
+      "apgd_flip_rate_on_clean_correct": 1.0,
+      "clean_acc": 0.96,
+      "benign_acc": {
+        "L2_benign_gaussian_noise": 0.96125,
+        "L2_benign_gaussian_blur": 0.95625,
+        "L2_benign_jpeg_compression": 0.96,
+        "L2_benign_random_dropout": 0.96,
+        "dx_benign_gaussian_noise": 0.885625,
+        "dx_benign_gaussian_blur": 0.820625,
+        "dx_benign_jpeg_compression": 0.83125,
+        "dx_benign_random_dropout": 0.896875
+      },
+      "gpu": "NVIDIA GeForce RTX 4070"
+    },
+    "43": {
+      "clean_alignment_ok": true,
+      "label_alignment_ok": true,
+      "apgd_linf_ok": true,
+      "apgd_n_unperturbed": 0,
+      "apgd_asr_aggregate": 1.0,
+      "apgd_flip_rate_on_clean_correct": 1.0,
+      "clean_acc": 0.960625,
+      "benign_acc": {
+        "L2_benign_gaussian_noise": 0.959375,
+        "L2_benign_gaussian_blur": 0.958125,
+        "L2_benign_jpeg_compression": 0.9625,
+        "L2_benign_random_dropout": 0.9625,
+        "dx_benign_gaussian_noise": 0.9,
+        "dx_benign_gaussian_blur": 0.821875,
+        "dx_benign_jpeg_compression": 0.83375,
+        "dx_benign_random_dropout": 0.908125
+      },
+      "gpu": "NVIDIA GeForce RTX 4070"
+    },
+    "44": {
+      "clean_alignment_ok": true,
+      "label_alignment_ok": true,
+      "apgd_linf_ok": true,
+      "apgd_n_unperturbed": 0,
+      "apgd_asr_aggregate": 1.0,
+      "apgd_flip_rate_on_clean_correct": 1.0,
+      "clean_acc": 0.966875,
+      "benign_acc": {
+        "L2_benign_gaussian_noise": 0.96625,
+        "L2_benign_gaussian_blur": 0.955625,
+        "L2_benign_jpeg_compression": 0.965,
+        "L2_benign_random_dropout": 0.96625,
+        "dx_benign_gaussian_noise": 0.91375,
+        "dx_benign_gaussian_blur": 0.83625,
+        "dx_benign_jpeg_compression": 0.829375,
+        "dx_benign_random_dropout": 0.910625
+      },
+      "gpu": "NVIDIA GeForce RTX 4070"
+    },
+    "45": {
+      "clean_alignment_ok": true,
+      "label_alignment_ok": true,
+      "apgd_linf_ok": true,
+      "apgd_n_unperturbed": 0,
+      "apgd_asr_aggregate": 1.0,
+      "apgd_flip_rate_on_clean_correct": 1.0,
+      "clean_acc": 0.95375,
+      "benign_acc": {
+        "L2_benign_gaussian_noise": 0.951875,
+        "L2_benign_gaussian_blur": 0.950625,
+        "L2_benign_jpeg_compression": 0.949375,
+        "L2_benign_random_dropout": 0.953125,
+        "dx_benign_gaussian_noise": 0.87875,
+        "dx_benign_gaussian_blur": 0.815625,
+        "dx_benign_jpeg_compression": 0.819375,
+        "dx_benign_random_dropout": 0.89875
+      },
+      "gpu": "NVIDIA GeForce RTX 4070"
+    },
+    "46": {
+      "clean_alignment_ok": true,
+      "label_alignment_ok": true,
+      "apgd_linf_ok": true,
+      "apgd_n_unperturbed": 0,
+      "apgd_asr_aggregate": 1.0,
+      "apgd_flip_rate_on_clean_correct": 1.0,
+      "clean_acc": 0.964375,
+      "benign_acc": {
+        "L2_benign_gaussian_noise": 0.963125,
+        "L2_benign_gaussian_blur": 0.959375,
+        "L2_benign_jpeg_compression": 0.96,
+        "L2_benign_random_dropout": 0.96375,
+        "dx_benign_gaussian_noise": 0.89125,
+        "dx_benign_gaussian_blur": 0.8175,
+        "dx_benign_jpeg_compression": 0.843125,
+        "dx_benign_random_dropout": 0.896875
+      },
+      "gpu": "NVIDIA GeForce RTX 4070"
+    }
+  },
+  "sanity_all_ok": true,
+  "exploratory_cells": {
+    "L2_mlp_0_x": {
+      "status": "not reached (4/5 seeds)",
+      "exploratory": true
+    },
+    "L2_mlp_0_z": {
+      "status": "not reached (3/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_0_x": {
+      "status": "not reached (3/5 seeds)",
+      "exploratory": true
+    },
+    "dx_mlp_0_z": {
+      "status": "not reached (3/5 seeds)",
+      "exploratory": true
+    }
+  },
+  "sources": {
+    "auc_csv": "experiments/2026-10-19_apgd-p7/outputs/detect/p7_auc.csv",
+    "runs_dir": "experiments/2026-10-19_apgd-p7/outputs/runs"
+  }
+}
