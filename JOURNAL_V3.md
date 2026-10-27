@@ -407,6 +407,82 @@ the sentences. The gate itself is frozen.
 
 ---
 
+## 8c. P8 — Adaptive attack against the probe: APGD with a detector term
+
+**Freeze: [DRAFT 2026-10-27 — NOT FROZEN]** — choices 1–4 decided by Breno in session
+2026-10-27 (new gate with A5.4 values; τ at 5% clean FPR; ε = 0.004 with sequential
+escalation; attack the clean-vs-APGD-CE probe, x and z). Items marked *(to confirm)*
+are the agent's proposal.
+
+**Type:** confirmatory. Role: answers the objection "an attacker who knows the probe
+evades it" (paper §3, Objection 4, second half). The first half (attack adaptive to the
+displacement hypothesis) is the exploratory `2026-07-25_min-displacement-cw`.
+
+**Why not A5.4.** A5.4-a/b (frozen 2026-07-02, never evaluated; the min-displacement run
+states "no frozen gate is defined, relaxed or re-evaluated here") defines evasion as
+displacement ≤ p95 clean ∧ best zoo AUC ≤ 0.6, i.e. an attack adaptive to the
+hypothesis, not to the probe. Redefining its "ASR" would edit a frozen gate. P8 is a new
+gate that **inherits A5.4's numbers** (0.5 / 0.2 / grey zone / ε ceiling 0.032) and
+introduces no new threshold. A5.4 stays frozen and unused.
+
+**Existing.**
+- P7 (`2026-10-19_apgd-p7`): APGD-CE at ε = 0.004, ASR 1.000, AUC(clean vs APGD-CE) at
+  mlp_10 = 0.999 (x) / 0.996 (z), ‖Δx‖ @ mlp_10 = 2.70. Clean-only SAEs of the E1
+  multiseed run, seeds 42–46.
+- `attacks/apgd.py` (`apgd_ce_attack`): loss is hard-coded CE; output = max-CE iterate.
+  P8 needs a loss argument and a success-based output rule (below).
+
+**Fixed choices.**
+- **Threat model:** white-box on classifier and probe (ViT-B/16 up to mlp_10, mean pool,
+  standardization, logistic weights). L∞, untargeted.
+- **Probe attacked:** clean-vs-APGD-CE logistic probe at mlp_10, one per representation:
+  x (primary cell) and z (secondary cell; ReLU SAE, piecewise differentiable). Grouped
+  5-fold by source (`CLAUDE.md` §4): each image is attacked against the probe of the fold
+  where it is held out. Probe weights frozen during the attack.
+- **τ:** per fold, the 95th percentile of the probe score on that fold's held-out clean
+  images (clean FPR = 5%). Also reported, not gated: detection rate at 1% FPR and the
+  curve of detection vs τ.
+- **Success per image:** wrong label ∧ s(x′) < τ.
+- **Objective** *(to confirm)*: L(x′) = CE(f(x′), y) − λ · logit_probe(x′), λ ∈ {0.1, 1, 10};
+  per image, success if any λ succeeds (union over λ, attacker-favourable). APGD
+  schedule unchanged (100 iter, 1 restart). Output per image and λ: the last iterate
+  that satisfies both conditions; if none, the max-L iterate.
+- **ε:** 0.004 confirmatory, seeds 42–46. **Sequential rule:** only if no cell reaches
+  evasion at 0.004, run ε ∈ {0.008, 0.016, 0.032}, seed 42, exploratory.
+- **Metric:** adaptive success rate (ASR_adapt) over the clean-correct images, per seed.
+- **Gate (per cell, mean over 5 seeds):** **evasion** if ASR_adapt ≥ 0.5; **failure** if
+  ASR_adapt < 0.2 at every ε run; else **grey zone** → report the curve ASR_adapt × ε × λ.
+- **Diagnostic (reported, not gated; expectation written before the run):**
+  (i) ‖Δx‖ @ mlp_10 and cos θ between Δx and the probe direction w̃, adaptive vs APGD-CE;
+  (ii) AUC of a probe **retrained** on clean vs adaptive (same protocol);
+  (iii) transfer: score of the P1 single detector (clean vs FGSM) on the adaptive set.
+  *Expectation (displacement reading):* ‖Δx‖ stays at attack scale (≫ 0.6, the largest
+  regime-1 benign), evasion comes from cos θ, and the retrained probe detects the
+  adaptive set at high AUC.
+- **Sanity:** L∞ ≤ ε, clean/label alignment, SAE health at mlp_10 (z cell invalid-SAE
+  otherwise), ≥ 300 held-out clean images per fold (τ set by ≥ 15 images).
+
+**Branches** *(wording: agent draft, Breno confirms)*.
+- **A.** Evasion, retrained AUC high → *"an attacker who knows the probe evades it by
+  rotating the displacement, not by removing it; a probe retrained on the adaptive
+  examples detects them again."*
+- **A′.** Evasion, retrained AUC low → *"the adaptive attack evades this probe and its
+  retrained version"*; report ‖Δx‖ and read it against Objection 4 (open question).
+- **B.** Failure → *"with ε ≤ 0.032, an attacker who knows the probe does not evade it."*
+- **C.** Grey zone or x ≠ z → reported per cell; the curve is the result.
+
+**Cost estimate** *(to confirm)*: P7 generate ≈ 1321 s / seed; 3 λ × 2 cells × 5 seeds
+≈ 11 GPU-h at ε = 0.004; escalation, if triggered, ≈ 3 × 2 × 3 × 1321 s ≈ 7 GPU-h.
+
+**Steps.**
+- [ ] Loss argument + success-based output in `attacks/apgd.py`; tests (detector term
+      zero ⇒ identical to `apgd_ce_attack`).
+- [ ] Freeze (Breno).
+- [ ] Pilot, seed 42, 50 batches: sanity only (L∞, τ per fold, timings).
+- [ ] 5-seed run; gate per cell; diagnostic.
+
+---
+
 ## 9. Order, reporting, log
 
 **Order.** Step 0 → P1 (implementation + outcome-blind work now; confirmatory after
