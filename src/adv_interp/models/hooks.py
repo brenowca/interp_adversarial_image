@@ -17,9 +17,13 @@ def _get_module(model: nn.Module, layer_name: str) -> nn.Module | None:
 
 
 def register_activation_hooks(
-    model: nn.Module, layer_names: Iterable[str]
+    model: nn.Module, layer_names: Iterable[str], detach: bool = True
 ) -> Tuple[Dict[str, Tensor], List[torch.utils.hooks.RemovableHandle]]:
-    """Register forward hooks to capture activations."""
+    """Register forward hooks to capture activations.
+
+    ``detach=False`` keeps the activation in the autograd graph, so a loss built on it
+    back-propagates to the input (adaptive attacks against a probe, JOURNAL_V3 P8).
+    The default detaches, as every collection pipeline expects."""
     activations: Dict[str, Tensor] = {}
     handles: List[torch.utils.hooks.RemovableHandle] = []
 
@@ -32,7 +36,7 @@ def register_activation_hooks(
             continue
 
         def _hook(module: nn.Module, _inp, output, *, layer_name: str = name):
-            activations[layer_name] = output.detach()
+            activations[layer_name] = output.detach() if detach else output
 
         handle = layer.register_forward_hook(_hook)
         handles.append(handle)

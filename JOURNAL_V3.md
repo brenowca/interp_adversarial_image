@@ -477,8 +477,10 @@ introduces no new threshold. A5.4 stays frozen and unused.
 
 **Steps.**
 - [x] Freeze (Breno, 2026-10-27).
-- [ ] Loss argument + success-based output in `attacks/apgd.py`; tests (detector term
-      zero ⇒ identical to `apgd_ce_attack`).
+- [x] Loss argument + success-based output in `attacks/apgd.py`; tests (detector term
+      zero ⇒ identical to `apgd_ce_attack`). Done 2026-10-27: `apgd_attack(objective=...)`,
+      `attacks/adaptive.py` (`ProbeObjective`), `hooks.py` `detach=False` opt-in;
+      `tests/test_apgd_adaptive.py` (9) + `test_apgd.py` (7) pass; APGD-CE bit-exact vs P7 SHA 5418fc2.
 - [ ] Pilot, seed 42, 50 batches: sanity only (L∞, τ per fold, timings).
 - [ ] 5-seed run; gate per cell; diagnostic.
 

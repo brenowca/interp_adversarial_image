@@ -606,3 +606,7 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [ ] Breno: leitura do ramo B com os orientadores. Sinalizado (não lido): no braço Δx o max-benigno está no teto (AUC ≥ 0.999).
 - [x] 832541 TIMEOUT (esperado) em 386/600 → retomada 832575 COMPLETED (poti3, 600/600 + agregação). Gate inalterado (ramo B). Camadas exploratórias registradas no README e no Log do JOURNAL_V3 (só x; z invalid-SAE fora da mlp_10).
 - [ ] git push (aa958b7 … HEAD) — Breno.
+
+### 2026-10-27 — P8 (draft do Breno, 3f5e93e) — passo 1
+- Implementado (permitido antes do freeze): `apgd_attack(objective=...)` com saída por sucesso (último iterado que satisfaz; senão máx-loss), `apgd_ce_attack` vira wrapper — **bit-exato vs SHA 5418fc2 (P7)**; `attacks/adaptive.py` `ProbeObjective` (CE − λ·logit, sucesso = rótulo errado ∧ s < τ; x e z); `register_activation_hooks(detach=False)` opt-in (default inalterado). Testes: `tests/test_apgd_adaptive.py` (9), total 31 ok.
+- [ ] Breno: pontos de revisão do draft do P8 antes do freeze (ver sessão 2026-10-27): custo 11 GPU-h > 4; regra de falha usa ε exploratórios; definição do "conjunto adaptativo" com união sobre λ; cos θ (w/σ); arm de origem dos reps do probe.
