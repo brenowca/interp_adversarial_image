@@ -6,9 +6,13 @@ amendment). λ runs sequentially (0.1 → 1 → 10) on the images not yet succes
 image is attacked by the probe of the fold where it is held out (p8_probes.py).
 
 Image order reproduces ``generate_attacks`` exactly (set_seed → get_dataloaders →
-load_model → iterate), so batch i row r is P7 source position
-rank(batch_i.pt in sorted file order) · B + r; the label vector is asserted against the
-P7 reps at every batch (JOURNAL_V3 §1 rule 6).
+load_model → iterate, with NO other RNG draw in between — the SAE is built before
+set_seed, since nn.Linear init would shift the loader permutation). Position in the P7
+reps: ``collect_activations`` renumbers attack files over sorted(glob) and ``reduce_acts``
+concatenates activation files in sorted order again, so attack batch i lands in block
+rank(f"batch_{rank(f'batch_{i}.pt')}.pt") (double sorted-glob map; verified 50/50 batches
+by label vector on seed 42). The label vector is asserted at every batch (JOURNAL_V3 §1
+rule 6).
 
 Writes ``per_example.csv`` (one row per source), ``feats.pt`` (x/z features of clean and
 adversarial images, by source position) and ``timings.json``. Outcome rates are NOT
@@ -71,13 +75,15 @@ def main() -> None:
 
     cfg = load_config(args.config, model=args.model_config)
     assert int(cfg.seed) == args.seed, f"config seed {cfg.seed} != --seed {args.seed}"
+    dev0 = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    sae = load_sae(args.sae, dev0)            # BEFORE set_seed: its init draws RNG
     set_seed(cfg.seed)
     train_loader, _ = get_dataloaders(cfg)
     model = load_model(cfg.model).eval()
     for p in model.parameters():
         p.requires_grad_(False)
     dev = next(model.parameters()).device
-    sae = load_sae(args.sae, dev)
+    sae = sae.to(dev)
     P = torch.load(args.probes_dir / f"probes_{args.cell}.pt", weights_only=False)
     to = lambda k: P[k].to(dev)
     coef, mean, scale, icpt, tau = to("coef"), to("mean"), to("scale"), to("intercept"), to("tau")
@@ -107,7 +113,7 @@ def main() -> None:
             break
         tb = time.time()
         b = len(labels)
-        pos = torch.arange(b) + rank[f"batch_{bi}.pt"] * b
+        pos = torch.arange(b) + rank[f"batch_{rank[f'batch_{bi}.pt']}.pt"] * b
         assert torch.equal(p7_labels[pos].cpu(), labels.cpu()), f"label join failed at batch {bi}"
         x, y = images.to(dev), labels.to(dev)
         k = fold_of[pos].to(dev)
