@@ -33,6 +33,7 @@ def grouped_cv_auc(
     n_splits: int = 5,
     standardize: bool = True,
     max_iter: int = 1000,
+    return_models: bool = False,
 ) -> dict:
     """ROC/PR-AUC of a logistic detector under grouped k-fold CV.
 
@@ -45,6 +46,9 @@ def grouped_cv_auc(
     standardize : z-score features, scaler fit on the train fold only.
 
     Returns dict with roc_auc_mean/std, pr_auc_mean/std, per-fold ROC list, n.
+    ``return_models=True`` adds ``models``: per scored fold, the held-out row indices
+    and the fitted probe (scaler mean/scale, logistic coef/intercept), so the exact
+    deployed detector can be re-used (JOURNAL_V3 P8). AUCs are unchanged.
     """
     X = np.asarray(X, dtype=np.float64)
     y = np.asarray(y).astype(int)
@@ -56,7 +60,7 @@ def grouped_cv_auc(
     n_splits = max(2, min(n_splits, n_groups))
     gkf = GroupKFold(n_splits=n_splits)
 
-    rocs, prs = [], []
+    rocs, prs, models = [], [], []
     for tr, te in gkf.split(X, y, groups):
         # Guard: a fold needs both classes in train and test to score.
         if len(np.unique(y[tr])) < 2 or len(np.unique(y[te])) < 2:
@@ -70,9 +74,17 @@ def grouped_cv_auc(
         score = clf.predict_proba(Xte)[:, 1]
         rocs.append(roc_auc_score(y[te], score))
         prs.append(average_precision_score(y[te], score))
+        if return_models:
+            models.append({
+                "test_idx": te,
+                "mean": scaler.mean_ if standardize else np.zeros(X.shape[1]),
+                "scale": scaler.scale_ if standardize else np.ones(X.shape[1]),
+                "coef": clf.coef_.ravel().copy(),
+                "intercept": float(clf.intercept_[0]),
+            })
 
     rocs, prs = np.asarray(rocs), np.asarray(prs)
-    return {
+    out = {
         "roc_auc_mean": float(rocs.mean()) if rocs.size else float("nan"),
         "roc_auc_std": float(rocs.std()) if rocs.size else float("nan"),
         "pr_auc_mean": float(prs.mean()) if prs.size else float("nan"),
@@ -81,6 +93,9 @@ def grouped_cv_auc(
         "n_splits": int(rocs.size),
         "n": int(len(y)),
     }
+    if return_models:
+        out["models"] = models
+    return out
 
 
 def h2_gate(

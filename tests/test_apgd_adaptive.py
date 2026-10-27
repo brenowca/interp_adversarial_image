@@ -170,3 +170,23 @@ def test_default_hook_still_detaches(setup):
     for h in hs:
         h.remove()
     assert not acts[LAYER].requires_grad
+
+
+def test_per_image_probe_parameters(setup):
+    """Per-image (B, F) probe parameters score each image with its own probe."""
+    model, _, xn, _ = setup
+    shared = [_probe(model, xn, seed=s) for s in (1, 2)]
+    with torch.no_grad():
+        s1, s2 = (o.forward(xn)[1] for o in shared)
+    for o in shared:
+        o.remove()
+    pick = torch.arange(len(xn)) % 2 == 0          # even images → probe 1, odd → probe 2
+    stack = lambda a, b: torch.where(pick.view(-1, *([1] * a.dim())), a, b)
+    per = ProbeObjective(model, LAYER,
+                         weight=stack(shared[0].w, shared[1].w), bias=torch.where(pick, 0.1, 0.1),
+                         feat_mean=stack(shared[0].mu, shared[1].mu),
+                         feat_std=stack(shared[0].sd, shared[1].sd), lam=1.0, tau=torch.zeros(len(xn)))
+    with torch.no_grad():
+        s = per.forward(xn)[1]
+    per.remove()
+    torch.testing.assert_close(s, torch.where(pick, s1, s2), rtol=1e-5, atol=1e-5)

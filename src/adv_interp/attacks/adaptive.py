@@ -39,12 +39,10 @@ class ProbeObjective:
         self.model = model
         self.layer_name = layer_name
         dev = next(model.parameters()).device
-        self.w = torch.as_tensor(weight, dtype=torch.float32, device=dev).flatten()
-        self.b = float(bias)
-        self.mu = torch.as_tensor(feat_mean, dtype=torch.float32, device=dev).flatten()
-        self.sd = torch.as_tensor(feat_std, dtype=torch.float32, device=dev).flatten()
+        as_t = lambda v: torch.as_tensor(v, dtype=torch.float32, device=dev)
+        self.w, self.mu, self.sd = as_t(weight), as_t(feat_mean), as_t(feat_std)
+        self.b, self.tau = as_t(bias), as_t(tau)
         self.lam = float(lam)
-        self.tau = float(tau)
         self.sae = sae
         if sae is not None:
             for p in sae.parameters():
@@ -67,8 +65,10 @@ class ProbeObjective:
         return latent.mean(dim=1)
 
     def score(self, feats: torch.Tensor) -> torch.Tensor:
-        """Probe logit on standardized features."""
-        return ((feats - self.mu) / self.sd) @ self.w + self.b
+        """Probe logit on standardized features. Probe parameters may be shared (1-D
+        weight/mean/std, scalar bias/τ) or per image (2-D (B, F), 1-D (B,)) — P8 attacks
+        each image with the probe of the fold where it is held out."""
+        return (((feats - self.mu) / self.sd) * self.w).sum(-1) + self.b
 
     def forward(self, xn: torch.Tensor):
         """Returns (logits, probe logit) for normalized images in ONE model forward."""

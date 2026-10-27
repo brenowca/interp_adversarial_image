@@ -415,6 +415,40 @@ escalation; attack the clean-vs-APGD-CE probe, x and z). Objective, cost estimat
 branch wording proposed by the agent and approved by Breno in the same session; written
 by the agent at Breno's request. Frozen before any P8 code or run.
 
+**Amendment (pre-results, Breno 2026-10-27).** Fixes a contradiction with §1 rule 3
+(the failure rule depended on single-seed exploratory runs) and defines what the frozen
+text left open. Written before any P8 run.
+- **(i) Escalation and gate (option 1c).** ε = 0.004 and **ε = 0.032 are confirmatory
+  (seeds 42–46)**; ε ∈ {0.008, 0.016} stay exploratory (seed 42, reported as a curve).
+  Rationale: a larger budget only helps the attacker, so "fails with ε ≤ 0.032" needs
+  confirmatory power at the strongest attacker, 0.032.
+  - Escalation is decided **per cell**: every cell that does not reach evasion at 0.004
+    (failure or grey zone) escalates.
+  - Verdict per cell (mean over 5 seeds): **evasion** if ASR_adapt ≥ 0.5 at 0.004, or at
+    0.032 → branch A/A′, and the sentence states the ε ("evades at ε = 0.032, not at
+    0.004" when it evades only at 0.032); **failure** if ASR_adapt < 0.2 at 0.004 **and**
+    at 0.032 → branch B; else **grey zone** → branch C.
+- **(ii) Union over λ, run sequentially.** λ = 0.1 on every image, then λ = 1 on the
+  images not yet successful, then λ = 10 on the rest. ASR_adapt is identical to the
+  union. **Diagnostic set:** per image, the succeeding iterate of the smallest successful
+  λ; images that fail every λ contribute their λ = 10 iterate. Also reported: ASR per λ
+  stage, and ‖Δx‖ and cos θ **stratified by the successful λ** (to expose a possible bias:
+  small λ keeps more CE pressure and so larger ‖Δx‖).
+- **(iii) cos θ** = cos(Δf, w/σ) with w/σ = ∂s/∂f (s = w·((f − μ)/σ) + b), f = x (cell x)
+  or z (cell z); Δz = z(x′) − z(x), not enc(Δx). The same quantity is computed for the
+  P7 APGD-CE set as the baseline of the "adaptive vs APGD-CE" comparison.
+- **(iv) Probe data.** Fold probes are trained from
+  `2026-10-19_apgd-p7/outputs/runs/seed*/arm_L2/reps_mlp_10.pt` (clean, apgd) with
+  `grouped_cv_auc(return_models=True)` — same grouping by source and same (deterministic)
+  GroupKFold split as `CLAUDE.md` §4. Each image is attacked by the probe of the fold where
+  it is held out. Sanity in the pilot: the fold AUCs equal the P7 `p7_auc.csv` values, and
+  the torch probe reproduces the sklearn decision function (max |Δ| recorded).
+- **(v) Square (gradient-free) check, reported, not gated:** on a few hundred images of
+  every cell that ends in failure (branch B), to rule out gradient masking (Tramèr et al.
+  2020); the paper's no-masking statement (main.tex:262) is otherwise an argument, not a test.
+- Cost: 11 GPU-h at ε = 0.004 confirmed by Breno (2026-10-27); ε = 0.032 (5 seeds), if
+  triggered, ≈ 11 GPU-h more; 0.008/0.016 exploratory ≈ 4 GPU-h — confirmation at submit.
+
 **Type:** confirmatory. Role: answers the objection "an attacker who knows the probe
 evades it" (paper §3, Objection 4, second half). The first half (attack adaptive to the
 displacement hypothesis) is the exploratory `2026-07-25_min-displacement-cw`.
