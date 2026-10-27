@@ -409,10 +409,11 @@ the sentences. The gate itself is frozen.
 
 ## 8c. P8 — Adaptive attack against the probe: APGD with a detector term
 
-**Freeze: [DRAFT 2026-10-27 — NOT FROZEN]** — choices 1–4 decided by Breno in session
+**Freeze: [FROZEN 2026-10-27 by Breno]** — choices 1–4 decided by Breno in session
 2026-10-27 (new gate with A5.4 values; τ at 5% clean FPR; ε = 0.004 with sequential
-escalation; attack the clean-vs-APGD-CE probe, x and z). Items marked *(to confirm)*
-are the agent's proposal.
+escalation; attack the clean-vs-APGD-CE probe, x and z). Objective, cost estimate and
+branch wording proposed by the agent and approved by Breno in the same session; written
+by the agent at Breno's request. Frozen before any P8 code or run.
 
 **Type:** confirmatory. Role: answers the objection "an attacker who knows the probe
 evades it" (paper §3, Objection 4, second half). The first half (attack adaptive to the
@@ -443,7 +444,7 @@ introduces no new threshold. A5.4 stays frozen and unused.
   images (clean FPR = 5%). Also reported, not gated: detection rate at 1% FPR and the
   curve of detection vs τ.
 - **Success per image:** wrong label ∧ s(x′) < τ.
-- **Objective** *(to confirm)*: L(x′) = CE(f(x′), y) − λ · logit_probe(x′), λ ∈ {0.1, 1, 10};
+- **Objective:** L(x′) = CE(f(x′), y) − λ · logit_probe(x′), λ ∈ {0.1, 1, 10};
   per image, success if any λ succeeds (union over λ, attacker-favourable). APGD
   schedule unchanged (100 iter, 1 restart). Output per image and λ: the last iterate
   that satisfies both conditions; if none, the max-L iterate.
@@ -462,7 +463,7 @@ introduces no new threshold. A5.4 stays frozen and unused.
 - **Sanity:** L∞ ≤ ε, clean/label alignment, SAE health at mlp_10 (z cell invalid-SAE
   otherwise), ≥ 300 held-out clean images per fold (τ set by ≥ 15 images).
 
-**Branches** *(wording: agent draft, Breno confirms)*.
+**Branches** *(wording approved by Breno 2026-10-27)*.
 - **A.** Evasion, retrained AUC high → *"an attacker who knows the probe evades it by
   rotating the displacement, not by removing it; a probe retrained on the adaptive
   examples detects them again."*
@@ -471,13 +472,13 @@ introduces no new threshold. A5.4 stays frozen and unused.
 - **B.** Failure → *"with ε ≤ 0.032, an attacker who knows the probe does not evade it."*
 - **C.** Grey zone or x ≠ z → reported per cell; the curve is the result.
 
-**Cost estimate** *(to confirm)*: P7 generate ≈ 1321 s / seed; 3 λ × 2 cells × 5 seeds
+**Cost estimate:** P7 generate ≈ 1321 s / seed; 3 λ × 2 cells × 5 seeds
 ≈ 11 GPU-h at ε = 0.004; escalation, if triggered, ≈ 3 × 2 × 3 × 1321 s ≈ 7 GPU-h.
 
 **Steps.**
+- [x] Freeze (Breno, 2026-10-27).
 - [ ] Loss argument + success-based output in `attacks/apgd.py`; tests (detector term
       zero ⇒ identical to `apgd_ce_attack`).
-- [ ] Freeze (Breno).
 - [ ] Pilot, seed 42, 50 batches: sanity only (L∞, τ per fold, timings).
 - [ ] 5-seed run; gate per cell; diagnostic.
 
