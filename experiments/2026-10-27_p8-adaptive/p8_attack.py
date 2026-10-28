@@ -142,6 +142,10 @@ def main() -> None:
         la, xf_a, zf_a = evaluate(final)
         s_adv = cell_score(xf_a, zf_a, k)
         succ_eval = (la.argmax(1) != y) & (s_adv < tau[k])
+        # Compares two no-grad re-evaluations: per λ stage (subset) vs final (full batch).
+        # It does NOT see apgd_attack's internal success flag (computed with grad, where
+        # attention may take a numerically different path); it bounds batch-composition
+        # effects only. ASR_adapt uses `success` (full-batch no-grad = deployed probe).
         n_disagree += int((succ_eval != (lam_succ > 0)).sum())
         linf = ((final * std_t + mean_t) - (x * std_t + mean_t)).flatten(1).abs().amax(1)
         for r in range(b):

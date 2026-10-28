@@ -59,7 +59,8 @@
       "clean_score_attack_vs_float64_p7_max_abs": 6.004609858223375e-06,
       "success_flag_disagreements": 0,
       "wall_s": 2668.9,
-      "gpu": "NVIDIA GeForce RTX 4070"
+      "gpu": "NVIDIA GeForce RTX 4070",
+      "thresholds_ok": true
     },
     "z": {
       "n": 1600,
@@ -72,8 +73,15 @@
       "clean_score_attack_vs_float64_p7_max_abs": 3.3133375545446597e-06,
       "success_flag_disagreements": 0,
       "wall_s": 2843.7,
-      "gpu": "NVIDIA GeForce RTX 4070"
+      "gpu": "NVIDIA GeForce RTX 4070",
+      "thresholds_ok": true
     }
   },
+  "sae_mlp_10": {
+    "fve": 0.9364,
+    "dead": 0.041,
+    "ok": true
+  },
+  "z_cell_valid_sae": true,
   "sanity_ok": true
 }

@@ -190,3 +190,36 @@ def test_per_image_probe_parameters(setup):
         s = per.forward(xn)[1]
     per.remove()
     torch.testing.assert_close(s, torch.where(pick, s1, s2), rtol=1e-5, atol=1e-5)
+
+
+def test_apgd_ce_bit_exact_vs_p7_golden():
+    """Regression: apgd_ce_attack reproduces the P7 implementation (SHA 5418fc2) bit for bit
+    on a fixed toy model / seed (fixture generated from that SHA)."""
+    from pathlib import Path
+    g = torch.load(Path(__file__).parent / "fixtures/apgd_ce_p7_golden.pt", weights_only=False)
+    m = nn.Sequential(nn.Flatten(), nn.Linear(192, 32), nn.ReLU(), nn.Linear(32, 10)).eval()
+    m.load_state_dict(g["model_state"])
+    torch.manual_seed(5)
+    out = apgd_ce_attack(m, g["x"], g["y"], epsilon=0.03, n_iter=37, n_restarts=2)
+    assert torch.equal(out, g["out"])
+
+
+def test_success_rule_returns_LAST_succeeding_iterate(setup):
+    """Two successes at different evaluations: the output is the later one."""
+    model, _, xn, y = setup
+    calls = {"n": 0}
+    marks = {}
+
+    def objective(z, lab):
+        calls["n"] += 1
+        loss = F.cross_entropy(model(z), lab, reduction="none")
+        succ = torch.zeros(len(lab), dtype=torch.bool)
+        if calls["n"] in (4, 9):
+            succ[:] = True
+            marks[calls["n"]] = z.detach().clone()
+        return loss, succ
+
+    torch.manual_seed(6)
+    out = apgd_attack(model, xn, y, epsilon=EPS, n_iter=20, objective=objective)
+    assert not torch.allclose(marks[4], marks[9])
+    torch.testing.assert_close(out, marks[9], rtol=0, atol=1e-6)

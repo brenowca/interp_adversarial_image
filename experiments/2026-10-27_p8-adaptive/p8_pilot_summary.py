@@ -5,7 +5,11 @@ column (``success``, ``lam_success``, ``pred_adv``, ``s_adv`` are never touched)
 Checks per cell: L∞ ≤ ε; fold probes equal P7 (AUC) and torch ≈ float64 scores; clean
 features recomputed inside the attack equal the P7 reps (max |Δ|), and the clean probe
 score from those features equals the float64 score on the P7 reps; τ and n per fold;
-internal-vs-re-evaluated success flag disagreements (count only); wall time.
+disagreements between the per-stage and the final no-grad re-evaluation of success (count
+only; neither is apgd_attack's internal flag); SAE health of the seed at mlp_10 (from the
+P7 ``p7_auc.csv``; z cell invalid-SAE otherwise); wall time. ``sanity_ok`` applies fixed
+thresholds (written 2026-10-28, from the code review): feature and score differences
+< 1e-4, L∞ ≤ ε + 1e-5, 0 disagreements, fold AUC = P7, ≥ 300 held-out clean per fold.
 """
 from __future__ import annotations
 
@@ -23,7 +27,10 @@ def main() -> None:
     ap.add_argument("--run-dir", required=True, type=Path, help="outputs/<stage>/seed42")
     ap.add_argument("--reps", required=True, type=Path)
     ap.add_argument("--eps", type=float, required=True)
+    ap.add_argument("--p7-auc", type=Path, default=Path(__file__).resolve().parents[1]
+                    / "2026-10-19_apgd-p7/outputs/detect/p7_auc.csv")
     args = ap.parse_args()
+    TOL = 1e-4
 
     probes_check = json.loads((args.run_dir / "probes" / "probes_check.json").read_text())
     reps = torch.load(args.reps, weights_only=False)
@@ -53,9 +60,18 @@ def main() -> None:
             "wall_s": t["total_s"],
             "gpu": t["gpu"],
         }
-    out["sanity_ok"] = all(c["linf_ok"] and c["success_flag_disagreements"] == 0
+    seed = probes_check["seed"]
+    h = next(r for r in csv.DictReader(args.p7_auc.open())
+             if int(r["seed"]) == seed and r["layer"] == "mlp_10" and r["rep"] == "z")
+    out["sae_mlp_10"] = {"fve": float(h["sae_fve"]), "dead": float(h["sae_dead"]), "ok": h["sae_ok"] == "True"}
+    for cell, c in out["cells"].items():
+        c["thresholds_ok"] = (max(c["clean_feat_vs_p7_reps_max_abs"].values()) < TOL
+                              and c["clean_score_attack_vs_float64_p7_max_abs"] < TOL)
+    out["z_cell_valid_sae"] = out["sae_mlp_10"]["ok"]
+    out["sanity_ok"] = all(c["linf_ok"] and c["success_flag_disagreements"] == 0 and c["thresholds_ok"]
                            for c in out["cells"].values()) and all(
-        out["probes"][r]["auc_equals_p7"] and out["probes"][r]["n_heldout_clean_ok"] for r in ("x", "z"))
+        out["probes"][r]["auc_equals_p7"] and out["probes"][r]["n_heldout_clean_ok"] for r in ("x", "z")) \
+        and out["z_cell_valid_sae"]
     (args.run_dir / "pilot_sanity.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))
 

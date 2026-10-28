@@ -24,6 +24,10 @@ clean-vs-APGD-CE probes from P7. Gate, escalation and diagnostics: JOURNAL_V3 §
 - **Reuse:** if the pilot's sanity passes and the code SHA is unchanged, its seed-42 outputs
   ARE the confirmatory seed 42 (no re-run); seeds 43–46 run at the same SHA. If any code
   changes after the pilot, seed 42 is re-run with the rest.
+- **Scope of "code" for the reuse rule (Breno 2026-10-28, decision (c)):** the code that
+  generates data — `attacks/apgd.py`, `attacks/adaptive.py`, `models/hooks.py`,
+  `p8_attack.py`, `p8_probes.py`, `sbatch/seed.sh`. Analysis/sanity scripts, tests and
+  docstrings may change without re-running (they change no byte the jobs produced).
 
 ## Run
 ```
