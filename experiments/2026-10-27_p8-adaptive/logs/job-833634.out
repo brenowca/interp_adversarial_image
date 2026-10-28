@@ -1,0 +1,163 @@
+===[19:10:24] p8 seed=46: node=poti4 sha=8ac02a650d87e086786bddf3cd75277a714742f2 eps=0.004 max_batches=50 out=/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-27_p8-adaptive/outputs/runs/seed46
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4070, 12282 MiB
+HEAD is now at 8ac02a6 P8 attack: fix image↔reps join (SAE built before set_seed; double sorted-glob map, 50/50 batches by label) — caught by the label-join guard in smoke 833624
+seed: 46
+===[19:10:28] p8 seed=46: STAGE 1: fold probes from P7 reps (CPU)
+{
+  "seed": 46,
+  "reps": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/runs/seed46/arm_L2/reps_mlp_10.pt",
+  "x": {
+    "fold_auc_mean": 0.9997,
+    "p7_auc": 0.9997,
+    "auc_equals_p7": true,
+    "n_folds": 5,
+    "tau_per_fold": [
+      -3.6352965340709655,
+      -3.4304806787788036,
+      -2.590303387465349,
+      -2.8466677447486046,
+      -3.37000000198387
+    ],
+    "n_heldout_clean_per_fold": [
+      320,
+      320,
+      320,
+      320,
+      320
+    ],
+    "n_heldout_clean_ok": true,
+    "torch32_vs_float64_score_max_abs": 3.7897162457056766e-06
+  },
+  "z": {
+    "fold_auc_mean": 0.9974,
+    "p7_auc": 0.9974,
+    "auc_equals_p7": true,
+    "n_folds": 5,
+    "tau_per_fold": [
+      -1.3952777358285355,
+      -1.5873597991012953,
+      -0.6498739438828418,
+      -2.2476008297016246,
+      -2.3247781649318586
+    ],
+    "n_heldout_clean_per_fold": [
+      320,
+      320,
+      320,
+      320,
+      320
+    ],
+    "n_heldout_clean_ok": true,
+    "torch32_vs_float64_score_max_abs": 5.469290730530929e-06
+  }
+}
+===[19:11:06] p8 seed=46: STAGE 2[x]: adaptive APGD ε=0.004, λ 0.1→1→10 sequential
+Files already downloaded and verified
+Files already downloaded and verified
+===[19:12:07] seed=46 cell=x eps=0.004 batch 1/50 (51s)
+===[19:13:04] seed=46 cell=x eps=0.004 batch 2/50 (58s)
+===[19:13:58] seed=46 cell=x eps=0.004 batch 3/50 (54s)
+===[19:14:53] seed=46 cell=x eps=0.004 batch 4/50 (55s)
+===[19:15:50] seed=46 cell=x eps=0.004 batch 5/50 (57s)
+===[19:16:37] seed=46 cell=x eps=0.004 batch 6/50 (48s)
+===[19:17:25] seed=46 cell=x eps=0.004 batch 7/50 (48s)
+===[19:18:13] seed=46 cell=x eps=0.004 batch 8/50 (48s)
+===[19:19:08] seed=46 cell=x eps=0.004 batch 9/50 (55s)
+===[19:20:00] seed=46 cell=x eps=0.004 batch 10/50 (51s)
+===[19:21:03] seed=46 cell=x eps=0.004 batch 11/50 (64s)
+===[19:21:58] seed=46 cell=x eps=0.004 batch 12/50 (55s)
+===[19:22:43] seed=46 cell=x eps=0.004 batch 13/50 (45s)
+===[19:23:46] seed=46 cell=x eps=0.004 batch 14/50 (63s)
+===[19:24:34] seed=46 cell=x eps=0.004 batch 15/50 (48s)
+===[19:25:25] seed=46 cell=x eps=0.004 batch 16/50 (51s)
+===[19:26:16] seed=46 cell=x eps=0.004 batch 17/50 (51s)
+===[19:27:04] seed=46 cell=x eps=0.004 batch 18/50 (48s)
+===[19:27:49] seed=46 cell=x eps=0.004 batch 19/50 (45s)
+===[19:28:49] seed=46 cell=x eps=0.004 batch 20/50 (60s)
+===[19:29:37] seed=46 cell=x eps=0.004 batch 21/50 (48s)
+===[19:30:24] seed=46 cell=x eps=0.004 batch 22/50 (48s)
+===[19:31:12] seed=46 cell=x eps=0.004 batch 23/50 (48s)
+===[19:32:06] seed=46 cell=x eps=0.004 batch 24/50 (54s)
+===[19:33:09] seed=46 cell=x eps=0.004 batch 25/50 (63s)
+===[19:34:00] seed=46 cell=x eps=0.004 batch 26/50 (51s)
+===[19:34:48] seed=46 cell=x eps=0.004 batch 27/50 (48s)
+===[19:35:42] seed=46 cell=x eps=0.004 batch 28/50 (54s)
+===[19:36:46] seed=46 cell=x eps=0.004 batch 29/50 (64s)
+===[19:37:31] seed=46 cell=x eps=0.004 batch 30/50 (45s)
+===[19:38:27] seed=46 cell=x eps=0.004 batch 31/50 (55s)
+===[19:39:22] seed=46 cell=x eps=0.004 batch 32/50 (55s)
+===[19:40:20] seed=46 cell=x eps=0.004 batch 33/50 (58s)
+===[19:41:08] seed=46 cell=x eps=0.004 batch 34/50 (48s)
+===[19:42:03] seed=46 cell=x eps=0.004 batch 35/50 (56s)
+===[19:42:55] seed=46 cell=x eps=0.004 batch 36/50 (51s)
+===[19:43:38] seed=46 cell=x eps=0.004 batch 37/50 (44s)
+===[19:44:34] seed=46 cell=x eps=0.004 batch 38/50 (56s)
+===[19:45:34] seed=46 cell=x eps=0.004 batch 39/50 (60s)
+===[19:46:25] seed=46 cell=x eps=0.004 batch 40/50 (51s)
+===[19:47:13] seed=46 cell=x eps=0.004 batch 41/50 (48s)
+===[19:48:01] seed=46 cell=x eps=0.004 batch 42/50 (48s)
+===[19:48:57] seed=46 cell=x eps=0.004 batch 43/50 (56s)
+===[19:49:50] seed=46 cell=x eps=0.004 batch 44/50 (54s)
+===[19:50:38] seed=46 cell=x eps=0.004 batch 45/50 (48s)
+===[19:51:33] seed=46 cell=x eps=0.004 batch 46/50 (55s)
+===[19:52:21] seed=46 cell=x eps=0.004 batch 47/50 (48s)
+===[19:53:12] seed=46 cell=x eps=0.004 batch 48/50 (51s)
+===[19:54:10] seed=46 cell=x eps=0.004 batch 49/50 (58s)
+===[19:55:06] seed=46 cell=x eps=0.004 batch 50/50 (55s)
+===[19:55:06] DONE n=1600 (2631s)
+===[19:55:07] p8 seed=46: STAGE 2[z]: adaptive APGD ε=0.004, λ 0.1→1→10 sequential
+Files already downloaded and verified
+Files already downloaded and verified
+===[19:56:15] seed=46 cell=z eps=0.004 batch 1/50 (62s)
+===[19:57:09] seed=46 cell=z eps=0.004 batch 2/50 (54s)
+===[19:58:04] seed=46 cell=z eps=0.004 batch 3/50 (55s)
+===[19:59:01] seed=46 cell=z eps=0.004 batch 4/50 (57s)
+===[19:59:57] seed=46 cell=z eps=0.004 batch 5/50 (56s)
+===[20:00:53] seed=46 cell=z eps=0.004 batch 6/50 (56s)
+===[20:01:49] seed=46 cell=z eps=0.004 batch 7/50 (56s)
+===[20:02:44] seed=46 cell=z eps=0.004 batch 8/50 (55s)
+===[20:03:44] seed=46 cell=z eps=0.004 batch 9/50 (60s)
+===[20:04:35] seed=46 cell=z eps=0.004 batch 10/50 (52s)
+===[20:05:31] seed=46 cell=z eps=0.004 batch 11/50 (56s)
+===[20:06:29] seed=46 cell=z eps=0.004 batch 12/50 (58s)
+===[20:07:19] seed=46 cell=z eps=0.004 batch 13/50 (50s)
+===[20:08:23] seed=46 cell=z eps=0.004 batch 14/50 (64s)
+===[20:09:21] seed=46 cell=z eps=0.004 batch 15/50 (58s)
+===[20:10:25] seed=46 cell=z eps=0.004 batch 16/50 (64s)
+===[20:11:21] seed=46 cell=z eps=0.004 batch 17/50 (56s)
+===[20:12:15] seed=46 cell=z eps=0.004 batch 18/50 (54s)
+===[20:13:03] seed=46 cell=z eps=0.004 batch 19/50 (48s)
+===[20:14:02] seed=46 cell=z eps=0.004 batch 20/50 (58s)
+===[20:14:53] seed=46 cell=z eps=0.004 batch 21/50 (51s)
+===[20:15:38] seed=46 cell=z eps=0.004 batch 22/50 (45s)
+===[20:16:32] seed=46 cell=z eps=0.004 batch 23/50 (54s)
+===[20:17:30] seed=46 cell=z eps=0.004 batch 24/50 (57s)
+===[20:18:24] seed=46 cell=z eps=0.004 batch 25/50 (55s)
+===[20:19:16] seed=46 cell=z eps=0.004 batch 26/50 (51s)
+===[20:20:07] seed=46 cell=z eps=0.004 batch 27/50 (51s)
+===[20:21:02] seed=46 cell=z eps=0.004 batch 28/50 (55s)
+===[20:21:56] seed=46 cell=z eps=0.004 batch 29/50 (54s)
+===[20:22:44] seed=46 cell=z eps=0.004 batch 30/50 (48s)
+===[20:23:36] seed=46 cell=z eps=0.004 batch 31/50 (51s)
+===[20:24:35] seed=46 cell=z eps=0.004 batch 32/50 (59s)
+===[20:25:38] seed=46 cell=z eps=0.004 batch 33/50 (63s)
+===[20:26:40] seed=46 cell=z eps=0.004 batch 34/50 (63s)
+===[20:27:26] seed=46 cell=z eps=0.004 batch 35/50 (45s)
+===[20:28:25] seed=46 cell=z eps=0.004 batch 36/50 (59s)
+===[20:29:16] seed=46 cell=z eps=0.004 batch 37/50 (51s)
+===[20:30:17] seed=46 cell=z eps=0.004 batch 38/50 (61s)
+===[20:31:12] seed=46 cell=z eps=0.004 batch 39/50 (56s)
+===[20:32:15] seed=46 cell=z eps=0.004 batch 40/50 (63s)
+===[20:33:03] seed=46 cell=z eps=0.004 batch 41/50 (48s)
+===[20:34:00] seed=46 cell=z eps=0.004 batch 42/50 (57s)
+===[20:34:59] seed=46 cell=z eps=0.004 batch 43/50 (58s)
+===[20:36:01] seed=46 cell=z eps=0.004 batch 44/50 (63s)
+===[20:37:00] seed=46 cell=z eps=0.004 batch 45/50 (59s)
+===[20:37:54] seed=46 cell=z eps=0.004 batch 46/50 (54s)
+===[20:38:53] seed=46 cell=z eps=0.004 batch 47/50 (58s)
+===[20:39:44] seed=46 cell=z eps=0.004 batch 48/50 (51s)
+===[20:40:47] seed=46 cell=z eps=0.004 batch 49/50 (63s)
+===[20:41:32] seed=46 cell=z eps=0.004 batch 50/50 (44s)
+===[20:41:32] DONE n=1600 (2779s)
+===[20:41:33] p8 seed=46: DONE

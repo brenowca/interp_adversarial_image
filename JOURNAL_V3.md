@@ -515,8 +515,9 @@ introduces no new threshold. A5.4 stays frozen and unused.
       zero ⇒ identical to `apgd_ce_attack`). Done 2026-10-27: `apgd_attack(objective=...)`,
       `attacks/adaptive.py` (`ProbeObjective`), `hooks.py` `detach=False` opt-in;
       `tests/test_apgd_adaptive.py` (9) + `test_apgd.py` (7) pass; APGD-CE bit-exact vs P7 SHA 5418fc2.
-- [ ] Pilot, seed 42, 50 batches: sanity only (L∞, τ per fold, timings).
-- [ ] 5-seed run; gate per cell; diagnostic.
+- [x] Pilot, seed 42, 50 batches: sanity only (L∞, τ per fold, timings).
+- [x] 5-seed run; gate per cell (2026-10-28: evasion in both cells at 0.004, no escalation).
+- [ ] Diagnostic (‖Δx‖, cos θ vs P7 baseline, retrained probe → A vs A′, transfer to P1).
 
 ---
 
@@ -589,3 +590,13 @@ the Log below:
 - Exploratory (not gated): other 5 layers still running.
 - Pending for Breno: reading of branch B with advisors.
 - (2026-10-20, addendum) Exploratory layers done (832541 timeout at 386/600 → resume 832575, 600/600; gate cells unchanged, branch B). x only (z invalid-SAE outside mlp_10): arm L2 gap −0.000/0.000/0.043/0.144/0.077 at mlp_0/3/6/9/11 (no-premium, no-premium, ambiguous, premium, premium); arm Δx no-premium at all 5 layers (gaps −0.002…0.000). AUCs at ceiling (1.000) at mlp_0/3 in both arms. Source: `experiments/2026-10-19_apgd-p7/outputs/metrics.json` (`exploratory_cells`). Exploratory — not gated, not read.
+
+### 2026-10-28 — P8 — gate at ε = 0.004, seeds 42–46
+- Jobs: 833628 (pilot seed 42, reused) · 833631–833634 (seeds 43–46) · RTX 4070 · SHA: 8ac02a6 · ~7.7 GPU-h · Exp dir: `experiments/2026-10-27_p8-adaptive/`
+- Numbers (from `outputs/metrics.json`; ASR_adapt over clean-correct images, mean ± pop. std over 5 seeds):
+	- cell x: **0.774 ± 0.010** (0.772 / 0.788 / 0.769 / 0.759 / 0.781) → **evasion**
+	- cell z: **0.730 ± 0.017** (0.734 / 0.705 / 0.716 / 0.737 / 0.756) → **evasion**
+	- Share by successful λ: x 0.772 at λ = 0.1 (0.001 at 1, 0.000 at 10); z 0.713 at 0.1, 0.011 at 1, 0.006 at 10.
+- Gate verdict: evasion in both cells at ε = 0.004 → per amendment (i), no escalation. Branch **A or A′** — decided by the retrained-probe diagnostic (ii), not yet run.
+- Sanity: fold AUCs = P7 in all seeds; L∞ ≤ ε; clean features vs P7 reps ≤ 7.2e-7; torch vs float64 probe score ≤ 7.3e-6; `success` ≡ `lam_success > 0`; mlp_10 SAE healthy 5/5 (P7).
+- Pending for Breno: (a) diagnostics filtered on `clean_correct`? (c) analysis/sanity-script fixes from the code review count as code changes for the reuse rule?

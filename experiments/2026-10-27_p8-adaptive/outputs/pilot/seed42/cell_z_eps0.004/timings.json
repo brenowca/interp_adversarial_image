@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "cell": "z",
+  "eps": 0.004,
+  "lams": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "n": 1600,
+  "total_s": 2843.7,
+  "success_flag_disagreements": 0,
+  "gpu": "NVIDIA GeForce RTX 4070"
+}

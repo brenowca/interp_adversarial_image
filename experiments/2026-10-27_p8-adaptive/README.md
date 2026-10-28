@@ -33,8 +33,20 @@ sbatch --export=ALL,SOURCE_SHA=$SHA experiments/2026-10-27_p8-adaptive/sbatch/se
 ```
 
 ## Status
-- [ ] smoke (MAX_BATCHES=2)
-- [ ] pilot seed 42 → `outputs/pilot/seed42/pilot_sanity.json`
-- [ ] seeds 43–46 (ε = 0.004)
-- [ ] per-cell escalation to ε = 0.032 (5 seeds) / 0.008, 0.016 (seed 42) as required
+- [x] smoke — 833624 failed on the label-join guard (fixed in 8ac02a6); 833627 OK
+- [x] pilot seed 42 → `outputs/pilot/seed42/pilot_sanity.json` (833628, sanity ok; reused as confirmatory seed 42, SHA unchanged)
+- [x] seeds 43–46 (ε = 0.004) — 833631–833634, RTX 4070, sanity ok; ~7.7 GPU-h total for 5 seeds
+- [x] per-cell escalation — not triggered (both cells reach evasion at 0.004)
 - [ ] gate + diagnostics (‖Δx‖, cos θ vs P7 APGD-CE baseline, retrained probe, transfer to P1, Square on failure cells)
+
+## Results — gate at ε = 0.004 (seeds 42–46)
+Source: `outputs/metrics.json` (`p8_gate.py`), per-image rows in `outputs/{pilot,runs}/seed*/cell_*_eps0.004/per_example.csv`.
+
+| Cell | ASR_adapt mean ± std (5 seeds, clean-correct) | per seed | share by successful λ (0.1 / 1 / 10) | Verdict |
+|---|---|---|---|---|
+| x | 0.774 ± 0.010 | 0.772 / 0.788 / 0.769 / 0.759 / 0.781 | 0.772 / 0.001 / 0.000 | evasion |
+| z | 0.730 ± 0.017 | 0.734 / 0.705 / 0.716 / 0.737 / 0.756 | 0.713 / 0.011 / 0.006 | evasion |
+
+Sanity (all seeds, both cells): fold AUC = P7, L∞ ≤ ε, clean features vs P7 reps ≤ 7.2e-7,
+probe score torch vs float64 ≤ 7.3e-6, `success` ≡ `lam_success > 0` (0 disagreements).
+Branch A vs A′: pending the retrained-probe diagnostic (ii).

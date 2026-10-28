@@ -1,0 +1,76 @@
+{
+  "point": "JOURNAL_V3 P8 (frozen 2026-10-27 + amendment)",
+  "cells": {
+    "x": {
+      "eps": 0.004,
+      "per_seed": {
+        "42": {
+          "asr_adapt": 0.771484375,
+          "n_clean_correct": 1536
+        },
+        "43": {
+          "asr_adapt": 0.7878985035783995,
+          "n_clean_correct": 1537
+        },
+        "44": {
+          "asr_adapt": 0.768584356819651,
+          "n_clean_correct": 1547
+        },
+        "45": {
+          "asr_adapt": 0.7588466579292268,
+          "n_clean_correct": 1526
+        },
+        "46": {
+          "asr_adapt": 0.780946208684381,
+          "n_clean_correct": 1543
+        }
+      },
+      "asr_adapt_mean": 0.7735520204023316,
+      "asr_adapt_std_pop": 0.010056799931563425,
+      "share_by_successful_lambda_mean": {
+        "0.1": 0.7723803682884914,
+        "1.0": 0.0010423696316166427,
+        "10.0": 0.0001292824822236587
+      },
+      "verdict_at_eps": "evasion",
+      "escalate": false,
+      "sanity_ok_all_seeds": true
+    },
+    "z": {
+      "eps": 0.004,
+      "per_seed": {
+        "42": {
+          "asr_adapt": 0.7337239583333334,
+          "n_clean_correct": 1536
+        },
+        "43": {
+          "asr_adapt": 0.7052700065061809,
+          "n_clean_correct": 1537
+        },
+        "44": {
+          "asr_adapt": 0.7162249515190692,
+          "n_clean_correct": 1547
+        },
+        "45": {
+          "asr_adapt": 0.7365661861074705,
+          "n_clean_correct": 1526
+        },
+        "46": {
+          "asr_adapt": 0.7556707712248866,
+          "n_clean_correct": 1543
+        }
+      },
+      "asr_adapt_mean": 0.729491174738188,
+      "asr_adapt_std_pop": 0.01741264588778998,
+      "share_by_successful_lambda_mean": {
+        "0.1": 0.7129816901897323,
+        "1.0": 0.010789079488911665,
+        "10.0": 0.005720405059544083
+      },
+      "verdict_at_eps": "evasion",
+      "escalate": false,
+      "sanity_ok_all_seeds": true
+    }
+  },
+  "branch": "A or A\u2032 \u2014 pending retrained-probe diagnostic"
+}

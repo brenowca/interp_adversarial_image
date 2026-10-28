@@ -1,0 +1,79 @@
+{
+  "probes": {
+    "seed": 44,
+    "reps": "/home/users/bwsrdcarvalho/repos/interp_adversarial_image/experiments/2026-10-19_apgd-p7/outputs/runs/seed44/arm_L2/reps_mlp_10.pt",
+    "x": {
+      "fold_auc_mean": 0.9992,
+      "p7_auc": 0.9992,
+      "auc_equals_p7": true,
+      "n_folds": 5,
+      "tau_per_fold": [
+        -3.2861993047076883,
+        -3.3720445134765473,
+        -2.616028259710747,
+        -2.10453568424306,
+        -3.8099345479512916
+      ],
+      "n_heldout_clean_per_fold": [
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "n_heldout_clean_ok": true,
+      "torch32_vs_float64_score_max_abs": 3.7365060556737717e-06
+    },
+    "z": {
+      "fold_auc_mean": 0.9946,
+      "p7_auc": 0.9946,
+      "auc_equals_p7": true,
+      "n_folds": 5,
+      "tau_per_fold": [
+        -1.6774198201294175,
+        -2.3056602065588256,
+        -2.4019911398497444,
+        -1.9142432178552822,
+        -2.4695789727209863
+      ],
+      "n_heldout_clean_per_fold": [
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "n_heldout_clean_ok": true,
+      "torch32_vs_float64_score_max_abs": 5.046806315078811e-06
+    }
+  },
+  "cells": {
+    "x": {
+      "n": 1600,
+      "linf_max": 0.004000067710876465,
+      "linf_ok": true,
+      "clean_feat_vs_p7_reps_max_abs": {
+        "x": 4.76837158203125e-07,
+        "z": 0.0
+      },
+      "clean_score_attack_vs_float64_p7_max_abs": 6.592479429912146e-06,
+      "success_flag_disagreements": 0,
+      "wall_s": 2675.0,
+      "gpu": "NVIDIA GeForce RTX 4070"
+    },
+    "z": {
+      "n": 1600,
+      "linf_max": 0.004000067710876465,
+      "linf_ok": true,
+      "clean_feat_vs_p7_reps_max_abs": {
+        "x": 4.76837158203125e-07,
+        "z": 0.0
+      },
+      "clean_score_attack_vs_float64_p7_max_abs": 4.1145602125425285e-06,
+      "success_flag_disagreements": 0,
+      "wall_s": 2914.1,
+      "gpu": "NVIDIA GeForce RTX 4070"
+    }
+  },
+  "sanity_ok": true
+}
