@@ -599,4 +599,4 @@ the Log below:
 	- Share by successful λ: x 0.772 at λ = 0.1 (0.001 at 1, 0.000 at 10); z 0.713 at 0.1, 0.011 at 1, 0.006 at 10.
 - Gate verdict: evasion in both cells at ε = 0.004 → per amendment (i), no escalation. Branch **A or A′** — decided by the retrained-probe diagnostic (ii), not yet run.
 - Sanity: fold AUCs = P7 in all seeds; L∞ ≤ ε; clean features vs P7 reps ≤ 7.2e-7; torch vs float64 probe score ≤ 7.3e-6; `success` ≡ `lam_success > 0`; mlp_10 SAE healthy 5/5 (P7).
-- Pending for Breno: (a) diagnostics filtered on `clean_correct`? (c) analysis/sanity-script fixes from the code review count as code changes for the reuse rule?
+- Decided by Breno 2026-10-28, before any diagnostic: (a) diagnostics use clean-correct images only, same filter on the P7 APGD-CE baseline. Pending: (c) scope of the reuse rule for analysis/sanity-script fixes.

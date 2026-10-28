@@ -623,3 +623,4 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - [x] 833628, 833631–833634 COMPLETED (RTX 4070, ~7.7 GPU-h). Sanidade ok nas 5 seeds e 2 células. `success` ≡ `lam_success>0` em todas as imagens → decisão (b) não muda nada.
 - Gate ε=0.004 (`experiments/2026-10-27_p8-adaptive/outputs/metrics.json`): x ASR_adapt 0.774 ± 0.010, z 0.730 ± 0.017 → **evasão nas duas células**; sem escalada. Ramo A vs A′ depende do diagnóstico (ii) (probe re-treinado), ainda não rodado.
 - [ ] Breno: (a) filtro `clean_correct` nos diagnósticos; (c) escopo da regra de reuso para correções de scripts de análise.
+- Breno (2026-10-28): decisão (a) — diagnósticos do P8 (‖Δx‖, cos θ, probe re-treinado, transferência) usam só imagens `clean_correct`; mesmo filtro na baseline APGD-CE do P7. Tomada antes de rodar qualquer diagnóstico.
