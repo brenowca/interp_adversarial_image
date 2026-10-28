@@ -520,7 +520,7 @@ introduces no new threshold. A5.4 stays frozen and unused.
       `tests/test_apgd_adaptive.py` (9) + `test_apgd.py` (7) pass; APGD-CE bit-exact vs P7 SHA 5418fc2.
 - [x] Pilot, seed 42, 50 batches: sanity only (L∞, τ per fold, timings).
 - [x] 5-seed run; gate per cell (2026-10-28: evasion in both cells at 0.004, no escalation).
-- [ ] Diagnostic (‖Δx‖, cos θ vs P7 baseline, retrained probe → A vs A′, transfer to P1).
+- [x] Diagnostic (‖Δx‖, cos θ vs P7 baseline, retrained probe → A vs A′, transfer to P1) — 2026-10-28, branch A in both cells.
 
 ---
 
@@ -603,3 +603,15 @@ the Log below:
 - Gate verdict: evasion in both cells at ε = 0.004 → per amendment (i), no escalation. Branch **A or A′** — decided by the retrained-probe diagnostic (ii), not yet run.
 - Sanity: fold AUCs = P7 in all seeds; L∞ ≤ ε; clean features vs P7 reps ≤ 7.2e-7; torch vs float64 probe score ≤ 7.3e-6; `success` ≡ `lam_success > 0`; mlp_10 SAE healthy 5/5 (P7).
 - Decided by Breno 2026-10-28, before any diagnostic: (a) diagnostics use clean-correct images only, same filter on the P7 APGD-CE baseline. Pending: (c) scope of the reuse rule for analysis/sanity-script fixes.
+
+### 2026-10-28 — P8 — diagnostics; branch per cell
+- Run: `p8_diag.py --retrained --retrained-threshold 0.6` (CPU, claude-dev session on draco2) · SHA of data: 8ac02a6 · clean-correct images only (decision (a)).
+- Numbers (from `experiments/2026-10-27_p8-adaptive/outputs/diag/diag_metrics_with_retrained.json`; medians are seed-means of per-seed medians):
+	- (ii) retrained probe AUC, mean over 5 seeds: **x 0.991** (0.990–0.991), **z 0.998** (0.998–0.998) → both > 0.6.
+	- (i) ‖Δx‖ @ mlp_10, median: x adaptive 2.550 vs APGD-CE 2.375; z adaptive 2.823 vs 2.375. cos θ = cos(Δf, w/σ), median: x adaptive −0.032 vs APGD-CE +0.092; z −0.002 vs 0.000.
+	- (i) by successful λ (pooled n over seeds): x λ=0.1 n=5939, ‖Δx‖ 2.357, cos −0.020; λ=1 n=8; λ=10 n=1; fail n=1741, ‖Δx‖ 3.323, cos −0.143. z λ=0.1 n=5482, ‖Δx‖ 2.784, cos −0.002; λ=1 n=83; λ=10 n=44; fail n=2080, ‖Δx‖ 2.871.
+	- (iii) transfer to the P1 single detector (clean vs FGSM; seeds 42/44/46): x adaptive AUC 0.420 / 0.439 / 0.339, detection at P1 τ 0.157 / 0.127 / 0.091 (APGD-CE: AUC ≥ 0.996, det ≥ 0.982); z adaptive AUC 0.509 / 0.655 / 0.591, det 0.402 / 0.571 / 0.505 (APGD-CE: AUC ≥ 0.951, det ≥ 0.855).
+- Gate verdict: **branch A in cell x and in cell z** (evasion at ε = 0.004 ∧ retrained AUC > 0.6, amendment (vi)).
+- Sanity: as in the gate entry; P1 ↔ P8 source join by label ok, clean features P1 vs P8 ≤ 4.8e-7.
+- Flag (not read): in cell z, cos θ is ≈ 0 for both the adaptive set and APGD-CE.
+- Pending for Breno: reading of branch A (and of the pre-registered expectation: ‖Δx‖ at attack scale, evasion via cos θ, retrained probe detects) with advisors; P1 transfer for seeds 43/45 waits on their P1 reps (cidia).

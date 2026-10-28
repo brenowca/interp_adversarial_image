@@ -626,3 +626,6 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - Breno (2026-10-28): decisão (a) — diagnósticos do P8 (‖Δx‖, cos θ, probe re-treinado, transferência) usam só imagens `clean_correct`; mesmo filtro na baseline APGD-CE do P7. Tomada antes de rodar qualquer diagnóstico.
 - Breno (2026-10-28), decisão (c): a regra de reuso vale só para o código que gera dados (apgd.py, adaptive.py, hooks.py, p8_attack.py, p8_probes.py, seed.sh). Aplicadas as correções da revisão sem tocar nesses arquivos de geração (só docstring no p8_attack): limiares fixos + saúde do SAE no `p8_pilot_summary.py` (5/5 seeds continuam ok), teste de regressão bit-exato contra fixture do SHA 5418fc2, teste da regra "último iterado".
 - Breno (2026-10-28): emenda (vi) do P8 — ramo A′ se a AUC média (5 seeds) do probe re-treinado ≤ 0.6, A se > 0.6, por célula (barra do A5.4). Escrita antes de rodar o diagnóstico (ii).
+- P8 diagnósticos (CPU, sessão claude-dev): probe re-treinado AUC x 0.991, z 0.998 → **ramo A nas duas células**. Detalhes no Log do JOURNAL_V3 (2026-10-28) e no README do P8.
+- [ ] Breno: leitura do ramo A com orientadores; transferência P1 nas seeds 43/45 depende dos reps P1 (cidia).
+- [ ] git push (544c616 … HEAD) — Breno.

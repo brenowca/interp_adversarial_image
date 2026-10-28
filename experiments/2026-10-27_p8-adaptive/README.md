@@ -41,7 +41,7 @@ sbatch --export=ALL,SOURCE_SHA=$SHA experiments/2026-10-27_p8-adaptive/sbatch/se
 - [x] pilot seed 42 → `outputs/pilot/seed42/pilot_sanity.json` (833628, sanity ok; reused as confirmatory seed 42, SHA unchanged)
 - [x] seeds 43–46 (ε = 0.004) — 833631–833634, RTX 4070, sanity ok; ~7.7 GPU-h total for 5 seeds
 - [x] per-cell escalation — not triggered (both cells reach evasion at 0.004)
-- [ ] gate + diagnostics (‖Δx‖, cos θ vs P7 APGD-CE baseline, retrained probe, transfer to P1, Square on failure cells)
+- [x] gate + diagnostics → branch **A** in both cells (Square not triggered: no failure cell)
 
 ## Results — gate at ε = 0.004 (seeds 42–46)
 Source: `outputs/metrics.json` (`p8_gate.py`), per-image rows in `outputs/{pilot,runs}/seed*/cell_*_eps0.004/per_example.csv`.
@@ -54,3 +54,17 @@ Source: `outputs/metrics.json` (`p8_gate.py`), per-image rows in `outputs/{pilot
 Sanity (all seeds, both cells): fold AUC = P7, L∞ ≤ ε, clean features vs P7 reps ≤ 7.2e-7,
 probe score torch vs float64 ≤ 7.3e-6, `success` ≡ `lam_success > 0` (0 disagreements).
 Branch A vs A′: pending the retrained-probe diagnostic (ii).
+
+## Results — diagnostics (clean-correct images; `outputs/diag/diag_metrics_with_retrained.json`)
+
+| | cell x | cell z |
+|---|---|---|
+| (ii) retrained probe AUC (mean, 5 seeds) | **0.991** | **0.998** |
+| (i) ‖Δx‖ @ mlp_10 median, adaptive / APGD-CE | 2.550 / 2.375 | 2.823 / 2.375 |
+| (i) cos θ median, adaptive / APGD-CE | −0.032 / +0.092 | −0.002 / 0.000 |
+| (iii) P1 detector AUC on adaptive (seeds 42/44/46) | 0.420 / 0.439 / 0.339 | 0.509 / 0.655 / 0.591 |
+| (iii) P1 detection rate at its 5%-FPR τ, adaptive | 0.157 / 0.127 / 0.091 | 0.402 / 0.571 / 0.505 |
+| (iii) same, APGD-CE | AUC ≥ 0.996, det ≥ 0.982 | AUC ≥ 0.951, det ≥ 0.855 |
+
+**Branch A in both cells** (amendment (vi): retrained AUC > 0.6). By successful λ: see `by_successful_lambda`
+in the JSON (λ = 0.1 carries almost all successes).
