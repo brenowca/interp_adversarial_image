@@ -446,6 +446,9 @@ text left open. Written before any P8 run.
 - **(v) Square (gradient-free) check, reported, not gated:** on a few hundred images of
   every cell that ends in failure (branch B), to rule out gradient masking (Tramèr et al.
   2020); the paper's no-masking statement (main.tex:262) is otherwise an argument, not a test.
+- **(vi) Retrained-probe threshold (Breno 2026-10-28, before (ii) ran).** Per cell, mean
+  over the 5 seeds of the retrained probe's grouped-CV AUC (clean vs adaptive, clean-correct
+  images): **A′ if ≤ 0.6, A if > 0.6** — A5.4's indetectability bar, so no new number.
 - Cost: 11 GPU-h at ε = 0.004 confirmed by Breno (2026-10-27); ε = 0.032 (5 seeds), if
   triggered, ≈ 11 GPU-h more; 0.008/0.016 exploratory ≈ 4 GPU-h — confirmation at submit.
 
