@@ -615,3 +615,12 @@ the Log below:
 - Sanity: as in the gate entry; P1 ↔ P8 source join by label ok, clean features P1 vs P8 ≤ 4.8e-7.
 - Flag (not read): in cell z, cos θ is ≈ 0 for both the adaptive set and APGD-CE.
 - Pending for Breno: reading of branch A (and of the pre-registered expectation: ‖Δx‖ at attack scale, evasion via cos θ, retrained probe detects) with advisors; P1 transfer for seeds 43/45 waits on their P1 reps (cidia).
+
+### 2026-10-28 — P8 — exploratory: score-change decomposition (no gate)
+- Run: `p8_score_decomp.py` (CPU) · clean-correct images, 5 seeds pooled (n = 7689 per cell) · `"exploratory": true`.
+- Numbers (from `experiments/2026-10-27_p8-adaptive/outputs/diag/score_decomposition.json`; median [q25, q75]; Δs = ‖w/σ‖·‖Δf‖·cos θ):
+	- cell x: ‖w/σ‖ 97.1 [94.6, 97.8]. Adaptive ‖Δf‖ 2.546 [1.841, 3.695], cos −0.032 [−0.082, −0.007], Δs −7.85 [−24.9, −1.72] (cos < 0 in 0.821). APGD-CE ‖Δf‖ 2.372 [1.792, 3.274], cos 0.092 [0.063, 0.126], Δs 21.3 [16.8, 26.2] (cos < 0 in 0.000).
+	- cell z: ‖w/σ‖ 4.70e4 [4.07e4, 8.06e4]. Adaptive ‖Δz‖ 1.415 [1.004, 2.048], cos −0.0022 [−0.0069, −0.0006], Δs −173 [−575, −46] (cos < 0 in 0.995). APGD-CE ‖Δz‖ 1.279 [0.944, 1.745], cos 0.0003 [0.0002, 0.0005], Δs 22.0 [16.0, 29.4] (cos < 0 in 0.003).
+	- w/σ concentration (median over the 25 fold probes): z top-10 dims carry 0.810 of ‖w/σ‖², their σ median 1.6e-5 vs 8.9e-4 over all dims, 104 dims with σ < 1e-4; x top-10 0.208, σ 0.040 vs 0.071, 0 dims < 1e-4.
+- Sanity: factors reproduce per_example Δs (max |Δ| 1.3e-5 in x, 1.4e-3 in z on Δs of order 10²).
+- Flag (not read): in z, w/σ is dominated by near-constant latents, so the scale of cos θ there is set by those dimensions and is not comparable to x.

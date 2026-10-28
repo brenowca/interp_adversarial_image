@@ -629,3 +629,4 @@ não editar-e-seguir. Commits **locais** (sem push — guardrail 1).
 - P8 diagnósticos (CPU, sessão claude-dev): probe re-treinado AUC x 0.991, z 0.998 → **ramo A nas duas células**. Detalhes no Log do JOURNAL_V3 (2026-10-28) e no README do P8.
 - [ ] Breno: leitura do ramo A com orientadores; transferência P1 nas seeds 43/45 depende dos reps P1 (cidia).
 - [ ] git push (544c616 … HEAD) — Breno.
+- P8 exploratória (Breno 2026-10-28): decomposição Δs = ‖w/σ‖·‖Δf‖·cos θ → `outputs/diag/score_decomposition.json` + 5 colunas no `diag_per_example.csv`. Sinalizado: em z, w/σ concentrado em latentes quase constantes (σ ~1e-5).
